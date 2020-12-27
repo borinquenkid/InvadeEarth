@@ -6,9 +6,7 @@
 
 package org.invade.commandcards;
 
-import org.invade.Board;
-import org.invade.SpecialUnit;
-import org.invade.WindowCenteringUtility;
+import org.invade.swing.WindowCenteringUtility;
 
 /**
  *

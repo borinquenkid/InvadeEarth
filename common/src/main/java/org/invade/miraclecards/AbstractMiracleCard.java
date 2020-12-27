@@ -7,9 +7,7 @@
 
 package org.invade.miraclecards;
 
-import org.invade.Board;
-import org.invade.Player;
-import org.invade.SpecialUnit;
+import org.invade.model.SpecialUnit;
 import org.invade.commandcards.AbstractCommandCard;
 
 public abstract class AbstractMiracleCard extends AbstractCommandCard {

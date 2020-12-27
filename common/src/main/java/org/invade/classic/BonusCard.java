@@ -10,16 +10,16 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import org.invade.AutomaticCard;
-import org.invade.Board;
-import org.invade.Card;
-import org.invade.PlayableDeck;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.MapCanvas;
-import org.invade.Player;
-import org.invade.Territory;
-import org.invade.TurnMode;
+import org.invade.common.AutomaticCard;
+import org.invade.model.Board;
+import org.invade.common.Card;
+import org.invade.model.PlayableDeck;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.swing.MapCanvas;
+import org.invade.model.Player;
+import org.invade.model.Territory;
+import org.invade.model.TurnMode;
 
 public class BonusCard implements AutomaticCard {
     

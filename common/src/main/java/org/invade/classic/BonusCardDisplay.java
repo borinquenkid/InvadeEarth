@@ -13,8 +13,8 @@ import java.awt.Polygon;
 import java.awt.Rectangle;
 import java.awt.geom.AffineTransform;
 import javax.swing.JPanel;
-import org.invade.MapCanvas;
-import org.invade.WindowCenteringUtility;
+import org.invade.swing.MapCanvas;
+import org.invade.swing.WindowCenteringUtility;
 
 
 /**

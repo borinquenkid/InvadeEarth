@@ -7,9 +7,9 @@
 
 package org.invade.miraclecards;
 
-import org.invade.Board;
-import org.invade.EndGameException;
-import org.invade.GameThread;
+import org.invade.model.Board;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
 
 public class FreyasTearsOfGold extends MagicCard {
     

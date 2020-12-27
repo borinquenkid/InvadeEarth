@@ -11,17 +11,17 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
-import org.invade.Board;
-import org.invade.Card;
-import org.invade.Force;
-import org.invade.ForcePlacement;
-import org.invade.PlayableDeck;
-import org.invade.Player;
-import org.invade.SpecialMove;
-import org.invade.SpecialUnit;
-import org.invade.Territory;
-import org.invade.TerritoryType;
-import org.invade.TurnMode;
+import org.invade.model.Board;
+import org.invade.common.Card;
+import org.invade.model.Force;
+import org.invade.common.ForcePlacement;
+import org.invade.model.PlayableDeck;
+import org.invade.model.Player;
+import org.invade.model.SpecialMove;
+import org.invade.model.SpecialUnit;
+import org.invade.model.Territory;
+import org.invade.model.TerritoryType;
+import org.invade.model.TurnMode;
 
 public class LazyRandomAgent extends LazyAgent {
     

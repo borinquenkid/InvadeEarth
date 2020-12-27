@@ -7,7 +7,11 @@
 
 package org.invade.rules;
 import java.util.Collections;
-import org.invade.*;
+
+import org.invade.common.Card;
+import org.invade.common.ForcePlacement;
+import org.invade.common.IllegalMoveException;
+import org.invade.model.*;
 
 
 public class DefaultMoveVerifier extends AbstractMoveVerifier {
@@ -48,7 +52,7 @@ public class DefaultMoveVerifier extends AbstractMoveVerifier {
 
     public void verifyWithAssumptions(Board board, Object move)
     throws IllegalMoveException {
-        if( move instanceof Card ) {
+        if( move instanceof Card) {
             verify( board.getCurrentPlayer().getCards().contains((Card)move),
                     CARD_NOT_IN_HAND );
             verify( ((Card)move).canPlay(board), ILLEGAL_CARD );

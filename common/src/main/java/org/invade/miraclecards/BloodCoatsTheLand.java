@@ -7,12 +7,12 @@
 
 package org.invade.miraclecards;
 
-import org.invade.AutomaticCard;
-import org.invade.Board;
-import org.invade.Continent;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.Territory;
+import org.invade.common.AutomaticCard;
+import org.invade.model.Board;
+import org.invade.model.Continent;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.model.Territory;
 import org.invade.rules.GodstormRules;
 
 public class BloodCoatsTheLand extends DeathCard implements AutomaticCard {

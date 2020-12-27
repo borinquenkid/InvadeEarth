@@ -7,10 +7,9 @@
 
 package org.invade.agents;
 
-import org.invade.Agent;
-import org.invade.Board;
-import org.invade.SpecialMove;
-import org.invade.TurnMode;
+import org.invade.model.Board;
+import org.invade.model.SpecialMove;
+import org.invade.model.TurnMode;
 
 
 /* LazyAgent plays an END_MOVE or ACKNOWLEDGE whenever possible and declares or 

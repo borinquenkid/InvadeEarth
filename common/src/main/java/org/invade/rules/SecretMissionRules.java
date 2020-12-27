@@ -10,14 +10,13 @@ package org.invade.rules;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import org.invade.Board;
-import org.invade.Card;
-import org.invade.Continent;
-import org.invade.EndGameException;
-import org.invade.GameAlgorithm;
-import org.invade.GameThread;
-import org.invade.Player;
-import org.invade.Territory;
+import org.invade.model.Board;
+import org.invade.common.Card;
+import org.invade.model.Continent;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.model.Player;
+import org.invade.model.Territory;
 import org.invade.classic.AbstractMissionCard;
 
 public class SecretMissionRules extends ClassicRules {

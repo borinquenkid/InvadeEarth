@@ -9,12 +9,12 @@ package org.invade.miraclecards;
 
 import java.util.HashMap;
 import java.util.Map;
-import org.invade.Board;
-import org.invade.Card;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.Territory;
-import org.invade.TurnMode;
+import org.invade.model.Board;
+import org.invade.common.Card;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.model.Territory;
+import org.invade.model.TurnMode;
 
 public class RelicTerritoryBonus extends RuleCard {
     

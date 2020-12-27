@@ -11,13 +11,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import javax.swing.Icon;
-import org.invade.Board;
-import org.invade.MapIcon;
-import org.invade.MoveVerifier;
-import org.invade.PlayableDeck;
-import org.invade.Rules;
-import org.invade.SpecialUnit;
-import org.invade.Player;
+import org.invade.model.Board;
+import org.invade.swing.MapIcon;
+import org.invade.common.MoveVerifier;
+import org.invade.model.PlayableDeck;
+import org.invade.model.SpecialUnit;
+import org.invade.model.Player;
 
 /**
  *

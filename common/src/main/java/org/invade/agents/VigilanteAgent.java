@@ -13,9 +13,9 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.invade.Board;
-import org.invade.Player;
-import org.invade.Territory;
+import org.invade.model.Board;
+import org.invade.model.Player;
+import org.invade.model.Territory;
 
 public class VigilanteAgent extends BetaAgent {
     

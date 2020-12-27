@@ -6,15 +6,14 @@
  */
 
 package org.invade.commandcards;
-import org.invade.AutomaticCard;
-import org.invade.Board;
-import org.invade.CommonBoardEvents;
-import org.invade.EndGameException;
-import org.invade.Force;
-import org.invade.GameThread;
-import org.invade.Player;
-import org.invade.SpecialUnit;
-import org.invade.Territory;
+import org.invade.common.AutomaticCard;
+import org.invade.model.Board;
+import org.invade.model.CommonBoardEvents;
+import org.invade.common.EndGameException;
+import org.invade.model.Force;
+import org.invade.common.GameThread;
+import org.invade.model.SpecialUnit;
+import org.invade.model.Territory;
 
 
 

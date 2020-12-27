@@ -7,12 +7,12 @@
 
 package org.invade.miraclecards;
 
-import org.invade.Board;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.Player;
-import org.invade.SpecialMove;
-import org.invade.TurnMode;
+import org.invade.model.Board;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.model.Player;
+import org.invade.model.SpecialMove;
+import org.invade.model.TurnMode;
 
 public class AegisShieldOfAthena extends MagicCard implements BlockMiracle {
     

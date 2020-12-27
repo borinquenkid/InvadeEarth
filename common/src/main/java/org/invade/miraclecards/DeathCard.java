@@ -7,9 +7,8 @@
 
 package org.invade.miraclecards;
 
-import org.invade.Board;
-import org.invade.TerritoryType;
-import org.invade.TurnMode;
+import org.invade.model.Board;
+import org.invade.model.TurnMode;
 import org.invade.rules.GodstormRules;
 
 public abstract class DeathCard extends AbstractMiracleCard {

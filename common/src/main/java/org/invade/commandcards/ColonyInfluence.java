@@ -6,12 +6,12 @@
  */
 
 package org.invade.commandcards;
-import org.invade.AutomaticCard;
-import org.invade.Board;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.SpecialUnit;
-import org.invade.TurnMode;
+import org.invade.common.AutomaticCard;
+import org.invade.model.Board;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.model.SpecialUnit;
+import org.invade.model.TurnMode;
 
 /**
  *

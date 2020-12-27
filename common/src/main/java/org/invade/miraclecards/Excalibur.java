@@ -7,11 +7,11 @@
 
 package org.invade.miraclecards;
 
-import org.invade.Board;
-import org.invade.Continent;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.Territory;
+import org.invade.model.Board;
+import org.invade.model.Continent;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.model.Territory;
 
 public class Excalibur extends MagicCard {
     

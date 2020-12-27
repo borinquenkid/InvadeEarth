@@ -7,9 +7,6 @@
 
 package org.invade.miraclecards;
 
-import org.invade.Board;
-import org.invade.EconomicCard;
-
 /* Hack warning:
  * Card effects are implemented directly in GodstormRules.
  */

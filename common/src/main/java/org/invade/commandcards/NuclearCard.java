@@ -7,10 +7,9 @@
 
 package org.invade.commandcards;
 
-import org.invade.Board;
-import org.invade.CommonBoardMethods;
-import org.invade.SpecialUnit;
-import org.invade.TurnMode;
+import org.invade.model.Board;
+import org.invade.model.CommonBoardMethods;
+import org.invade.model.SpecialUnit;
 
 /**
  *

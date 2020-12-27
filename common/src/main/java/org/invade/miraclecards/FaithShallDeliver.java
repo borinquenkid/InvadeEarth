@@ -7,12 +7,12 @@
 
 package org.invade.miraclecards;
 
-import org.invade.AutomaticCard;
-import org.invade.Board;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.PlayableDeck;
-import org.invade.TurnMode;
+import org.invade.common.AutomaticCard;
+import org.invade.model.Board;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.model.PlayableDeck;
+import org.invade.model.TurnMode;
 import org.invade.rules.GodstormRules;
 
 public class FaithShallDeliver extends WarCard implements AutomaticCard {

@@ -7,11 +7,11 @@
 
 package org.invade.amoeba;
 
-import org.invade.Board;
-import org.invade.CommonBoardEvents;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.Player;
+import org.invade.model.Board;
+import org.invade.model.CommonBoardEvents;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.model.Player;
 
 public class AlienWarning extends AbstractAmoebaCard {
     

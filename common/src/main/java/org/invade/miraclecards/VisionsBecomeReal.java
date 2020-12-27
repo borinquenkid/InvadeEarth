@@ -9,14 +9,14 @@ package org.invade.miraclecards;
 
 import java.util.ArrayList;
 import java.util.List;
-import org.invade.AbstractMoveVerifier;
-import org.invade.Board;
-import org.invade.Card;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.IllegalMoveException;
-import org.invade.Player;
-import org.invade.TurnMode;
+import org.invade.rules.AbstractMoveVerifier;
+import org.invade.model.Board;
+import org.invade.common.Card;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.common.IllegalMoveException;
+import org.invade.model.Player;
+import org.invade.model.TurnMode;
 import org.invade.rules.GodstormRules;
 
 public class VisionsBecomeReal extends WarCard {

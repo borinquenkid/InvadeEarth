@@ -6,8 +6,7 @@
 
 package org.invade.classic;
 
-import org.invade.MapCanvas;
-import org.invade.WindowCenteringUtility;
+import org.invade.swing.WindowCenteringUtility;
 
 /**
  *

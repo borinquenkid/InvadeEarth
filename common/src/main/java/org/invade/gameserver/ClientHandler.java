@@ -10,7 +10,7 @@ import com.retrogui.dualrpc.client.AbstractClientRpcHandler;
 import com.retrogui.dualrpc.client.DualRpcClient;
 import com.retrogui.dualrpc.common.CallException;
 import java.util.List;
-import org.invade.NetworkMessageListener;
+import org.invade.gamelisteners.NetworkMessageListener;
 
 /**
  *

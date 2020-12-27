@@ -7,15 +7,14 @@
 
 package org.invade.miraclecards;
 
-import java.util.Collections;
-import org.invade.AutomaticCard;
-import org.invade.Board;
-import org.invade.CommonBoardEvents;
-import org.invade.CommonBoardMethods;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.SpecialUnit;
-import org.invade.TerritoryType;
+import org.invade.common.AutomaticCard;
+import org.invade.model.Board;
+import org.invade.model.CommonBoardEvents;
+import org.invade.model.CommonBoardMethods;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.model.SpecialUnit;
+import org.invade.model.TerritoryType;
 import org.invade.rules.GodstormRules;
 
 public class AnEmpireIsBorn extends WarCard implements AutomaticCard {

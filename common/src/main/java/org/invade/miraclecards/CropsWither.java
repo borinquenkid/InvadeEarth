@@ -8,12 +8,12 @@
 package org.invade.miraclecards;
 
 import java.util.ArrayList;
-import org.invade.Board;
-import org.invade.Card;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.Player;
-import org.invade.TurnMode;
+import org.invade.model.Board;
+import org.invade.common.Card;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.model.Player;
+import org.invade.model.TurnMode;
 import org.invade.rules.GodstormRules;
 
 public class CropsWither extends DeathCard {

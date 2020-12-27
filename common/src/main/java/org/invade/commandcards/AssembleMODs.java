@@ -6,17 +6,17 @@
  */
 
 package org.invade.commandcards;
-import org.invade.AbstractMoveVerifier;
-import org.invade.Board;
+import org.invade.rules.AbstractMoveVerifier;
+import org.invade.model.Board;
 import org.invade.rules.DefaultMoveVerifier;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.IllegalMoveException;
-import org.invade.Territory;
-import org.invade.TerritoryType;
-import org.invade.TurnMode;
-import org.invade.SpecialUnit;
-import org.invade.SoundDriver;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.common.IllegalMoveException;
+import org.invade.model.Territory;
+import org.invade.model.TerritoryType;
+import org.invade.model.TurnMode;
+import org.invade.model.SpecialUnit;
+import org.invade.common.SoundDriver;
 
 /**
  *

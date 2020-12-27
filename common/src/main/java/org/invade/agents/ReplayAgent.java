@@ -10,11 +10,10 @@ package org.invade.agents;
 import java.util.ArrayList;
 import java.util.List;
 import org.jdom.Element;
-import org.invade.Agent;
-import org.invade.Board;
-import org.invade.XMLHandler;
-import org.invade.InvalidXMLException;
-import org.invade.Player;
+import org.invade.model.Board;
+import org.invade.gameserver.XMLHandler;
+import org.invade.common.InvalidXMLException;
+import org.invade.model.Player;
 
 public class ReplayAgent extends Agent {
     

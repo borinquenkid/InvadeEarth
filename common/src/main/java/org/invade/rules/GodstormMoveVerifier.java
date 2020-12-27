@@ -7,16 +7,16 @@
 
 package org.invade.rules;
 
-import org.invade.Board;
-import org.invade.Card;
-import org.invade.TerritoryDuple;
-import org.invade.Force;
-import org.invade.ForcePlacement;
-import org.invade.IllegalMoveException;
-import org.invade.SpecialMove;
-import org.invade.Territory;
-import org.invade.TerritoryType;
-import org.invade.TurnMode;
+import org.invade.model.Board;
+import org.invade.common.Card;
+import org.invade.model.TerritoryDuple;
+import org.invade.model.Force;
+import org.invade.common.ForcePlacement;
+import org.invade.common.IllegalMoveException;
+import org.invade.model.SpecialMove;
+import org.invade.model.Territory;
+import org.invade.model.TerritoryType;
+import org.invade.model.TurnMode;
 
 public class GodstormMoveVerifier extends DefaultMoveVerifier {
     

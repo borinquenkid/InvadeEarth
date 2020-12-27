@@ -7,16 +7,9 @@
 
 package org.invade.miraclecards;
 
-import org.invade.AbstractMoveVerifier;
-import org.invade.Board;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.IllegalMoveException;
-import org.invade.SoundDriver;
-import org.invade.Territory;
-import org.invade.TerritoryType;
-import org.invade.TurnMode;
-import org.invade.rules.DefaultMoveVerifier;
+import org.invade.model.Board;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
 
 public class ChampionsArise extends HeroesAreBorn {
     

@@ -7,9 +7,7 @@
 
 package org.invade.miraclecards;
 
-import org.invade.Board;
-import org.invade.EconomicCard;
-import org.invade.Player;
+import org.invade.model.Player;
 
 public class MjolnirHammerOfThor extends MagicCard implements GodswarBonus {
     

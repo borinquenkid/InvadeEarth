@@ -16,7 +16,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Properties;
 import org.apache.log4j.PropertyConfigurator;
-import org.invade.NetworkMessageListener;
+import org.invade.gamelisteners.NetworkMessageListener;
 
 /**
  *

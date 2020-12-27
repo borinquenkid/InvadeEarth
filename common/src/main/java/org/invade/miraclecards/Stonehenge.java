@@ -7,8 +7,8 @@
 
 package org.invade.miraclecards;
 
-import org.invade.Board;
-import org.invade.EconomicCard;
+import org.invade.model.Board;
+import org.invade.common.EconomicCard;
 
 public class Stonehenge extends MagicCard implements EconomicCard {
     public Stonehenge() {

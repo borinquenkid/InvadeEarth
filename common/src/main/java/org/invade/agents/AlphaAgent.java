@@ -10,15 +10,14 @@ package org.invade.agents;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import org.invade.Board;
-import org.invade.Force;
-import org.invade.ForcePlacement;
-import org.invade.Player;
-import org.invade.SpecialMove;
-import org.invade.Territory;
-import org.invade.TerritoryDuple;
-import org.invade.TurnMode;
-import org.invade.rules.ClassicRules;
+import org.invade.model.Board;
+import org.invade.model.Force;
+import org.invade.common.ForcePlacement;
+import org.invade.model.Player;
+import org.invade.model.SpecialMove;
+import org.invade.model.Territory;
+import org.invade.model.TerritoryDuple;
+import org.invade.model.TurnMode;
 
 /**
  *

@@ -7,15 +7,15 @@
 
 package org.invade.commandcards;
 import java.util.Collections;
-import org.invade.AutomaticCard;
-import org.invade.Board;
-import org.invade.GameThread;
-import org.invade.SpecialUnit;
-import org.invade.TerritoryType;
-import org.invade.TurnMode;
+import org.invade.common.AutomaticCard;
+import org.invade.model.Board;
+import org.invade.common.GameThread;
+import org.invade.model.SpecialUnit;
+import org.invade.model.TerritoryType;
+import org.invade.model.TurnMode;
 import org.invade.rules.DefaultRules;
-import org.invade.Territory;
-import org.invade.SoundDriver;
+import org.invade.model.Territory;
+import org.invade.common.SoundDriver;
 
 /**
  *

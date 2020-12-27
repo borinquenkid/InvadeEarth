@@ -7,7 +7,7 @@
 
 package org.invade.miraclecards;
 
-import org.invade.Player;
+import org.invade.model.Player;
 
 public interface GodswarBonus {
     public int getGodswarBonusValue(Player player);

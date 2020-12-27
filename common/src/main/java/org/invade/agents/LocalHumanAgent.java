@@ -7,8 +7,6 @@
 
 package org.invade.agents;
 
-import org.invade.Agent;
-
 /**
  *
  * @author Jonathan Crosmer

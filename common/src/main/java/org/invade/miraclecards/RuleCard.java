@@ -8,13 +8,13 @@
 package org.invade.miraclecards;
 
 import java.awt.Frame;
-import org.invade.Board;
-import org.invade.Card;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.MapCanvas;
-import org.invade.PlayableDeck;
-import org.invade.Player;
+import org.invade.model.Board;
+import org.invade.common.Card;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.swing.MapCanvas;
+import org.invade.model.PlayableDeck;
+import org.invade.model.Player;
 
 public abstract class RuleCard implements Card {
     

@@ -7,11 +7,10 @@
 
 package org.invade.miraclecards;
 
-import org.invade.Board;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.TerritoryType;
-import org.invade.TurnMode;
+import org.invade.model.Board;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.model.TurnMode;
 import org.invade.rules.GodstormRules;
 
 public abstract class MagicCard extends AbstractMiracleCard {

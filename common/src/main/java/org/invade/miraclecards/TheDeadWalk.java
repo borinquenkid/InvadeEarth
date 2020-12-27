@@ -7,14 +7,14 @@
 
 package org.invade.miraclecards;
 
-import org.invade.Board;
-import org.invade.EndGameException;
-import org.invade.Force;
-import org.invade.GameThread;
-import org.invade.IllegalMoveException;
-import org.invade.Territory;
-import org.invade.TerritoryType;
-import org.invade.TurnMode;
+import org.invade.model.Board;
+import org.invade.common.EndGameException;
+import org.invade.model.Force;
+import org.invade.common.GameThread;
+import org.invade.common.IllegalMoveException;
+import org.invade.model.Territory;
+import org.invade.model.TerritoryType;
+import org.invade.model.TurnMode;
 import org.invade.rules.DefaultMoveVerifier;
 import org.invade.rules.GodstormRules;
 

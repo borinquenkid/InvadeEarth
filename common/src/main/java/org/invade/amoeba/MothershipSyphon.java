@@ -7,10 +7,10 @@
 
 package org.invade.amoeba;
 
-import org.invade.Board;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.Player;
+import org.invade.model.Board;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.model.Player;
 
 public class MothershipSyphon extends AbstractAmoebaCard {
 

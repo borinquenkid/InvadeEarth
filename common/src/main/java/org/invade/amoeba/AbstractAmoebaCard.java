@@ -7,8 +7,8 @@
 
 package org.invade.amoeba;
 
-import org.invade.Board;
-import org.invade.SpecialUnit;
+import org.invade.model.Board;
+import org.invade.model.SpecialUnit;
 import org.invade.commandcards.AbstractCommandCard;
 
 public abstract class AbstractAmoebaCard extends AbstractCommandCard {

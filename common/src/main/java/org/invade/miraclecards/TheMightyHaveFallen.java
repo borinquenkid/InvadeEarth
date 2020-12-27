@@ -11,11 +11,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import org.invade.AutomaticCard;
-import org.invade.Board;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.Territory;
+import org.invade.common.AutomaticCard;
+import org.invade.model.Board;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.model.Territory;
 import org.invade.rules.GodstormRules;
 
 public class TheMightyHaveFallen extends DeathCard implements AutomaticCard {

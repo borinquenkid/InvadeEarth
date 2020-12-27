@@ -10,12 +10,12 @@ package org.invade.amoeba;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import org.invade.Board;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.Territory;
-import org.invade.TerritoryDeck;
-import org.invade.TerritoryType;
+import org.invade.model.Board;
+import org.invade.common.EndGameException;
+import org.invade.common.GameThread;
+import org.invade.model.Territory;
+import org.invade.model.TerritoryDeck;
+import org.invade.model.TerritoryType;
 
 public class CommunicationsIntercepted  extends AbstractAmoebaCard {
     
