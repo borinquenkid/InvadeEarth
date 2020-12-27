@@ -7,51 +7,38 @@
 package org.invade.swing;
 
 
-import java.awt.CardLayout;
-import java.awt.Component;
-import java.awt.Rectangle;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.lang.reflect.InvocationTargetException;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Random;
-import java.util.List;
-import java.util.ArrayList;
-import javax.swing.DefaultListModel;
-import javax.swing.JComboBox;
-import javax.swing.JFileChooser;
-import javax.swing.JList;
-import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
-import javax.swing.JTextPane;
-import javax.swing.KeyStroke;
-import javax.swing.Timer;
-import javax.swing.UIManager;
-import javax.swing.text.Style;
-import javax.swing.text.StyleConstants;
-
 import com.retrogui.dualrpc.client.NotConnectedException;
 import com.retrogui.dualrpc.common.CallException;
 import org.invade.actionlisteners.*;
 import org.invade.agents.Agent;
+import org.invade.agents.LocalHumanAgent;
 import org.invade.agents.RandomAgent;
+import org.invade.agents.ReplayAgent;
 import org.invade.common.*;
 import org.invade.gamelisteners.*;
+import org.invade.gameserver.Client;
 import org.invade.gameserver.XMLHandler;
 import org.invade.model.*;
+import org.invade.resources.ResourceAnchor;
 import org.invade.rules.Rules;
 import org.jdom.Document;
-import org.invade.agents.LocalHumanAgent;
-import org.invade.agents.ReplayAgent;
-import org.invade.resources.ResourceAnchor;
-import org.invade.gameserver.Client;
+
+import javax.swing.Timer;
+import javax.swing.*;
+import javax.swing.text.Style;
+import javax.swing.text.StyleConstants;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.lang.reflect.InvocationTargetException;
+import java.util.List;
+import java.util.*;
 
 /**
  *
  * @author  jcrosm
  */
+
 public class InvadeEarth extends javax.swing.JFrame implements
         BoardMessageListener,
         NetworkMessageListener,
