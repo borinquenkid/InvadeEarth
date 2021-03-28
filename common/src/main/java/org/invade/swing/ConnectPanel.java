@@ -10,7 +10,7 @@ import javax.swing.JOptionPane;
 
 import org.invade.common.ConnectionListener;
 import org.invade.gamelisteners.HasClient;
-import org.invade.gameserver.Client;
+import org.invade.gameserver.ClientRunnable;
 
 /**
  *
@@ -18,9 +18,9 @@ import org.invade.gameserver.Client;
  */
 public class ConnectPanel extends javax.swing.JPanel {
     
-    private HasClient clientHolder;
-    private ConnectionListener connectionListener;
-    private ServerListDialog serverListDialog = null;
+    public HasClient clientHolder;
+    public ConnectionListener connectionListener;
+    public ServerListDialog serverListDialog = null;
     
     /** Creates new form ConnectPanel */
     public ConnectPanel() {
@@ -104,7 +104,8 @@ public class ConnectPanel extends javax.swing.JPanel {
         portField.setPreferredSize(new java.awt.Dimension(48, 19));
         portField.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                portFieldActionPerformed(evt);
+                //GEN-FIRST:event_portFieldActionPerformed
+                connectButton.doClick();
             }
         });
 
@@ -122,18 +123,15 @@ public class ConnectPanel extends javax.swing.JPanel {
         nameField.setText("Anonymous");
         nameField.setMinimumSize(new java.awt.Dimension(96, 19));
         nameField.setPreferredSize(new java.awt.Dimension(96, 19));
-        nameField.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                nameFieldActionPerformed(evt);
-            }
-        });
+        nameField.addActionListener(evt -> connectButton.doClick());
 
         nameLabel.setText("Name");
 
         serverListButton.setText("Server List...");
         serverListButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                serverListButtonActionPerformed(evt);
+                //GEN-FIRST:event_serverListButtonActionPerformed
+                getServerListDialog().setVisible(true);
             }
         });
 
@@ -185,19 +183,12 @@ public class ConnectPanel extends javax.swing.JPanel {
         add(networkPanel, java.awt.BorderLayout.CENTER);
 
     }// </editor-fold>//GEN-END:initComponents
-    
-    private void serverListButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_serverListButtonActionPerformed
-        getServerListDialog().setVisible(true);
-    }//GEN-LAST:event_serverListButtonActionPerformed
-    
-    private void nameFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_nameFieldActionPerformed
-        connectButton.doClick();
-    }//GEN-LAST:event_nameFieldActionPerformed
-    
-    private void portFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_portFieldActionPerformed
-        connectButton.doClick();
-    }//GEN-LAST:event_portFieldActionPerformed
-    
+
+    //GEN-LAST:event_serverListButtonActionPerformed
+
+
+    //GEN-LAST:event_portFieldActionPerformed
+
     private void hostFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_hostFieldActionPerformed
         connectButton.doClick();
     }//GEN-LAST:event_hostFieldActionPerformed
@@ -208,28 +199,8 @@ public class ConnectPanel extends javax.swing.JPanel {
         }
         try {
             final int portNumber = Integer.parseInt(portField.getText());
-            new Thread("ConnectThread") {
-                public void run() {
-                    connectButton.setEnabled(false);
-                    Client client = new Client(hostField.getText(), portNumber);
-                    try {
-                        client.connect();
-                        client.setName(nameField.getText());
-                        clientHolder.setClient( client );
-                        if( connectionListener != null ) {
-                            if(serverListDialog != null) {
-                                serverListDialog.setVisible(false);
-                            }
-                            connectionListener.connectionMade();
-                        }
-                    } catch(Exception ex) {
-                        ex.printStackTrace();
-                        JOptionPane.showMessageDialog(ConnectPanel.this, "Failed to connect\n" + ex.toString(), "Error",
-                                JOptionPane.ERROR_MESSAGE);                        
-                    }
-                    connectButton.setEnabled(true);
-                }
-            }.start();
+            final String host = hostField.getText();
+            new Thread(new ClientRunnable(this,portNumber,host), "ConnectThread").start();
         } catch(NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "Port number must be an integer", "Error",
                     JOptionPane.ERROR_MESSAGE);
@@ -238,10 +209,10 @@ public class ConnectPanel extends javax.swing.JPanel {
     
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton connectButton;
+    public javax.swing.JButton connectButton;
     private javax.swing.JTextField hostField;
     private javax.swing.JLabel hostLabel;
-    private javax.swing.JTextField nameField;
+    public javax.swing.JTextField nameField;
     private javax.swing.JLabel nameLabel;
     private javax.swing.JPanel networkPanel;
     private javax.swing.JTextField portField;

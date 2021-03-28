@@ -15,12 +15,22 @@ import org.invade.agents.LocalHumanAgent;
 import org.invade.agents.RandomAgent;
 import org.invade.agents.ReplayAgent;
 import org.invade.common.*;
+import org.invade.event.FormWindowClosingEvent;
 import org.invade.gamelisteners.*;
 import org.invade.gameserver.Client;
 import org.invade.gameserver.XMLHandler;
 import org.invade.model.*;
+import org.invade.pane.SplitPane1;
+import org.invade.pane.SplitPane2;
+import org.invade.panel.MainPanel;
+import org.invade.panel.MapCanvasPanel;
+import org.invade.panel.MessagePanel;
 import org.invade.resources.ResourceAnchor;
 import org.invade.rules.Rules;
+import org.invade.scrollpane.MessageScrollPane;
+import org.invade.scrollpane.ScrollPane1;
+import org.invade.textarea.MessageTextArea;
+import org.invade.timer.ConnectedPlayerTimer;
 import org.jdom.Document;
 
 import javax.swing.Timer;
@@ -100,13 +110,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
         updateDisplay();
         
         //set a timer to fire to update the updateConnectedPlayerTextPane()
-        connectedPlayerTimer = new Timer(15000, new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                if( isConnected() ) {
-                    updateConnectedPlayerListBox();
-                }
-            }
-        });
+        connectedPlayerTimer = new ConnectedPlayerTimer(this);
         connectedPlayerTimer.start();
     }
     
@@ -119,15 +123,17 @@ public class InvadeEarth extends javax.swing.JFrame implements
     private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        jSplitPane1 = new javax.swing.JSplitPane();
-        mainPanel = new javax.swing.JPanel();
-        jSplitPane2 = new javax.swing.JSplitPane();
-        jScrollPane = new javax.swing.JScrollPane();
-        mapCanvasPanel = new javax.swing.JPanel();
+
+        mainPanel = new MainPanel();
+        jSplitPane2 = new SplitPane2();
+        jScrollPane1 = new ScrollPane1();
         mapCanvas = new MapCanvas();
-        messagePanel = new javax.swing.JPanel();
-        messageScrollPane = new javax.swing.JScrollPane();
-        messageTextArea = new javax.swing.JTextArea();
+        mapCanvasPanel = new MapCanvasPanel(mapCanvas);
+
+        messageTextArea = new MessageTextArea();
+        messageScrollPane = new MessageScrollPane(messageTextArea);
+        messagePanel = new MessagePanel(mapCanvas, messageScrollPane);
+
         messagePrefixField = new javax.swing.JTextField();
         messageTextField = new javax.swing.JTextField();
         sendMessageButton = new javax.swing.JButton();
@@ -178,7 +184,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
         drawCardPanel = new javax.swing.JPanel();
         drawCardButton = new javax.swing.JButton();
         doneDrawingCardsButton = new javax.swing.JButton();
-        jScrollPane1 = new javax.swing.JScrollPane();
+        jScrollPane2 = new javax.swing.JScrollPane();
         decksList = new javax.swing.JList();
         jLabel1 = new javax.swing.JLabel();
         choosePlayerPanel = new javax.swing.JPanel();
@@ -242,62 +248,16 @@ public class InvadeEarth extends javax.swing.JFrame implements
         setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
         setTitle("Invade Earth");
         setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
-        addWindowListener(new java.awt.event.WindowAdapter() {
-            public void windowClosing(java.awt.event.WindowEvent evt) {
-                formWindowClosing(evt);
-            }
-        });
+        addWindowListener(new FormWindowClosingEvent(this));
 
-        jSplitPane1.setResizeWeight(1.0);
-        jSplitPane1.setPreferredSize(new java.awt.Dimension(1000, 640));
-        mainPanel.setLayout(new javax.swing.BoxLayout(mainPanel, javax.swing.BoxLayout.X_AXIS));
-
-        jSplitPane2.setOrientation(javax.swing.JSplitPane.VERTICAL_SPLIT);
-        jSplitPane2.setResizeWeight(0.85);
-        jScrollPane.setMaximumSize(new java.awt.Dimension(2147483647, 2147483647));
-        jScrollPane.setPreferredSize(new java.awt.Dimension(848, 640));
-        jScrollPane.setRequestFocusEnabled(false);
-        mapCanvasPanel.setLayout(new java.awt.GridBagLayout());
-
-        mapCanvasPanel.addComponentListener(new java.awt.event.ComponentAdapter() {
-            public void componentResized(java.awt.event.ComponentEvent evt) {
-                mapCanvasPanelComponentResized(evt);
-            }
-        });
 
         mapCanvas.setLayout(new javax.swing.BoxLayout(mapCanvas, javax.swing.BoxLayout.X_AXIS));
 
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
-        mapCanvasPanel.add(mapCanvas, gridBagConstraints);
 
-        jScrollPane.setViewportView(mapCanvasPanel);
+        jScrollPane1.setViewportView(mapCanvasPanel);
 
-        jSplitPane2.setLeftComponent(jScrollPane);
+        jSplitPane2.setLeftComponent(jScrollPane1);
 
-        messagePanel.setLayout(new java.awt.GridBagLayout());
-
-        messagePanel.setMaximumSize(new java.awt.Dimension(2147483647, 151));
-        messagePanel.setPreferredSize(new java.awt.Dimension(132, 151));
-        messageTextArea.setEditable(false);
-        messageTextArea.setFont(new java.awt.Font("Arial", 0, 14));
-        messageTextArea.setLineWrap(true);
-        messageTextArea.setRows(5);
-        messageTextArea.setWrapStyleWord(true);
-        messageScrollPane.setViewportView(messageTextArea);
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.gridwidth = 4;
-        gridBagConstraints.gridheight = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTH;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.weighty = 1.0;
-        messagePanel.add(messageScrollPane, gridBagConstraints);
 
         messagePrefixField.setMinimumSize(new java.awt.Dimension(96, 23));
         messagePrefixField.setPreferredSize(new java.awt.Dimension(96, 23));
@@ -329,7 +289,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
 
         sendMessageButton.setText("Send");
         sendMessageButton.addActionListener(new SendMessageButtonActionListener
-                (client,messagePrefixField, messageTextField)
+                (InvadeEarth.this,messagePrefixField, messageTextField)
         );
 
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -388,7 +348,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
         jSplitPane2.setRightComponent(messagePanel);
 
         mainPanel.add(jSplitPane2);
-
+        jSplitPane1 = new SplitPane1();
         jSplitPane1.setLeftComponent(mainPanel);
 
         multiPanel.setLayout(new javax.swing.BoxLayout(multiPanel, javax.swing.BoxLayout.Y_AXIS));
@@ -685,10 +645,10 @@ public class InvadeEarth extends javax.swing.JFrame implements
         gridBagConstraints.insets = new java.awt.Insets(4, 4, 4, 4);
         drawCardPanel.add(doneDrawingCardsButton, gridBagConstraints);
 
-        jScrollPane1.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER);
-        jScrollPane1.setInheritsPopupMenu(true);
-        jScrollPane1.setMinimumSize(new java.awt.Dimension(180, 70));
-        jScrollPane1.setPreferredSize(new java.awt.Dimension(180, 128));
+        jScrollPane2.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER);
+        jScrollPane2.setInheritsPopupMenu(true);
+        jScrollPane2.setMinimumSize(new java.awt.Dimension(180, 70));
+        jScrollPane2.setPreferredSize(new java.awt.Dimension(180, 128));
         decksList.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         decksList.setCellRenderer(PlayableDeck.RENDERER);
         decksList.setMaximumSize(new java.awt.Dimension(999999999, 999999999));
@@ -712,14 +672,14 @@ public class InvadeEarth extends javax.swing.JFrame implements
             }
         });
 
-        jScrollPane1.setViewportView(decksList);
+        jScrollPane2.setViewportView(decksList);
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 1;
         gridBagConstraints.gridwidth = 2;
         gridBagConstraints.fill = java.awt.GridBagConstraints.BOTH;
-        drawCardPanel.add(jScrollPane1, gridBagConstraints);
+        drawCardPanel.add(jScrollPane2, gridBagConstraints);
 
         jLabel1.setText("Cards Remaining:");
         gridBagConstraints = new java.awt.GridBagConstraints();
@@ -1252,11 +1212,9 @@ public class InvadeEarth extends javax.swing.JFrame implements
         pauseAgents = pauseItem.isSelected();
         updateDisplay();
     }//GEN-LAST:event_pauseItemActionPerformed
-    
-    private void mapCanvasPanelComponentResized(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_mapCanvasPanelComponentResized
-        mapCanvas.updateSize();
-    }//GEN-LAST:event_mapCanvasPanelComponentResized
-    
+
+    //GEN-LAST:event_mapCanvasPanelComponentResized
+
     private void viewCardButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_viewCardButtonActionPerformed
         if( ((Player)playerCardsComboBox.getSelectedItem())
         == getBoard().getCurrentPlayer() ) {
@@ -1271,7 +1229,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
         }
     }//GEN-LAST:event_disconnectItemActionPerformed
     
-    private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
+    public void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
         confirmExit();
     }//GEN-LAST:event_formWindowClosing
     
@@ -1462,22 +1420,22 @@ public class InvadeEarth extends javax.swing.JFrame implements
     private javax.swing.JPanel globalPanel;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JMenuBar jMenuBar;
-    private javax.swing.JScrollPane jScrollPane;
-    private javax.swing.JScrollPane jScrollPane1;
+    private ScrollPane1 jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JSeparator jSeparator1;
     private javax.swing.JSeparator jSeparator2;
     private javax.swing.JSeparator jSeparator3;
-    private javax.swing.JSplitPane jSplitPane1;
-    private javax.swing.JSplitPane jSplitPane2;
+    private SplitPane1 jSplitPane1;
+    private SplitPane2 jSplitPane2;
     private javax.swing.JMenuItem loadGame;
     private javax.swing.JLabel lobbyLabel;
-    private javax.swing.JPanel mainPanel;
+    private MainPanel mainPanel;
     private MapCanvas mapCanvas;
-    private javax.swing.JPanel mapCanvasPanel;
-    private javax.swing.JPanel messagePanel;
+    private MapCanvasPanel mapCanvasPanel;
+    private MessagePanel messagePanel;
     private javax.swing.JTextField messagePrefixField;
-    private javax.swing.JScrollPane messageScrollPane;
-    private javax.swing.JTextArea messageTextArea;
+    private MessageScrollPane messageScrollPane;
+    private MessageTextArea messageTextArea;
     private javax.swing.JTextField messageTextField;
     private javax.swing.JPanel multiPanel;
     private javax.swing.JMenu newCustomMenu;
@@ -1848,7 +1806,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
                                             XMLHandler.createMoveListDocument(getBoard(),
                                             Collections.singletonList(response)));
                                     try {
-                                        client.sendMove(move);
+                                        getClient().sendMove(move);
                                     } catch (CallException ex) {
                                         ex.printStackTrace();
                                     }
@@ -1966,7 +1924,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
                 public void run() {
                     final List<String> playerList = new ArrayList<String>();
                     try {
-                        Map<Long, String> connected = client.getAllConnected();
+                        Map<Long, String> connected = getClient().getAllConnected();
                         
                         for( String name : connected.values() ) {
                             playerList.add(name);
@@ -2165,7 +2123,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
             clearGame();
             return;
         }
-        if( connected ) {
+        if( isConnected() ) {
             final String message = XMLHandler.toString(
                     XMLHandler.createGameDocument(originalBoardState, getBoard(),
                     gameThread.getLog(), true, loadedDefaultMapPath));
@@ -2173,7 +2131,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
             networkMessageThread.invokeLater(new Runnable() {
                 public void run() {
                     try {
-                        client.sendNewGame(message);
+                        getClient().sendNewGame(message);
                     } catch (CallException ex) {
                         ex.printStackTrace();
                     }
@@ -2215,7 +2173,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
             }
         }
         
-        if( noexists && client.getName().equals(listvalue) == false) {
+        if( noexists && getClient().getName().equals(listvalue) == false) {
             //here, open up a dialog to handle the private chat
             PrivateChatDialog diag = new PrivateChatDialog(this, false);
             diag.setName(listvalue);
@@ -2234,7 +2192,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
             String[] parts = message.split("```");
             
             String diagname = "";
-            if( client.getName().equals(parts[0]) ) {
+            if( getClient().getName().equals(parts[0]) ) {
                 //this means that we are the sender, so send it to diagname of parts[1]
                 diagname = parts[1];
             } else if( client.getName().equals(parts[1]) ) {
@@ -2284,9 +2242,9 @@ public class InvadeEarth extends javax.swing.JFrame implements
     public void sendPrivateMessage(String message) {
         if( isConnected() ) {
             //prepend the sender here
-            message = client.getName() + message;
+            message = getClient().getName() + message;
             try {
-                client.sendAsynchronizedMessage(XMLHandler.toString(XMLHandler.createMessageDocument(message)));
+                getClient().sendAsynchronizedMessage(XMLHandler.toString(XMLHandler.createMessageDocument(message)));
             } catch (CallException ex) {
                 ex.printStackTrace();
             }
@@ -2313,7 +2271,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
                                         
                                         originalBoardState = (Document)document.clone();
                                         XMLHandler.parseGameDocument(document, getBoard(), InvadeEarth.this,
-                                                client.getConnectionID());
+                                                getClient().getConnectionID());
                                         setAgentMovePlaced(false);
                                         setNetworkMovePlaced(false);
                                         mapCanvas.updateImage();
@@ -2351,15 +2309,15 @@ public class InvadeEarth extends javax.swing.JFrame implements
     public boolean confirmDisconnect() {
         if( isConnected() ) {
             if( JOptionPane.showConfirmDialog(this, "Disconnect from " +
-                    client.getHost() + "?", "Connection",
+                    getClient().getHost() + "?", "Connection",
                     JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE)
                     == JOptionPane.YES_OPTION ) {
                 try {
-                    client.disconnect();
+                    getClient().disconnect();
                 } catch(NotConnectedException ex) {
                     ex.printStackTrace();
                 } finally {
-                    client = null;
+                    setClient(null);
                     updateConnectedPlayerListBox();
                 }
             } else {
@@ -2456,7 +2414,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
                 JOptionPane.QUESTION_MESSAGE ) == JOptionPane.YES_OPTION ) {
             if( isConnected() ) {
                 try {
-                    client.disconnect();
+                    getClient().disconnect();
                 } catch (NotConnectedException ex) {
                     ex.printStackTrace();
                 }

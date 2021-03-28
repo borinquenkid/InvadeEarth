@@ -31,19 +31,19 @@ public class Client {
             c.setName("Harvy");
             
             // update us on stuff that happened before we joined
-            c.client.call(Common.SERVER_HANDLER_CLASS_NAME, "getDataSince", Integer.valueOf(0));
+            c.rpcClient.call(Common.SERVER_HANDLER_CLASS_NAME, "getDataSince", Integer.valueOf(0));
             Thread.sleep(1000);
             
-            c.client.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
+            c.rpcClient.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
                     "sendNewGame", "*NEW GAME*", c.clientHandler.getLastTimestamp());
             Thread.sleep(1000);
-            c.client.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
+            c.rpcClient.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
                     "sendMove", "*A*", c.clientHandler.getLastTimestamp());
             
-            c.client.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
+            c.rpcClient.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
                     "sendMove", "*B*",  c.clientHandler.getLastTimestamp());
             
-            c.client.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
+            c.rpcClient.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
                     "sendMove", "*C*",  c.clientHandler.getLastTimestamp());
             Thread.sleep(5000);
         } catch(Exception ex) {
@@ -53,7 +53,7 @@ public class Client {
     
     private String host;
     private int port;
-    private DualRpcClient client = null;
+    private DualRpcClient rpcClient = null;
     private ClientHandler clientHandler;
     
     private String name = "???";
@@ -71,13 +71,13 @@ public class Client {
         configureLog4j();
         
         // Create a DualRpcClient client object
-        client = new DualRpcClient(host, port);
-        clientHandler = new ClientHandler(client);
-        client.registerClientSideHandler(clientHandler);
+        rpcClient = new DualRpcClient(host, port);
+        clientHandler = new ClientHandler(rpcClient);
+        rpcClient.registerClientSideHandler(clientHandler);
         
-        client.connect();
+        rpcClient.connect();
         
-        connectionID = (Long)client.call(Common.SERVER_HANDLER_CLASS_NAME,
+        connectionID = (Long) rpcClient.call(Common.SERVER_HANDLER_CLASS_NAME,
                 "getConnectionID");
         
         clientHandler.update();
@@ -103,7 +103,7 @@ public class Client {
     }
     
     public void disconnect() throws NotConnectedException {
-        client.disconnect();
+        rpcClient = null;
     }
     
     public String getHost() {
@@ -116,7 +116,7 @@ public class Client {
     
     public void setName(String name) throws CallException {
         this.name = name;
-        client.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
+        rpcClient.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
                 "setName", name);
     }
     
@@ -125,22 +125,22 @@ public class Client {
     }
     
     public void sendAsynchronizedMessage(String message) throws CallException {
-        client.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
+        rpcClient.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
                 "sendAsynchronizedMessage", message);
     }
     
     public void sendMove(String message) throws CallException {
-        client.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
+        rpcClient.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
                 "sendMove", message, clientHandler.getLastTimestamp());
     }
     
     public void sendNewGame(String message) throws CallException {
-        client.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
+        rpcClient.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
                 "sendNewGame", message, clientHandler.getLastTimestamp());
     }
     
     public Map<Long, String> getAllConnected() throws CallException {
-        return Collections.checkedMap((Map)client.call(Common.SERVER_HANDLER_CLASS_NAME,
+        return Collections.checkedMap((Map) rpcClient.call(Common.SERVER_HANDLER_CLASS_NAME,
                 "getAllConnected"), Long.class, String.class);
     }
     
@@ -153,7 +153,7 @@ public class Client {
     }
     
     public boolean isConnected() {
-        return client != null;
+        return rpcClient != null;
     }
     
 }

@@ -13,4 +13,5 @@ public interface HasClient {
     public boolean confirmDisconnect();
     public Client getClient();
     public void setClient(Client client);
+    public boolean isConnected();
 }
