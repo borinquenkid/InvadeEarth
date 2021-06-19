@@ -9,16 +9,22 @@ package org.invade.swing;
 
 import com.retrogui.dualrpc.client.NotConnectedException;
 import com.retrogui.dualrpc.common.CallException;
-import org.invade.actionlisteners.*;
+import org.invade.actionlisteners.AcceptBidButtonActionListener;
+import org.invade.actionlisteners.MapCanvasClickListener;
+import org.invade.actionlisteners.PlayCardButtonActionPerformedListener;
+import org.invade.actionlisteners.ReplayGameMenuActionListener;
 import org.invade.agents.Agent;
 import org.invade.agents.LocalHumanAgent;
 import org.invade.agents.RandomAgent;
 import org.invade.agents.ReplayAgent;
+import org.invade.button.ClearTextAreaButton;
+import org.invade.button.RefreshConnectedButton;
 import org.invade.common.*;
 import org.invade.event.FormWindowClosingEvent;
 import org.invade.gamelisteners.*;
 import org.invade.gameserver.Client;
 import org.invade.gameserver.XMLHandler;
+import org.invade.list.ConnectedPlayerListBox;
 import org.invade.model.*;
 import org.invade.pane.SplitPane1;
 import org.invade.pane.SplitPane2;
@@ -27,9 +33,8 @@ import org.invade.panel.MapCanvasPanel;
 import org.invade.panel.MessagePanel;
 import org.invade.resources.ResourceAnchor;
 import org.invade.rules.Rules;
-import org.invade.scrollpane.MessageScrollPane;
 import org.invade.scrollpane.ScrollPane1;
-import org.invade.textarea.MessageTextArea;
+import org.invade.textfield.MessagePrefixField;
 import org.invade.timer.ConnectedPlayerTimer;
 import org.jdom.Document;
 
@@ -59,6 +64,120 @@ public class InvadeEarth extends javax.swing.JFrame implements
         ConnectionListener {
     
     public static final String VERSION = "3.0.3";
+    private javax.swing.JButton acceptBidButton;
+    private javax.swing.JButton acceptForceButton;
+    private javax.swing.JButton acceptPlayerButton;
+    private javax.swing.JButton acceptTurnChoiceButton;
+    private javax.swing.JButton acknowledgeButton;
+    private javax.swing.JPanel acknowledgePanel;
+    private javax.swing.JMenu agentMenu;
+    private javax.swing.JMenuItem assumeAI;
+    private javax.swing.JMenuItem assumeCurrent;
+    private DicePanel attackerDicePanel;
+    private javax.swing.JPanel attackerPanel;
+    private javax.swing.JCheckBoxMenuItem autoEndGameItem;
+    private javax.swing.JMenu automateMenu;
+    private javax.swing.JPanel battleResultsPanel;
+    private javax.swing.JPasswordField bidField;
+    private javax.swing.JLabel bidLabel;
+    private javax.swing.JList bidPlayerList;
+    private javax.swing.JScrollPane bidScrollPane;
+    private javax.swing.JPanel bidTurnOrderPanel;
+    private javax.swing.JPanel blankPanel;
+    private javax.swing.JButton buyUnitButton;
+    private javax.swing.JComboBox buyUnitComboBox;
+    private javax.swing.JPanel buyUnitsPanel;
+    private javax.swing.JList cardsList;
+    private javax.swing.JPanel cardsPanel;
+    private javax.swing.JScrollPane cardsScrollPane;
+    private javax.swing.JPanel chooseForcePanel;
+    private javax.swing.JComboBox choosePlayerComboBox;
+    private javax.swing.JPanel choosePlayerPanel;
+    private javax.swing.JComboBox chooseTurnComboBox;
+    private javax.swing.JLabel chooseTurnLabel;
+    private javax.swing.JPanel chooseTurnOrderPanel;
+    private javax.swing.JList chooseTurnPlayerList;
+    private javax.swing.JScrollPane chooseTurnScrollPane;
+    private ClearTextAreaButton clearTextAreaButton;
+    private javax.swing.JMenuItem connectItem;
+    private ConnectedPlayerListBox connectedPlayerListBox;
+    private javax.swing.JScrollPane connectedPlayerListBoxPane;
+    private javax.swing.JMenuItem debugHistoryItem;
+    private javax.swing.JButton decksButton;
+    private javax.swing.JList decksList;
+    private javax.swing.JPanel declareMovesPanel;
+    private DicePanel defenderDicePanel;
+    private javax.swing.JPanel defenderPanel;
+    private javax.swing.JMenuItem disconnectItem;
+    private javax.swing.JButton dismissButton;
+    private javax.swing.JButton doneBuyingUnitsButton;
+    private javax.swing.JButton doneDrawingCardsButton;
+    private javax.swing.JButton drawCardButton;
+    private javax.swing.JPanel drawCardPanel;
+    private javax.swing.JButton endMoves;
+    private javax.swing.JMenuItem exit;
+    private ForcePanel forcePanel;
+    private javax.swing.JMenu gameMenu;
+    private javax.swing.JLabel gameOverLabel;
+    private javax.swing.JPanel gameOverPanel;
+    private javax.swing.JPanel gamePanel;
+    private javax.swing.JPanel globalPanel;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JMenuBar jMenuBar;
+    private ScrollPane1 jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JSeparator jSeparator1;
+    private javax.swing.JSeparator jSeparator2;
+    private javax.swing.JSeparator jSeparator3;
+    private SplitPane1 jSplitPane1;
+    private SplitPane2 jSplitPane2;
+    private javax.swing.JMenuItem loadGame;
+    private javax.swing.JLabel lobbyLabel;
+    private MainPanel mainPanel;
+    private MapCanvas mapCanvas;
+    private MapCanvasPanel mapCanvasPanel;
+    private MessagePanel messagePanel;
+    private javax.swing.JPanel multiPanel;
+    private javax.swing.JMenu newCustomMenu;
+    private javax.swing.JMenu newMenu;
+    private javax.swing.JButton noButton;
+    private javax.swing.JMenu optionsMenu;
+    private javax.swing.JCheckBoxMenuItem pauseItem;
+    private javax.swing.JPanel placeReinforcementsPanel;
+    private javax.swing.JButton playCardButton;
+    private javax.swing.JComboBox playerCardsComboBox;
+    private javax.swing.JPanel playerInfoPanel;
+    private javax.swing.JScrollPane playerInfoScrollPane;
+    private javax.swing.JTextPane playerInfoTextPane;
+    private PlayerPanel playerPanel;
+    private ForcePanel purchasedForcePanel;
+    private RefreshConnectedButton refreshConnected;
+    private ForcePanel reinforcementsPanel;
+    private javax.swing.JMenuItem replayGame;
+    private javax.swing.JMenuItem saveAsGame;
+    private javax.swing.JMenuItem saveGame;
+    private javax.swing.JMenuItem setBattleResultsDelay;
+    private javax.swing.JMenuItem setDelay;
+    private javax.swing.JCheckBoxMenuItem showWarningsItem;
+    private javax.swing.JCheckBoxMenuItem skipAcknowledgeInvasionEnemyItem;
+    private javax.swing.JCheckBoxMenuItem skipAcknowledgeInvasionSelfItem;
+    private javax.swing.JCheckBoxMenuItem skipDiceItem;
+    private javax.swing.JCheckBoxMenuItem skipEndConfirmationItem;
+    private javax.swing.JCheckBoxMenuItem soundsItem;
+    private javax.swing.JTabbedPane tabbedPane;
+    private javax.swing.JCheckBoxMenuItem useDefaultAttackItem;
+    private javax.swing.JCheckBoxMenuItem useDefaultBattleLossesItem;
+    private javax.swing.JCheckBoxMenuItem useDefaultDefenseItem;
+    private javax.swing.JButton viewActiveCardsButton;
+    private javax.swing.JButton viewCardButton;
+    private javax.swing.JButton viewResultsButton;
+    private javax.swing.JLabel waitingLabel;
+    private javax.swing.JPanel waitingPanel;
+    private javax.swing.JLabel yearLabel;
+    private javax.swing.JButton yesButton;
+    private javax.swing.JPanel yesNoPanel;
+    private ConnectDialog connectDialog;
+
     
     private GameThread gameThread;
     private BackgroundEventThread networkMessageThread;
@@ -129,18 +248,14 @@ public class InvadeEarth extends javax.swing.JFrame implements
         jScrollPane1 = new ScrollPane1();
         mapCanvas = new MapCanvas();
         mapCanvasPanel = new MapCanvasPanel(mapCanvas);
+        messagePanel = new MessagePanel(InvadeEarth.this);
 
-        messageTextArea = new MessageTextArea();
-        messageScrollPane = new MessageScrollPane(messageTextArea);
-        messagePanel = new MessagePanel(mapCanvas, messageScrollPane);
 
-        messagePrefixField = new javax.swing.JTextField();
-        messageTextField = new javax.swing.JTextField();
-        sendMessageButton = new javax.swing.JButton();
-        clearTextAreaButton = new javax.swing.JButton();
-        refreshConnected = new javax.swing.JButton();
+
+        connectedPlayerListBox = new ConnectedPlayerListBox(client,this);
+        refreshConnected = new RefreshConnectedButton(connectedPlayerListBox);
         connectedPlayerListBoxPane = new javax.swing.JScrollPane();
-        connectedPlayerListBox = new javax.swing.JList();
+
         lobbyLabel = new javax.swing.JLabel();
         multiPanel = new javax.swing.JPanel();
         globalPanel = new javax.swing.JPanel();
@@ -252,69 +367,15 @@ public class InvadeEarth extends javax.swing.JFrame implements
 
 
         mapCanvas.setLayout(new javax.swing.BoxLayout(mapCanvas, javax.swing.BoxLayout.X_AXIS));
-
+        connectDialog = new ConnectDialog(this, this, this);
 
         jScrollPane1.setViewportView(mapCanvasPanel);
 
         jSplitPane2.setLeftComponent(jScrollPane1);
-
-
-        messagePrefixField.setMinimumSize(new java.awt.Dimension(96, 23));
-        messagePrefixField.setPreferredSize(new java.awt.Dimension(96, 23));
-        messagePrefixField.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                messagePrefixFieldActionPerformed(evt);
-            }
-        });
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        messagePanel.add(messagePrefixField, gridBagConstraints);
-
-        messageTextField.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                //GEN-FIRST:event_messageTextFieldActionPerformed
-                sendMessageButton.doClick();
-            }
-        });
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 1;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        messagePanel.add(messageTextField, gridBagConstraints);
-
-        sendMessageButton.setText("Send");
-        sendMessageButton.addActionListener(new SendMessageButtonActionListener
-                (InvadeEarth.this,messagePrefixField, messageTextField)
-        );
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 2;
-        gridBagConstraints.gridy = 2;
-        messagePanel.add(sendMessageButton, gridBagConstraints);
-
-        clearTextAreaButton.setText("Clear All");
-        clearTextAreaButton.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                clearTextAreaButtonActionPerformed(evt);
-            }
-        });
-
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 3;
-        gridBagConstraints.gridy = 2;
-        messagePanel.add(clearTextAreaButton, gridBagConstraints);
+        
 
         refreshConnected.setText("Refresh");
-        refreshConnected.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                refreshConnectedActionPerformed(evt);
-            }
-        });
+        refreshConnected.addActionListener(evt -> connectedPlayerListBox.updateConnectedPlayerListBox());
 
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 4;
@@ -322,12 +383,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
         messagePanel.add(refreshConnected, gridBagConstraints);
 
         connectedPlayerListBoxPane.setPreferredSize(new java.awt.Dimension(150, 92));
-        connectedPlayerListBox.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
-        connectedPlayerListBox.addKeyListener( new ConnectedPlayerListBoxKeyPressedListener(this,
-                connectedPlayerListBox)
-        );
 
-        connectedPlayerListBox.addMouseListener( new ConnectedPlayerListBoxMouseListener(connectedPlayerListBox,this));
 
         connectedPlayerListBoxPane.setViewportView(connectedPlayerListBox);
 
@@ -1123,23 +1179,9 @@ public class InvadeEarth extends javax.swing.JFrame implements
         debugDialog.setVisible(true);
         debugDialog.refresh();
     }//GEN-LAST:event_debugHistoryItemActionPerformed
-    
-    private void refreshConnectedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshConnectedActionPerformed
-        updateConnectedPlayerListBox();
-    }//GEN-LAST:event_refreshConnectedActionPerformed
-    
-    private void messagePrefixFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_messagePrefixFieldActionPerformed
-        messageTextField.requestFocusInWindow();
-    }//GEN-LAST:event_messagePrefixFieldActionPerformed
 
-    //GEN-LAST:event_messageTextFieldActionPerformed
 
-    //GEN-LAST:event_sendMessageButtonActionPerformed
 
-    private void clearTextAreaButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearTextAreaButtonActionPerformed
-        messageTextArea.setText("");
-    }//GEN-LAST:event_clearTextAreaButtonActionPerformed
-    
     private void decksListValueChanged(javax.swing.event.ListSelectionEvent evt) {//GEN-FIRST:event_decksListValueChanged
         PlayableDeck deck = (PlayableDeck)decksList.getSelectedValue();
         if(deck != null && deck.isDeckDisabled()) {
@@ -1234,7 +1276,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
     }//GEN-LAST:event_formWindowClosing
     
     private void connectItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_connectItemActionPerformed
-        new ConnectDialog(this, this, this).setVisible(true);
+        connectDialog.setVisible(true);
     }//GEN-LAST:event_connectItemActionPerformed
     
     private void cardsListValueChanged(javax.swing.event.ListSelectionEvent evt) {//GEN-FIRST:event_cardsListValueChanged
@@ -1360,123 +1402,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
     }
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton acceptBidButton;
-    private javax.swing.JButton acceptForceButton;
-    private javax.swing.JButton acceptPlayerButton;
-    private javax.swing.JButton acceptTurnChoiceButton;
-    private javax.swing.JButton acknowledgeButton;
-    private javax.swing.JPanel acknowledgePanel;
-    private javax.swing.JMenu agentMenu;
-    private javax.swing.JMenuItem assumeAI;
-    private javax.swing.JMenuItem assumeCurrent;
-    private DicePanel attackerDicePanel;
-    private javax.swing.JPanel attackerPanel;
-    private javax.swing.JCheckBoxMenuItem autoEndGameItem;
-    private javax.swing.JMenu automateMenu;
-    private javax.swing.JPanel battleResultsPanel;
-    private javax.swing.JPasswordField bidField;
-    private javax.swing.JLabel bidLabel;
-    private javax.swing.JList bidPlayerList;
-    private javax.swing.JScrollPane bidScrollPane;
-    private javax.swing.JPanel bidTurnOrderPanel;
-    private javax.swing.JPanel blankPanel;
-    private javax.swing.JButton buyUnitButton;
-    private javax.swing.JComboBox buyUnitComboBox;
-    private javax.swing.JPanel buyUnitsPanel;
-    private javax.swing.JList cardsList;
-    private javax.swing.JPanel cardsPanel;
-    private javax.swing.JScrollPane cardsScrollPane;
-    private javax.swing.JPanel chooseForcePanel;
-    private javax.swing.JComboBox choosePlayerComboBox;
-    private javax.swing.JPanel choosePlayerPanel;
-    private javax.swing.JComboBox chooseTurnComboBox;
-    private javax.swing.JLabel chooseTurnLabel;
-    private javax.swing.JPanel chooseTurnOrderPanel;
-    private javax.swing.JList chooseTurnPlayerList;
-    private javax.swing.JScrollPane chooseTurnScrollPane;
-    private javax.swing.JButton clearTextAreaButton;
-    private javax.swing.JMenuItem connectItem;
-    private javax.swing.JList connectedPlayerListBox;
-    private javax.swing.JScrollPane connectedPlayerListBoxPane;
-    private javax.swing.JMenuItem debugHistoryItem;
-    private javax.swing.JButton decksButton;
-    private javax.swing.JList decksList;
-    private javax.swing.JPanel declareMovesPanel;
-    private DicePanel defenderDicePanel;
-    private javax.swing.JPanel defenderPanel;
-    private javax.swing.JMenuItem disconnectItem;
-    private javax.swing.JButton dismissButton;
-    private javax.swing.JButton doneBuyingUnitsButton;
-    private javax.swing.JButton doneDrawingCardsButton;
-    private javax.swing.JButton drawCardButton;
-    private javax.swing.JPanel drawCardPanel;
-    private javax.swing.JButton endMoves;
-    private javax.swing.JMenuItem exit;
-    private ForcePanel forcePanel;
-    private javax.swing.JMenu gameMenu;
-    private javax.swing.JLabel gameOverLabel;
-    private javax.swing.JPanel gameOverPanel;
-    private javax.swing.JPanel gamePanel;
-    private javax.swing.JPanel globalPanel;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JMenuBar jMenuBar;
-    private ScrollPane1 jScrollPane1;
-    private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JSeparator jSeparator1;
-    private javax.swing.JSeparator jSeparator2;
-    private javax.swing.JSeparator jSeparator3;
-    private SplitPane1 jSplitPane1;
-    private SplitPane2 jSplitPane2;
-    private javax.swing.JMenuItem loadGame;
-    private javax.swing.JLabel lobbyLabel;
-    private MainPanel mainPanel;
-    private MapCanvas mapCanvas;
-    private MapCanvasPanel mapCanvasPanel;
-    private MessagePanel messagePanel;
-    private javax.swing.JTextField messagePrefixField;
-    private MessageScrollPane messageScrollPane;
-    private MessageTextArea messageTextArea;
-    private javax.swing.JTextField messageTextField;
-    private javax.swing.JPanel multiPanel;
-    private javax.swing.JMenu newCustomMenu;
-    private javax.swing.JMenu newMenu;
-    private javax.swing.JButton noButton;
-    private javax.swing.JMenu optionsMenu;
-    private javax.swing.JCheckBoxMenuItem pauseItem;
-    private javax.swing.JPanel placeReinforcementsPanel;
-    private javax.swing.JButton playCardButton;
-    private javax.swing.JComboBox playerCardsComboBox;
-    private javax.swing.JPanel playerInfoPanel;
-    private javax.swing.JScrollPane playerInfoScrollPane;
-    private javax.swing.JTextPane playerInfoTextPane;
-    private PlayerPanel playerPanel;
-    private ForcePanel purchasedForcePanel;
-    private javax.swing.JButton refreshConnected;
-    private ForcePanel reinforcementsPanel;
-    private javax.swing.JMenuItem replayGame;
-    private javax.swing.JMenuItem saveAsGame;
-    private javax.swing.JMenuItem saveGame;
-    private javax.swing.JButton sendMessageButton;
-    private javax.swing.JMenuItem setBattleResultsDelay;
-    private javax.swing.JMenuItem setDelay;
-    private javax.swing.JCheckBoxMenuItem showWarningsItem;
-    private javax.swing.JCheckBoxMenuItem skipAcknowledgeInvasionEnemyItem;
-    private javax.swing.JCheckBoxMenuItem skipAcknowledgeInvasionSelfItem;
-    private javax.swing.JCheckBoxMenuItem skipDiceItem;
-    private javax.swing.JCheckBoxMenuItem skipEndConfirmationItem;
-    private javax.swing.JCheckBoxMenuItem soundsItem;
-    private javax.swing.JTabbedPane tabbedPane;
-    private javax.swing.JCheckBoxMenuItem useDefaultAttackItem;
-    private javax.swing.JCheckBoxMenuItem useDefaultBattleLossesItem;
-    private javax.swing.JCheckBoxMenuItem useDefaultDefenseItem;
-    private javax.swing.JButton viewActiveCardsButton;
-    private javax.swing.JButton viewCardButton;
-    private javax.swing.JButton viewResultsButton;
-    private javax.swing.JLabel waitingLabel;
-    private javax.swing.JPanel waitingPanel;
-    private javax.swing.JLabel yearLabel;
-    private javax.swing.JButton yesButton;
-    private javax.swing.JPanel yesNoPanel;
+
     // End of variables declaration//GEN-END:variables
     
     public void initializeDisplay() {
@@ -1919,28 +1845,8 @@ public class InvadeEarth extends javax.swing.JFrame implements
     }
     
     public void updateConnectedPlayerListBox() {
-        if( isConnected() ) {
-            new Thread() {
-                public void run() {
-                    final List<String> playerList = new ArrayList<String>();
-                    try {
-                        Map<Long, String> connected = getClient().getAllConnected();
-                        
-                        for( String name : connected.values() ) {
-                            playerList.add(name);
-                        }
-                        final JList jList = connectedPlayerListBox;
-                        java.awt.EventQueue.invokeLater(new Runnable() {
-                            public void run() {
-                                jList.setListData(playerList.toArray());
-                            }
-                        });
-                    } catch(CallException ex) {
-                        ex.printStackTrace();
-                    }
-                }
-            }.start();
-        }
+        connectedPlayerListBox.setClient(client);
+        connectedPlayerListBox.updateConnectedPlayerListBox();
     }
     
     public void updatePlayerInfoTextPane(JTextPane textPane) {
@@ -2230,8 +2136,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
                 SoundDriver.play("chatbeep.wav");
             }
         } else {
-            messageTextArea.append(message + "\n");
-            messageTextArea.setCaretPosition(messageTextArea.getText().length());
+            messagePanel.receiveBoardMessage(message);
         }
         
         if( message.indexOf(">") > 0 ) {
@@ -2333,7 +2238,7 @@ public class InvadeEarth extends javax.swing.JFrame implements
     
     public void setClient(Client client) {
         this.client = client;
-        messagePrefixField.setText(client.getName());
+        messagePanel.setClientName(client.getName());
         client.setMessageListener(this);
     }
     

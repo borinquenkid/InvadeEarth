@@ -3,7 +3,7 @@ package org.invade.actionlisteners;
 import com.retrogui.dualrpc.common.CallException;
 import org.invade.gamelisteners.HasClient;
 import org.invade.gameserver.XMLHandler;
-import org.invade.gameserver.Client;
+import org.invade.textfield.MessagePrefixField;
 
 import javax.swing.*;
 import java.awt.event.ActionListener;
@@ -11,11 +11,11 @@ import java.awt.event.ActionListener;
 public class SendMessageButtonActionListener implements ActionListener {
 
     private HasClient clientHolder;
-    private final JTextField messagePrefixField;
+    private final MessagePrefixField messagePrefixField;
     private final JTextField messageTextField;
 
     public SendMessageButtonActionListener(HasClient clientHolder,
-                                           JTextField messagePrefixField,
+                                           MessagePrefixField messagePrefixField,
                                            JTextField messageTextField) {
         this.clientHolder = clientHolder;
         this.messagePrefixField = messagePrefixField;

@@ -5,20 +5,9 @@
  */
 
 package org.invade.swing;
-import com.retrogui.dualrpc.common.CallException;
-import java.awt.Color;
-import java.awt.Frame;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
-import javax.swing.DefaultListModel;
-import javax.swing.JColorChooser;
-import javax.swing.JFileChooser;
-import javax.swing.JOptionPane;
-
 import org.invade.agents.Agent;
 import org.invade.agents.BetaAgent;
+import org.invade.agents.LocalHumanAgent;
 import org.invade.common.ConnectionListener;
 import org.invade.common.IncludedResources;
 import org.invade.common.InvalidXMLException;
@@ -28,7 +17,13 @@ import org.invade.gameserver.XMLHandler;
 import org.invade.model.Board;
 import org.invade.model.Player;
 import org.jdom.Document;
-import org.invade.agents.LocalHumanAgent;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
 
 /**
  *
@@ -136,13 +131,9 @@ public class PlayersDialog extends javax.swing.JDialog implements ConnectionList
         agentBox.removeAllItems();
         if( clientHolder.getClient() != null
                 && clientHolder.getClient().isConnected() ) {
-            try {
-                Map<Long, String> map = clientHolder.getClient().getAllConnected();
-                for( Entry<Long,String> entry : map.entrySet() ) {
-                    agentBox.addItem(new NetworkPlayerItem(entry.getKey(), entry.getValue()));
-                }
-            } catch(CallException ex) {
-                ex.printStackTrace();
+            Map<Long, String> map = clientHolder.getClient().getAllConnected();
+            for( Entry<Long,String> entry : map.entrySet() ) {
+                agentBox.addItem(new NetworkPlayerItem(entry.getKey(), entry.getValue()));
             }
         } else {
             agentBox.addItem(new LocalHumanAgent());

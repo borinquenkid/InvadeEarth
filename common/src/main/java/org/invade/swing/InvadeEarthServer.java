@@ -7,7 +7,13 @@
 package org.invade.swing;
 
 import com.retrogui.dualrpc.server.ServerNotRunningException;
-import java.awt.Color;
+import org.invade.common.SoundDriver;
+import org.invade.gameserver.Server;
+import org.invade.gameserver.ServerHandler;
+import org.invade.gameserver.ServerListHandler;
+
+import javax.swing.*;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.BufferedReader;
@@ -16,14 +22,6 @@ import java.io.InputStreamReader;
 import java.math.BigInteger;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
-import javax.swing.JOptionPane;
-import javax.swing.Timer;
-import javax.swing.UIManager;
-
-import org.invade.gameserver.ServerListHandler;
-import org.invade.common.SoundDriver;
-import org.invade.gameserver.Server;
-import org.invade.gameserver.ServerHandler;
 
 /**
  *
@@ -59,9 +57,12 @@ public class InvadeEarthServer extends javax.swing.JFrame {
         portField.setText(Integer.toString(InvadeEarthServer.DEFAULT_PORT));
         
         try {
-            internetAddressLabel.setText(InetAddress.getLocalHost().getCanonicalHostName()
-            + "   IP: " + InetAddress.getLocalHost().getHostAddress());
-            hostField.setText(InetAddress.getLocalHost().getHostAddress());
+            final String canonicalHostName = InetAddress.getLocalHost().getCanonicalHostName();
+            System.out.println(canonicalHostName);
+            final String hostAddress = InetAddress.getLocalHost().getHostAddress();
+            System.out.println(hostAddress);
+            internetAddressLabel.setText(canonicalHostName + "   IP: " + hostAddress);
+            hostField.setText(hostAddress);
         } catch(UnknownHostException ex) {}
         
         runningPanel.setVisible(false);
