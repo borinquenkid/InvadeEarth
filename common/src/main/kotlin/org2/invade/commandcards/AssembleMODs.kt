@@ -31,9 +31,10 @@ class AssembleMODs
         board.moveVerifier = object : AbstractMoveVerifier() {
             @Throws(IllegalMoveException::class)
             override fun verifyWithAssumptions(board: Board?, move: Any?) {
-                val territory = move as Territory?
-                DefaultMoveVerifier.verifyIsFriendly(territory, board!!.currentPlayer)
-                DefaultMoveVerifier.verifyType(territory, territoryType)
+                (move as Territory?)?.let { territory ->
+                    DefaultMoveVerifier.verifyIsFriendly(territory, board!!.currentPlayer)
+                    DefaultMoveVerifier.verifyType(territory, territoryType)
+                }
             }
         }
         val territory = gameThread!!.take() as Territory

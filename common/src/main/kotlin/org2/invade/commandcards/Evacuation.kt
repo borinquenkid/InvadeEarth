@@ -28,8 +28,9 @@ class Evacuation(requiredCommander: SpecialUnit?, powerUpCost: Int) :
         board.moveVerifier = object : AbstractMoveVerifier() {
             @Throws(IllegalMoveException::class)
             override fun verifyWithAssumptions(board: Board?, move: Any?) {
-                val territory = move as Territory?
-                DefaultMoveVerifier.verifyIsFriendly(territory, board!!.currentPlayer)
+                (move as Territory?)?.let { territory ->
+                    DefaultMoveVerifier.verifyIsFriendly(territory, board!!.currentPlayer)
+                }
             }
         }
         val territory = gameThread!!.take() as Territory

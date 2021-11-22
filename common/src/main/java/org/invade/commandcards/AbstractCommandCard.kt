@@ -17,7 +17,7 @@ import kotlin.Throws
 abstract class AbstractCommandCard(
     var requiredCommander: SpecialUnit?, // Ignore any board state
     val powerUpCost: Int, // Ignore any board state
-    val name: String
+    open val name: String
 ) : Card {
 
     private var deck: PlayableDeck? = null
@@ -67,7 +67,7 @@ abstract class AbstractCommandCard(
         return deck!!
     }
 
-    override fun setDeck(deck: PlayableDeck) {
+    override fun setDeck(deck: PlayableDeck?) {
         this.deck = deck
     }
 
@@ -111,11 +111,13 @@ abstract class AbstractCommandCard(
                 "before your first invasion is declared."
         const val END_OF_TURN = "Play at the end of your turn."
         const val END_OF_GAME = "Play at the end of the game."
+        @JvmStatic
         fun getOnInvasionString(territoryType: TerritoryType): String {
             return ("Play after an opponent declares an invasion into a "
                     + territoryType.noun.toLowerCase() + " territory.")
         }
 
+        @JvmStatic
         fun getOnInvadeYouString(territoryType: TerritoryType?): String {
             return ("Play after an opponent declares an invasion into a"
                     + (if (territoryType == null) "" else " " + territoryType.noun.toLowerCase())

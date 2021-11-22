@@ -31,10 +31,11 @@ class Reinforcements(requiredCommander: SpecialUnit?, powerUpCost: Int, private 
             board.moveVerifier = object : AbstractMoveVerifier() {
                 @Throws(IllegalMoveException::class)
                 override fun verifyWithAssumptions(board: Board?, move: Any?) {
-                    val territory = move as Territory?
-                    DefaultMoveVerifier.verifyIsFriendly(territory, board!!.currentPlayer)
-                    DefaultMoveVerifier.verifyType(territory, territoryType)
-                    verify(!chosen.contains(territory), "The units must be placed in different territories")
+                    (move as Territory?)?.let { territory ->
+                        DefaultMoveVerifier.verifyIsFriendly(territory, board!!.currentPlayer)
+                        DefaultMoveVerifier.verifyType(territory, territoryType)
+                        verify(!chosen.contains(territory), "The units must be placed in different territories")
+                    }
                 }
             }
             val territory = gameThread!!.take() as Territory

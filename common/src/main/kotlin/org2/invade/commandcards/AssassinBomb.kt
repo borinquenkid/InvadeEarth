@@ -25,13 +25,14 @@ class AssassinBomb(requiredCommander: SpecialUnit?, powerUpCost: Int) :
     override fun doAction(board: Board?, gameThread: GameThread?) {
         board!!.turnMode = TurnMode.CHOOSE_TERRITORY
         board.moveVerifier = object : AbstractMoveVerifier() {
-            @Throws(IllegalMoveException::class)
             override fun verifyWithAssumptions(board: Board?, move: Any?) {
-                val territory = move as Territory?
-                DefaultMoveVerifier.verifyIsEnemy(territory, board!!.currentPlayer)
-                DefaultMoveVerifier.verifyHasCommander(territory)
-                DefaultMoveVerifier.verifyNotDevastated(territory)
+                (move as Territory?)?.let{ territory ->
+                    DefaultMoveVerifier.verifyIsEnemy(territory, board!!.currentPlayer)
+                    DefaultMoveVerifier.verifyHasCommander(territory)
+                    DefaultMoveVerifier.verifyNotDevastated(territory)
+                }
             }
+
         }
         val territory = gameThread!!.take() as Territory
         board.moveVerifier = board.rules.moveVerifier
