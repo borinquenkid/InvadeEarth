@@ -17,7 +17,7 @@ import org2.invade.TurnMode
  * DRAW_CARD, CHOOSE_COMMANDER, FORCE_PLAY_CARD, DESTROY_A_MOD, CHOOSE_TERRITORY
  */
 abstract class LazyAgent : Agent() {
-    override fun getMove(board: Board?): Any? {
+    override fun getMove(board: Board): Any? {
         if (board!!.turnMode == TurnMode.ACKNOWLEDGE_GAME_OVER || board.turnMode == TurnMode.ACKNOWLEDGE_EACH_PLAYER || board.turnMode == TurnMode.ACKNOWLEDGE_INVASION || board.turnMode == TurnMode.BATTLE_RESULTS) {
             return SpecialMove.ACKNOWLEDGE
         } else if (board.turnMode == TurnMode.BUY_UNITS || board.turnMode == TurnMode.BUY_CARDS || board.turnMode == TurnMode.DECLARE_INVASIONS || board.turnMode == TurnMode.DECLARE_FREE_MOVES) {

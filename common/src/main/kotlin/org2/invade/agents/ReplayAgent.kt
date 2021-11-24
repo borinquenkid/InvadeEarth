@@ -24,7 +24,7 @@ class ReplayAgent : Agent {
 
     private var index = 0
     private var moves: List<*> = ArrayList<Any?>()
-    override fun getMove(board: Board?): Any? {
+    override fun getMove(board: Board): Any? {
         /* Must control all players or we refuse to move; otherwise our list 
          * would cease to be a "replay" and could produce illegal or (at best)
          * arbitrary moves. */

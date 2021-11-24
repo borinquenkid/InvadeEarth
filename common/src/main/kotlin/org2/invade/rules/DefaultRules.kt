@@ -214,7 +214,7 @@ open class DefaultRules : ClassicRules() {
 
     internal open inner class DefaultGameAlgorithm : ClassicGameAlgorithm() {
         @Throws(EndGameException::class)
-        override fun startGame(board: Board?, gameThread: GameThread?) {
+        override fun startGame(board: Board, gameThread: GameThread) {
             this.board = board
             this.gameThread = gameThread
             board!!.sendMessage(" -- Game start -- ")

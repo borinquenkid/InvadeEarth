@@ -14,12 +14,12 @@ import org2.invade.*
  */
 class EnergyCrisis(requiredCommander: SpecialUnit?, powerUpCost: Int) :
     AbstractCommandCard(requiredCommander, powerUpCost, "Energy Crisis"), AutomaticCard {
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return super.canPlay(board) && board!!.isBeforeFirstInvasion
     }
 
     @Throws(EndGameException::class)
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         for (player in board!!.livingPlayers) {
             if (player !== board.currentPlayer && player.energy > 0) {
                 player.addEnergy(-1)

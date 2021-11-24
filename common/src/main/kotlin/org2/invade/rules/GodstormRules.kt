@@ -137,18 +137,18 @@ class GodstormRules : DefaultRules() {
             for (player in board!!.players) {
                 val heaven = Heaven()
                 board!!.currentPlayer = player
-                heaven.play(board, gameThread)
+                heaven.play(board!!, gameThread!!)
             }
 
             // Add rules that are implemented by cards
-            ForcePlayMagicCards().play(board, gameThread)
+            ForcePlayMagicCards().play(board!!, gameThread!!)
             val relicTerritoryBonus = RelicTerritoryBonus()
             relicTerritoryBonus.addBonus("Mjolnir, Hammer of Thor", "Thule", 1)
             relicTerritoryBonus.addBonus("The Tree of Life", "Babylon", 1)
             relicTerritoryBonus.addBonus("Pandora's Box", "Graecia", 1)
             relicTerritoryBonus.addBonus("Stonehenge", "Anglia", 1)
             relicTerritoryBonus.addBonus("The Great Pyramids", "Egypt", 1)
-            relicTerritoryBonus.play(board, gameThread)
+            relicTerritoryBonus.play(board!!, gameThread!!)
         }
 
         @Throws(EndGameException::class)
@@ -597,7 +597,7 @@ class GodstormRules : DefaultRules() {
         // (e.g. by Aegis, Shield of Athena)
         @JvmStatic
         @Throws(EndGameException::class)
-        fun checkForBlock(board: Board, gameThread: GameThread?): Boolean {
+        fun checkForBlock(board: Board, gameThread: GameThread): Boolean {
             /* Make copy so we do not get concurrent modification exceptions
          * when cards are "used up" */
             val cards: List<Card> = ArrayList(board.cardsInPlay)

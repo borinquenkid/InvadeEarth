@@ -16,21 +16,21 @@ import java.util.*
  */
 class Reinforcements(requiredCommander: SpecialUnit?, powerUpCost: Int, private val territoryType: TerritoryType) :
     AbstractCommandCard(requiredCommander, powerUpCost, "Reinforcements ($territoryType)") {
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return (super.canPlay(board)
                 && board!!.isBeforeFirstInvasion
                 && !board.getTerritoriesOwned(board.currentPlayer, territoryType).isEmpty())
     }
 
     @Throws(EndGameException::class)
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         board!!.turnMode = TurnMode.CHOOSE_TERRITORY
         val max = Math.min(3, board.getTerritoriesOwned(board.currentPlayer, territoryType).size)
         val chosen: MutableList<Territory?> = ArrayList()
         for (i in 0 until max) {
             board.moveVerifier = object : AbstractMoveVerifier() {
                 @Throws(IllegalMoveException::class)
-                override fun verifyWithAssumptions(board: Board?, move: Any?) {
+                override fun verifyWithAssumptions(board: Board, move: Any?) {
                     (move as Territory?)?.let { territory ->
                         DefaultMoveVerifier.verifyIsFriendly(territory, board!!.currentPlayer)
                         DefaultMoveVerifier.verifyType(territory, territoryType)

@@ -17,7 +17,7 @@ class ScatterBomb(
     val territoryType: TerritoryType, private val hits: Int
 ) : NuclearCard(requiredCommander, powerUpCost, "Scatter Bomb " + territoryType.noun), AutomaticCard {
     @Throws(EndGameException::class)
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         val current = board!!.currentPlayer
         SoundDriver.play("aexp4dan.ogg")
         for (i in 0 until hits) {

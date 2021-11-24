@@ -15,12 +15,12 @@ import org2.invade.*
 class HiddenEnergy(requiredCommander: SpecialUnit?, powerUpCost: Int, private val territoryType: TerritoryType) :
     AbstractCommandCard(requiredCommander, powerUpCost, "Hidden Energy"), AutomaticCard {
     private var territory: Territory? = null
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return super.canPlay(board) && board!!.isBeforeFirstInvasion
     }
 
     @Throws(EndGameException::class)
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         player = board!!.currentPlayer
         territory = board.getTerritoryDeck(territoryType).draw()
         if (territory != null) {
@@ -31,7 +31,7 @@ class HiddenEnergy(requiredCommander: SpecialUnit?, powerUpCost: Int, private va
     }
 
     @Throws(EndGameException::class)
-    override fun checkForAction(board: Board?, gameThread: GameThread?) {
+    override fun checkForAction(board: Board, gameThread: GameThread) {
         board!!.getTerritoryDeck(territoryType).discard(territory)
         if (territory!!.owner === player) {
             player!!.addEnergy(4)

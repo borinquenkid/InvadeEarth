@@ -15,12 +15,12 @@ import org2.invade.*
 class ScoutForces(requiredCommander: SpecialUnit?, powerUpCost: Int, private val territoryType: TerritoryType) :
     AbstractCommandCard(requiredCommander, powerUpCost, "Scout Forces"), AutomaticCard {
     private var territory: Territory? = null
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return super.canPlay(board) && board!!.isBeforeFirstInvasion
     }
 
     @Throws(EndGameException::class)
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         player = board!!.currentPlayer
         territory = board.getTerritoryDeck(territoryType).draw()
         if (territory != null) {
@@ -30,7 +30,7 @@ class ScoutForces(requiredCommander: SpecialUnit?, powerUpCost: Int, private val
     }
 
     @Throws(EndGameException::class)
-    override fun checkForAction(board: Board?, gameThread: GameThread?) {
+    override fun checkForAction(board: Board, gameThread: GameThread) {
         if (territory!!.owner === player) {
             board!!.sendMessage(player!!.name + " recovers scouts in " + territory!!.name)
             territory!!.territoryStatus = Territory.Status.REINFORCED

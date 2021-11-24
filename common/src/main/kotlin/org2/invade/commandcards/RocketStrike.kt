@@ -17,18 +17,18 @@ class RocketStrike(
     requiredCommander: SpecialUnit?, powerUpCost: Int,
     private val territoryType: TerritoryType
 ) : NuclearCard(requiredCommander, powerUpCost, "Rocket Strike " + territoryType.noun) {
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return super.canPlay(board) && board!!.getTerritoriesHostileTo(
             board.currentPlayer, territoryType
         ).size > 0
     }
 
     @Throws(EndGameException::class)
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         board!!.turnMode = TurnMode.CHOOSE_TERRITORY
         board.moveVerifier = object : AbstractMoveVerifier() {
             @Throws(IllegalMoveException::class)
-            override fun verifyWithAssumptions(board: Board?, move: Any?) {
+            override fun verifyWithAssumptions(board: Board, move: Any?) {
                 (move as Territory?)?.let { territory ->
                     DefaultMoveVerifier.verifyIsEnemy(territory, board!!.currentPlayer)
                     DefaultMoveVerifier.verifyHasUnits(territory)

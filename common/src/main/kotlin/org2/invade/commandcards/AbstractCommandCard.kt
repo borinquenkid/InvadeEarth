@@ -8,20 +8,18 @@ package org2.invade.commandcards
 
 import org2.invade.*
 import java.awt.Frame
+import kotlin.Throws
 
 /**
- *
  * @author Jonathan Crosmer
  */
 abstract class AbstractCommandCard(
-    var requiredCommander: SpecialUnit?, // Ignore any board state
+    open var requiredCommander: SpecialUnit?, // Ignore any board state
     val powerUpCost: Int, // Ignore any board state
     val name: String
 ) : Card {
 
-    override var deck: PlayableDeck? = null
-    override var player: Player? = null
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return ((board!!.getUnitCount(board.currentPlayer, requiredCommander) > 0
                 || requiredCommander == null)
                 && board.currentPlayer.energy >= getPowerUpCost(board) && !CommonBoardMethods.isFrequencyJamAgainst(
@@ -36,7 +34,7 @@ abstract class AbstractCommandCard(
 
     /* Play and doAction should only be called by a GameThread. */
     @Throws(EndGameException::class)
-    override fun play(board: Board?, gameThread: GameThread?) {
+    override fun play(board: Board, gameThread: GameThread) {
         val current = board!!.currentPlayer
         board.sendMessage(getPlayMessage(current.name, name))
         val previous = board.lastCardUsed
@@ -50,7 +48,7 @@ abstract class AbstractCommandCard(
 
     /* Performs the action associated with this card.*/
     @Throws(EndGameException::class)
-    abstract fun doAction(board: Board?, gameThread: GameThread?)
+    abstract fun doAction(board: Board, gameThread: GameThread)
     override fun getName(hidden: Boolean, inPlay: Boolean): String {
         return if (hidden && !inPlay) {
             if (deck == null) requiredCommander.toString().split(" ".toRegex())
@@ -62,13 +60,15 @@ abstract class AbstractCommandCard(
         return name
     }
 
+
     @Throws(EndGameException::class)
-    override fun checkForAction(board: Board?, gameThread: GameThread?) {
+    override fun checkForAction(board: Board, gameThread: GameThread) {
     }
 
-    open fun getPowerUpCost(board: Board?): Int {
+
+    open fun getPowerUpCost(board: Board): Int {
         var extra = 0
-        for (card in board!!.cardsInPlay) {
+        for (card in board.cardsInPlay) {
             if (card is EconomicCard) {
                 extra += (card as EconomicCard).getCardPowerUpChange(board)
             }
@@ -81,11 +81,11 @@ abstract class AbstractCommandCard(
     open val descriptionString: String?
         get() = "(No description)"
 
-    override fun displayCard(parent: Frame?, mapCanvas: MapCanvas?) {
+    override fun displayCard(parent: Frame, mapCanvas: MapCanvas) {
         CommandCardDisplay(parent, this).isVisible = true
     }
 
-    override fun canDisplayWhenActive(board: Board?): Boolean {
+    override fun canDisplayWhenActive(board: Board): Boolean {
         return true
     }
 
@@ -94,13 +94,11 @@ abstract class AbstractCommandCard(
                 "before your first invasion is declared."
         const val END_OF_TURN = "Play at the end of your turn."
         const val END_OF_GAME = "Play at the end of the game."
-        @JvmStatic
         fun getOnInvasionString(territoryType: TerritoryType): String {
             return ("Play after an opponent declares an invasion into a "
                     + territoryType.noun.toLowerCase() + " territory.")
         }
 
-        @JvmStatic
         fun getOnInvadeYouString(territoryType: TerritoryType?): String {
             return ("Play after an opponent declares an invasion into a"
                     + (if (territoryType == null) "" else " " + territoryType.noun.toLowerCase())
@@ -108,10 +106,10 @@ abstract class AbstractCommandCard(
         }
     }
 
-    /**
-     * Creates a new instance of Card
-     */
-    init {
-        deck = null
-    }
+//    /**
+//     * Creates a new instance of Card
+//     */
+//    init {
+//        setDeck(null)
+//    }
 }

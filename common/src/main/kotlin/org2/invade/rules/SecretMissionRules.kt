@@ -68,14 +68,14 @@ class SecretMissionRules : ClassicRules() {
             for (player in board!!.players) {
                 val mission: Card? = missions.removeAt(missions.size - 1)
                 board!!.currentPlayer = player
-                mission!!.play(board, gameThread)
+                mission!!.play(board!!, gameThread!!)
             }
         }
     }
 
     internal inner class TerritoriesWithTwoMission :
         AbstractMissionCard("Occupy $territoriesMission, two armies each", missionPoints) {
-        override fun isComplete(board: Board?): Boolean {
+        override fun isComplete(board: Board): Boolean {
             return board!!.getTerritoriesOwned(player).size >= territoriesMission
         }
 
@@ -85,7 +85,7 @@ class SecretMissionRules : ClassicRules() {
     }
 
     internal inner class TerritoriesMission : AbstractMissionCard("Occupy $territoriesMission", missionPoints) {
-        override fun isComplete(board: Board?): Boolean {
+        override fun isComplete(board: Board): Boolean {
             return board!!.getTerritoriesOwned(player).size >= territoriesMission
         }
 
@@ -95,7 +95,7 @@ class SecretMissionRules : ClassicRules() {
 
     internal inner class KillPlayerMission(var target: Player) :
         AbstractMissionCard("Eliminate " + target.name, missionPoints) {
-        override fun isComplete(board: Board?): Boolean {
+        override fun isComplete(board: Board): Boolean {
             return if (player === target) {
                 board!!.getTerritoriesOwned(player).size >= territoriesMission
             } else !target.isAlive
@@ -113,7 +113,7 @@ class SecretMissionRules : ClassicRules() {
             private set
 
         @Throws(EndGameException::class)
-        override fun play(board: Board?, gameThread: GameThread?) {
+        override fun play(board: Board, gameThread: GameThread) {
             super.play(board, gameThread)
             descriptionString = "Conquer the following:\n"
             for (i in 0 until continentsMissions[missionIndex].size) {
@@ -130,7 +130,7 @@ class SecretMissionRules : ClassicRules() {
             }
         }
 
-        override fun isComplete(board: Board?): Boolean {
+        override fun isComplete(board: Board): Boolean {
             for (i in 0 until continentsMissions[missionIndex].size) {
                 val continentIndex = continentsMissions[missionIndex][i]
                 if (continentIndex >= 0 && continentIndex < board!!.continents.size) {
@@ -148,7 +148,7 @@ class SecretMissionRules : ClassicRules() {
                     continentsMissions[missionIndex].size
         }
 
-        fun getContinentsOwnedCount(board: Board?): Int {
+        fun getContinentsOwnedCount(board: Board): Int {
             var result = 0
             for (continent in board!!.continents) {
                 var own = true

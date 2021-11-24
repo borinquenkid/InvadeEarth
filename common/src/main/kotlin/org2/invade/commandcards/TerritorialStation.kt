@@ -15,7 +15,7 @@ import org2.invade.rules.DefaultRules
  */
 class TerritorialStation(requiredCommander: SpecialUnit?, powerUpCost: Int) :
     AbstractCommandCard(requiredCommander, powerUpCost, "Territorial Station"), AutomaticCard {
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return (super.canPlay(board)
                 && board!!.isBeforeFirstInvasion
                 && (board.getUnitCount(board.currentPlayer, DefaultRules.SPACE_STATION)
@@ -28,7 +28,7 @@ class TerritorialStation(requiredCommander: SpecialUnit?, powerUpCost: Int) :
     }
 
     @Throws(EndGameException::class)
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         board!!.currentPlayer.reinforcements!!.specialUnits.add(DefaultRules.SPACE_STATION)
         CommonBoardEvents.placeReinforcements(board, gameThread)
     }

@@ -11,7 +11,7 @@ import kotlin.Throws
 
 open class GodstormMoveVerifier : DefaultMoveVerifier() {
     @Throws(IllegalMoveException::class)
-    override fun verifyWithAssumptions(board: Board?, move: Any?) {
+    override fun verifyWithAssumptions(board: Board, move: Any?) {
         if (board!!.turnMode == TurnMode.EVEN_REINFORCEMENTS || board.turnMode == TurnMode.REINFORCEMENTS) {
             val duple = move as ForcePlacement?
             val territory = duple!!.territory
@@ -46,7 +46,7 @@ open class GodstormMoveVerifier : DefaultMoveVerifier() {
 
 internal class ResurrectionMoveVerifier : GodstormMoveVerifier() {
     @Throws(IllegalMoveException::class)
-    override fun verifyWithAssumptions(board: Board?, move: Any?) {
+    override fun verifyWithAssumptions(board: Board, move: Any?) {
         verify(move !is Card, NO_CARDS)
         if (board!!.turnMode == TurnMode.EVEN_REINFORCEMENTS || board.turnMode == TurnMode.REINFORCEMENTS) {
             val duple = move as ForcePlacement?
@@ -63,7 +63,7 @@ internal class ResurrectionMoveVerifier : GodstormMoveVerifier() {
 
 internal class EmbarkFromHeavenMoveVerifier : DefaultMoveVerifier() {
     @Throws(IllegalMoveException::class)
-    override fun verifyWithAssumptions(board: Board?, move: Any?) {
+    override fun verifyWithAssumptions(board: Board, move: Any?) {
         verify(move !is Card, GodstormMoveVerifier.NO_CARDS)
         if (board!!.turnMode == TurnMode.EVEN_REINFORCEMENTS || board.turnMode == TurnMode.REINFORCEMENTS) {
             val duple = move as ForcePlacement?
@@ -83,7 +83,7 @@ internal class EmbarkFromHeavenMoveVerifier : DefaultMoveVerifier() {
 
 internal class InvadeTheUnderworldMoveVerifier : DefaultMoveVerifier() {
     @Throws(IllegalMoveException::class)
-    override fun verifyWithAssumptions(board: Board?, move: Any?) {
+    override fun verifyWithAssumptions(board: Board, move: Any?) {
         verify(move !is Card, GodstormMoveVerifier.NO_CARDS)
         if (board!!.turnMode == TurnMode.DECLARE_INVASIONS) {
             if (!checkForSentinel(SpecialMove.END_MOVE, move!!)) {

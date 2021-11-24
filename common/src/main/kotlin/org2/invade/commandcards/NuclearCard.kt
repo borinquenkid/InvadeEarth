@@ -18,14 +18,14 @@ import org2.invade.SpecialUnit
  */
 abstract class NuclearCard(requiredCommander: SpecialUnit?, powerUpCost: Int, name: String?) :
     AbstractCommandCard(requiredCommander, powerUpCost, name!!) {
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return super.canPlay(board) &&
                 (board!!.isBeforeFirstInvasion
                         ||
                         board.lastCardUsed is Armageddon)
     }
 
-    override fun getPowerUpCost(board: Board?): Int {
+    override fun getPowerUpCost(board: Board): Int {
         return if (CommonBoardMethods.isAnyInPlay(board, Armageddon::class.java)) {
             0
         } else super.getPowerUpCost(board)

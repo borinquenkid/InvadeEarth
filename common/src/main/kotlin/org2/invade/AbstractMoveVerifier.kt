@@ -11,7 +11,7 @@ import java.lang.ClassCastException
 
 abstract class AbstractMoveVerifier : MoveVerifier {
     @Throws(IllegalMoveException::class)
-    override fun verify(board: Board?, move: Any?) {
+    override fun verify(board: Board, move: Any?) {
         try {
             verifyWithAssumptions(board, move)
         } catch (e: ClassCastException) {
@@ -19,7 +19,7 @@ abstract class AbstractMoveVerifier : MoveVerifier {
         }
     }
 
-    override fun isLegal(board: Board?, move: Any?): Boolean {
+    override fun isLegal(board: Board, move: Any?): Boolean {
         try {
             verify(board, move)
             return true
@@ -32,7 +32,7 @@ abstract class AbstractMoveVerifier : MoveVerifier {
      * number and type of objects.  May throw a ClassCastException or
      * ArrayIndexOutOfBoundsException if these conditions are violated. */
     @Throws(IllegalMoveException::class)
-    abstract fun verifyWithAssumptions(board: Board?, move: Any?)
+    abstract fun verifyWithAssumptions(board: Board, move: Any?)
 
     companion object {
         /* A convenience method to assert a condition. */

@@ -16,7 +16,7 @@ open class LazyRandomAgent : LazyAgent() {
 
     @JvmField
     protected var random = Random()
-    override fun getMove(board: Board?): Any? {
+    override fun getMove(board: Board): Any? {
         if (board!!.turnMode == TurnMode.CLAIM_TERRITORIES) {
             val territories = board.getTerritoriesOwned(Player.NEUTRAL, TerritoryType.LAND)
             return territories[random.nextInt(territories.size)]

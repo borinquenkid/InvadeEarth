@@ -83,7 +83,7 @@ class AmoebaRules : DefaultRules() {
         @Throws(EndGameException::class)
         override fun receiveSupplies() {
             val card = amoebaDeck!!.draw()
-            card.play(board, gameThread)
+            card.play(board!!, gameThread!!)
             amoebaDeck!!.discard(card)
             super.receiveSupplies()
         }

@@ -16,7 +16,7 @@ import java.util.*
  */
 class StealthStation(requiredCommander: SpecialUnit?, powerUpCost: Int, private val territoryType: TerritoryType) :
     AbstractCommandCard(requiredCommander, powerUpCost, "Stealth Station"), AutomaticCard {
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return (super.canPlay(board)
                 && board!!.turnMode == TurnMode.ACKNOWLEDGE_INVASION && board.defendingTerritory.owner == board.currentPlayer && board.defendingTerritory.type == TerritoryType.LAND && (DefaultRules.SPACE_STATION.maxTotal < 0
                 || board.getUnitCount(null, DefaultRules.SPACE_STATION) < DefaultRules.SPACE_STATION.maxTotal)
@@ -32,7 +32,7 @@ class StealthStation(requiredCommander: SpecialUnit?, powerUpCost: Int, private 
         ) < DefaultRules.SPACE_STATION.maxPerTerritory))
     }
 
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         board!!.defendingTerritory.force.specialUnits.add(DefaultRules.SPACE_STATION)
         board.defendingTerritory.territoryStatus = Territory.Status.REINFORCED
         SoundDriver.play("warning_horndan.wav")

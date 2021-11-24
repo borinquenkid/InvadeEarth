@@ -12,7 +12,7 @@ import kotlin.Throws
 
 open class DefaultMoveVerifier : AbstractMoveVerifier() {
     @Throws(IllegalMoveException::class)
-    override fun verifyWithAssumptions(board: Board?, move: Any?) {
+    override fun verifyWithAssumptions(board: Board, move: Any?) {
         if (move is Card) {
             verify(
                 board!!.currentPlayer.cards.contains(move as Card?),
@@ -231,7 +231,7 @@ open class DefaultMoveVerifier : AbstractMoveVerifier() {
      * If any condition is violated, an IllegalMoveException is thrown.
      */
         @Throws(IllegalMoveException::class)
-        fun verifyInvasion(board: Board?, from: Territory, to: Territory) {
+        fun verifyInvasion(board: Board, from: Territory, to: Territory) {
             verifyIsFriendly(from, board!!.currentPlayer)
             verifyIsEnemy(to, board.currentPlayer)
             verify(

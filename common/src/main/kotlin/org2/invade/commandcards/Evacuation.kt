@@ -15,7 +15,7 @@ import org2.invade.rules.DefaultMoveVerifier
  */
 class Evacuation(requiredCommander: SpecialUnit?, powerUpCost: Int) :
     AbstractCommandCard(requiredCommander, powerUpCost, "Evacuation") {
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return (super.canPlay(board)
                 && board!!.turnMode == TurnMode.ACKNOWLEDGE_INVASION && board.defendingTerritory.owner == board.currentPlayer && board.getTerritoriesOwned(
             board.currentPlayer
@@ -23,11 +23,11 @@ class Evacuation(requiredCommander: SpecialUnit?, powerUpCost: Int) :
     }
 
     @Throws(EndGameException::class)
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         board!!.turnMode = TurnMode.CHOOSE_TERRITORY
         board.moveVerifier = object : AbstractMoveVerifier() {
             @Throws(IllegalMoveException::class)
-            override fun verifyWithAssumptions(board: Board?, move: Any?) {
+            override fun verifyWithAssumptions(board: Board, move: Any?) {
                 (move as Territory?)?.let { territory ->
                     DefaultMoveVerifier.verifyIsFriendly(territory, board!!.currentPlayer)
                 }

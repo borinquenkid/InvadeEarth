@@ -16,16 +16,16 @@ import org2.invade.rules.DefaultMoveVerifier
  */
 class AssassinBomb(requiredCommander: SpecialUnit?, powerUpCost: Int) :
     NuclearCard(requiredCommander, powerUpCost, "Assassin Bomb") {
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return (super.canPlay(board)
                 && CommonBoardMethods.areEnemyCommanders(board, board!!.currentPlayer))
     }
 
     @Throws(EndGameException::class)
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         board!!.turnMode = TurnMode.CHOOSE_TERRITORY
         board.moveVerifier = object : AbstractMoveVerifier() {
-            override fun verifyWithAssumptions(board: Board?, move: Any?) {
+            override fun verifyWithAssumptions(board: Board, move: Any?) {
                 (move as Territory?)?.let{ territory ->
                     DefaultMoveVerifier.verifyIsEnemy(territory, board!!.currentPlayer)
                     DefaultMoveVerifier.verifyHasCommander(territory)
@@ -53,6 +53,7 @@ class AssassinBomb(requiredCommander: SpecialUnit?, powerUpCost: Int) :
             )
         }
     }
+
 
     override val descriptionString: String
         get() = "Choose an opponent's commander.  Roll an 8-sided die.  If " +

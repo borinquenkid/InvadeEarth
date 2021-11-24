@@ -71,7 +71,7 @@ open class ClassicRules : AbstractRules() {
         private var bonusIndex = 0
         private var cardAtEndOfTurn = false
         @Throws(EndGameException::class)
-        override fun startGame(board: Board?, gameThread: GameThread?) {
+        override fun startGame(board: Board, gameThread: GameThread) {
             this.board = board
             this.gameThread = gameThread
             board!!.sendMessage(" -- Game start -- ")
@@ -231,7 +231,7 @@ open class ClassicRules : AbstractRules() {
                     break
                 }
                 if (taken is Card) {
-                    taken.play(board, gameThread)
+                    taken.play(board!!, gameThread!!)
                     board!!.isBeforeFirstCard = false
                     finishSet()
                     continue
@@ -258,7 +258,7 @@ open class ClassicRules : AbstractRules() {
                             if (isAcknowledgeInvasionOnlyWhenNecessary) {
                                 for (card in player.cards) {
                                     board!!.currentPlayer = player
-                                    if (card.canPlay(board)) {
+                                    if (card.canPlay(board!!)) {
                                         ask.add(player)
                                         break
                                     }
@@ -423,7 +423,7 @@ open class ClassicRules : AbstractRules() {
                 if (taken === SpecialMove.END_MOVE) {
                     break
                 } else if (taken is Card) {
-                    taken.play(board, gameThread)
+                    taken.play(board!!, gameThread!!)
                 } else {
                     if (freeMove((taken as TerritoryDuple).first, taken.second)) {
                         ++i
@@ -604,7 +604,7 @@ open class ClassicRules : AbstractRules() {
         @Throws(EndGameException::class)
         fun forcePlayCard() {
             board!!.turnMode = TurnMode.FORCE_PLAY_CARD
-            (gameThread!!.take() as Card).play(board, gameThread)
+            (gameThread!!.take() as Card).play(board!!, gameThread!!)
             finishSet()
         }
     }

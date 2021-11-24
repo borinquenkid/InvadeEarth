@@ -17,7 +17,7 @@ open class RandomAgent : LazyRandomAgent() {
     var minRandomAttacksPerTurn = 3
     var maxRandomAttacksPerTurn = 6
     private var attacksThisTurn = 0
-    override fun getMove(board: Board?): Any? {
+    override fun getMove(board: Board): Any? {
         val card = playCard(board)
         if (card != null) {
             return card
@@ -92,7 +92,7 @@ open class RandomAgent : LazyRandomAgent() {
         return super.getMove(board)
     }
 
-    protected open fun playCard(board: Board?): Card? {
+    protected open fun playCard(board: Board): Card? {
         for (card in board!!.currentPlayer.cards) {
             if (card is AutomaticCard
                 && board.moveVerifier.isLegal(board, card)

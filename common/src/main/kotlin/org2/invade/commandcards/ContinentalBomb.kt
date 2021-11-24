@@ -18,7 +18,7 @@ class ContinentalBomb(
     val territoryType: TerritoryType, name: String?
 ) : NuclearCard(requiredCommander, powerUpCost, name), AutomaticCard {
     @Throws(EndGameException::class)
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         val possibleTargets: MutableList<Continent?> = ArrayList()
         for (territory in board!!.territories) {
             if (territory.type == territoryType && !possibleTargets.contains(territory.continent)) {

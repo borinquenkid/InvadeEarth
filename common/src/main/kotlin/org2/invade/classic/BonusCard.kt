@@ -37,7 +37,7 @@ class BonusCard : AutomaticCard {
         this.territory = territory
     }
 
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         if (!(board!!.isBeforeFirstInvasion
                     || board.turnMode == TurnMode.FORCE_PLAY_CARD)
         ) {
@@ -54,7 +54,7 @@ class BonusCard : AutomaticCard {
         return getName(false, false)
     }
 
-    override fun displayCard(parent: Frame?, mapCanvas: MapCanvas?) {
+    override fun displayCard(parent: Frame, mapCanvas: MapCanvas) {
         BonusCardDisplay(parent, this, mapCanvas).isVisible = true
     }
 
@@ -68,7 +68,7 @@ class BonusCard : AutomaticCard {
     }
 
     @Throws(EndGameException::class)
-    override fun play(board: Board?, gameThread: GameThread?) {
+    override fun play(board: Board, gameThread: GameThread) {
         val current = board!!.currentPlayer
         board.sendMessage(current.name + " plays " + getName(false, true))
         current.cards.remove(this)
@@ -77,13 +77,13 @@ class BonusCard : AutomaticCard {
     }
 
     @Throws(EndGameException::class)
-    override fun checkForAction(board: Board?, gameThread: GameThread?) {
+    override fun checkForAction(board: Board, gameThread: GameThread) {
     }
 
     val isWild: Boolean
         get() = type == null
 
-    override fun canDisplayWhenActive(board: Board?): Boolean {
+    override fun canDisplayWhenActive(board: Board): Boolean {
         return true
     }
 

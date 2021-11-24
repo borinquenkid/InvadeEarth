@@ -29,7 +29,7 @@ abstract class Agent {
         get() = true
 
     /* This method will only be invoked if isAI() is true. */
-    open fun getMove(board: Board?): Any? {
+    open fun getMove(board: Board): Any? {
         return null
     }
 }

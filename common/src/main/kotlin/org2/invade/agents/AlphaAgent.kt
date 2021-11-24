@@ -18,7 +18,7 @@ class AlphaAgent : RandomAgent() {
         return "Alpha Agent"
     }
 
-    override fun getMove(board: Board?): Any? {
+    override fun getMove(board: Board): Any? {
         if (board!!.turnMode == TurnMode.CLAIM_TERRITORIES) {
             if (board.getTerritoriesOwned(board.currentPlayer).isEmpty()) {
                 return super.getMove(board)
@@ -81,7 +81,7 @@ class AlphaAgent : RandomAgent() {
     var minAttackMotivation = 7.0
     var minAttackStrength = 3
     var neutralValue = 5.0
-    protected fun evaluate(board: Board?): TerritoryValueMap {
+    protected fun evaluate(board: Board): TerritoryValueMap {
         val result = TerritoryValueMap()
         for (territory in board!!.territories) {
             var lockedIn = true

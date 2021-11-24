@@ -14,23 +14,20 @@ import java.awt.Frame
  * @author Jonathan Crosmer
  */
 abstract class AbstractMissionCard(protected var name: String, private val missionPoints: Int) : Card {
-    override var deck: PlayableDeck? = null
-    override var player: Player? = null
-        protected set
 
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return true
     }
 
     /* Play and doAction should only be called by a GameThread. */
     @Throws(EndGameException::class)
-    override fun play(board: Board?, gameThread: GameThread?) {
+    override fun play(board: Board, gameThread: GameThread) {
         player = board!!.currentPlayer
         board.cardsInPlay.add(this)
     }
 
     @Throws(EndGameException::class)
-    override fun checkForAction(board: Board?, gameThread: GameThread?) {
+    override fun checkForAction(board: Board, gameThread: GameThread) {
         if (board!!.currentPlayer === player && isComplete(board)) {
             player!!.bonusPoints = missionPoints
             board!!.sendMessage(
@@ -41,7 +38,7 @@ $descriptionString"""
         }
     }
 
-    abstract fun isComplete(board: Board?): Boolean
+    abstract fun isComplete(board: Board): Boolean
     override fun getName(hidden: Boolean, inPlay: Boolean): String {
         return if (hidden) {
             if (deck == null) DEFAULT_DECK_NAME else deck.toString()
@@ -55,11 +52,11 @@ $descriptionString"""
     open val descriptionString: String
         get() = "(No description)"
 
-    override fun displayCard(parent: Frame?, mapCanvas: MapCanvas?) {
+    override fun displayCard(parent: Frame, mapCanvas: MapCanvas) {
         MissionCardDisplay(parent, this).isVisible = true
     }
 
-    override fun canDisplayWhenActive(board: Board?): Boolean {
+    override fun canDisplayWhenActive(board: Board): Boolean {
         return player === board!!.currentPlayer
     }
 

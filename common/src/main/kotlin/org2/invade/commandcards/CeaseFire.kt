@@ -15,20 +15,20 @@ import org2.invade.*
 class CeaseFire(requiredCommander: SpecialUnit?, powerUpCost: Int) :
     AbstractCommandCard(requiredCommander, powerUpCost, "Cease Fire"), BlockInvasion, AutomaticCard {
     private var attacker: Player? = null
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return (super.canPlay(board)
                 && board!!.turnMode == TurnMode.ACKNOWLEDGE_INVASION && board.defendingTerritory.owner == board.currentPlayer)
     }
 
     @Throws(EndGameException::class)
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         player = board!!.currentPlayer
         attacker = board.attackingTerritory.owner
         board.cardsInPlay.add(this)
     }
 
     @Throws(EndGameException::class)
-    override fun checkForAction(board: Board?, gameThread: GameThread?) {
+    override fun checkForAction(board: Board, gameThread: GameThread) {
         if (board!!.turnMode == TurnMode.DECLARE_FREE_MOVES) {
             board.cardsInPlay.remove(this)
         }

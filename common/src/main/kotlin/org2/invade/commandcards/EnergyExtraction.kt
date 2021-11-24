@@ -14,17 +14,17 @@ import org2.invade.*
  */
 class EnergyExtraction(requiredCommander: SpecialUnit?, powerUpCost: Int, private val territoryType: TerritoryType) :
     AbstractCommandCard(requiredCommander, powerUpCost, "Energy Extraction"), AutomaticCard {
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return super.canPlay(board) && board!!.isBeforeFirstInvasion
     }
 
     @Throws(EndGameException::class)
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         board!!.cardsInPlay.add(this)
     }
 
     @Throws(EndGameException::class)
-    override fun checkForAction(board: Board?, gameThread: GameThread?) {
+    override fun checkForAction(board: Board, gameThread: GameThread) {
         if (board!!.turnMode == TurnMode.DECLARE_FREE_MOVES) {
             var receiveEnergy = true
             for (territory in board.territories) {

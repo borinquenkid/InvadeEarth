@@ -14,13 +14,13 @@ import org2.invade.*
  */
 class ColonyInfluence(requiredCommander: SpecialUnit, powerUpCost: Int) :
     AbstractCommandCard(requiredCommander, powerUpCost, "Colony Influence ($requiredCommander)"), AutomaticCard {
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return (super.canPlay(board)
                 && board!!.turnMode == TurnMode.ACKNOWLEDGE_GAME_OVER)
     }
 
     @Throws(EndGameException::class)
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         board!!.currentPlayer.bonusPoints = board.currentPlayer.bonusPoints + 3
     }
 

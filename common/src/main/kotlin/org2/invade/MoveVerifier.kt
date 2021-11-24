@@ -13,9 +13,9 @@ interface MoveVerifier {
      * IllegalMoveException is thrown.
      */
     @Throws(IllegalMoveException::class)
-    fun verify(board: Board?, move: Any?)
+    fun verify(board: Board, move: Any?)
 
     /* Same as verify(...), except that true is returned if verify(...) 
      * would not throw an exception. */
-    fun isLegal(board: Board?, move: Any?): Boolean
+    fun isLegal(board: Board, move: Any?): Boolean
 }

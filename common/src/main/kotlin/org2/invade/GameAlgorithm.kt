@@ -10,5 +10,5 @@ import kotlin.Throws
 
 interface GameAlgorithm {
     @Throws(EndGameException::class)
-    fun startGame(board: Board?, gameThread: GameThread?)
+    fun startGame(board: Board, gameThread: GameThread)
 }

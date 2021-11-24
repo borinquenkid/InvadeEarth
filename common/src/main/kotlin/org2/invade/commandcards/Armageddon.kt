@@ -16,7 +16,7 @@ import org2.invade.*
 class Armageddon(requiredCommander: SpecialUnit?, powerUpCost: Int) :
     NuclearCard(requiredCommander, powerUpCost, "Armageddon"), AutomaticCard {
     @Throws(EndGameException::class)
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         SoundDriver.play("nukedan.ogg")
         board!!.sendMessage("Play nuclear cards for free before clicking 'Acknowledge'")
         board.cardsInPlay.add(this)
@@ -33,6 +33,7 @@ class Armageddon(requiredCommander: SpecialUnit?, powerUpCost: Int) :
         }
         board.cardsInPlay.remove(this)
     }
+
 
     override val descriptionString: String
         get() = "All players, in turn order, may play any number of nuclear " +

@@ -14,12 +14,12 @@ import org2.invade.*
  */
 class FrequencyJam(requiredCommander: SpecialUnit, powerUpCost: Int) :
     AbstractCommandCard(requiredCommander, powerUpCost, "Frequency Jam ($requiredCommander)"), BlockCards {
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return super.canPlay(board) && board!!.isBeforeFirstInvasion
     }
 
     @Throws(EndGameException::class)
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         board!!.turnMode = TurnMode.CHOOSE_PLAYER
         player = gameThread!!.take() as Player
         board.sendMessage(player!!.name + " experiences a communications failure")
@@ -28,7 +28,7 @@ class FrequencyJam(requiredCommander: SpecialUnit, powerUpCost: Int) :
     }
 
     @Throws(EndGameException::class)
-    override fun checkForAction(board: Board?, gameThread: GameThread?) {
+    override fun checkForAction(board: Board, gameThread: GameThread) {
         if (board!!.turnMode == TurnMode.DECLARE_FREE_MOVES) {
             board.cardsInPlay.remove(this)
         }

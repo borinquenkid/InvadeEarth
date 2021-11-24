@@ -15,12 +15,12 @@ import org2.invade.*
 class InvadeEarth(requiredCommander: SpecialUnit?, powerUpCost: Int) :
     AbstractCommandCard(requiredCommander, powerUpCost, "Invade Earth"), AllowInvasion, AutomaticCard {
     private var territory: Territory? = null
-    override fun canPlay(board: Board?): Boolean {
+    override fun canPlay(board: Board): Boolean {
         return super.canPlay(board) && board!!.isBeforeFirstInvasion
     }
 
     @Throws(EndGameException::class)
-    override fun doAction(board: Board?, gameThread: GameThread?) {
+    override fun doAction(board: Board, gameThread: GameThread) {
         territory = board!!.getTerritoryDeck(TerritoryType.LAND).drawNotOwnedBy(
             board.currentPlayer
         )
@@ -35,7 +35,7 @@ class InvadeEarth(requiredCommander: SpecialUnit?, powerUpCost: Int) :
     }
 
     @Throws(EndGameException::class)
-    override fun checkForAction(board: Board?, gameThread: GameThread?) {
+    override fun checkForAction(board: Board, gameThread: GameThread) {
         if (board!!.turnMode == TurnMode.DECLARE_FREE_MOVES) {
             board.getTerritoryDeck(TerritoryType.LAND).discard(territory)
             board.cardsInPlay.remove(this)
