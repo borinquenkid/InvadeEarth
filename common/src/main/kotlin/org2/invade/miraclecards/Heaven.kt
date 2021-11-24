@@ -4,113 +4,81 @@
  * Created on July 10, 2005, 5:30 PM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
-import java.awt.Frame;
-import org2.invade.AllowInvasion;
-import org2.invade.Board;
-import org2.invade.Card;
-import org2.invade.PlayableDeck;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.MapCanvas;
-import org2.invade.Player;
-import org2.invade.Territory;
-import org2.invade.TerritoryType;
-import org2.invade.rules.GodstormRules;
+import org2.invade.*
+import org2.invade.rules.GodstormRules
+import java.awt.Frame
 
 /**
  *
  * @author Jonathan Crosmer
  */
-public class Heaven implements Card, AllowInvasion {
-    
-    private PlayableDeck deck;
-    private Player player;
-    private int units;
-    
-    private static final Heaven VOID_HEAVEN = new Heaven();
-    
+class Heaven : Card, AllowInvasion {
+    override var deck: PlayableDeck? = null
+    override var player: Player? = null
+    var units = 0
+    override fun canPlay(board: Board): Boolean {
+        return true
+    }
+
+    /* Play and doAction should only be called by a GameThread. */
+    @Throws(EndGameException::class)
+    override fun play(board: Board, gameThread: GameThread) {
+        player = board.currentPlayer
+        board.cardsInPlay.add(this)
+    }
+
+    @Throws(EndGameException::class)
+    override fun checkForAction(board: Board, gameThread: GameThread) {
+    }
+
+    override fun getName(hidden: Boolean, inPlay: Boolean): String {
+        return "Heaven ($player: $units)"
+    }
+
+    override fun toString(): String {
+        return getName(false, false)
+    }
+
+    val descriptionString: String
+        get() = ""
+
+    override fun displayCard(parent: Frame, mapCanvas: MapCanvas) {}
+    override fun canDisplayWhenActive(board: Board): Boolean {
+        return false
+    }
+
+    fun addUnits(units: Int) {
+        this.units += units
+    }
+
+    override fun allows(from: Territory, to: Territory): Boolean {
+        return (from.type === TerritoryType.HEAVEN
+                && to.force.specialUnits.contains(GodstormRules.GATE))
+    }
+
+    companion object {
+        private val VOID_HEAVEN = Heaven()
+
+        @JvmStatic
+        fun getHeaven(board: Board, player: Player): Heaven {
+            for (card in board.cardsInPlay) {
+                if (card is Heaven
+                    && card.player === player
+                ) {
+                    return card
+                }
+            }
+            return VOID_HEAVEN
+        }
+    }
+
     /**
      * Creates a new instance of Card
      */
-    public Heaven() {
-        setDeck(null);
-        setUnits(0);
+    init {
+        deck = null
+        units = 0
     }
-    
-    public boolean canPlay(Board board) {
-        return true;
-    }
-    
-    /* Play and doAction should only be called by a GameThread. */
-    public void play(Board board, GameThread gameThread) throws EndGameException {
-        setPlayer(board.getCurrentPlayer());
-        board.getCardsInPlay().add(this);
-    }
-    
-    public void checkForAction(Board board, GameThread gameThread)
-    throws EndGameException {}
-    
-    public String getName(boolean hidden, boolean inPlay) {
-        return "Heaven (" + getPlayer() + ": " + getUnits() + ")";
-    }
-    
-    public String toString() {
-        return getName(false, false);
-    }
-    
-    public PlayableDeck getDeck() {
-        return deck;
-    }
-    
-    public void setDeck(PlayableDeck deck) {
-        this.deck = deck;
-    }    
-    
-    public Player getPlayer() {
-        return player;
-    }
-    
-    protected void setPlayer(Player player) {
-        this.player = player;
-    }
-        
-    public String getDescriptionString() {
-        return "";
-    }
-    
-    public void displayCard(Frame parent, MapCanvas mapCanvas) {}
-
-    public boolean canDisplayWhenActive(Board board) {
-        return false;
-    }
-    
-    public static Heaven getHeaven(Board board, Player player) {
-        for( Card card : board.getCardsInPlay() ) {
-            if( card instanceof Heaven
-                    && ((Heaven)card).getPlayer() == player ) {
-                return (Heaven)card;
-            }
-        }
-        return VOID_HEAVEN;
-    }
-
-    public int getUnits() {
-        return units;
-    }
-
-    public void setUnits(int units) {
-        this.units = units;
-    }
-    
-    public void addUnits(int units) {
-        this.units += units;
-    }
-
-    public boolean allows(Territory from, Territory to) {
-        return from.getType() == TerritoryType.HEAVEN
-                && to.getForce().getSpecialUnits().contains(GodstormRules.GATE);
-    }
-    
 }

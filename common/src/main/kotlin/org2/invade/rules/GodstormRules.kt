@@ -10,7 +10,6 @@ import org2.invade.*
 import org2.invade.miraclecards.*
 import java.awt.Color
 import java.util.*
-import kotlin.Throws
 import javax.swing.Icon
 
 class GodstormRules : DefaultRules() {
@@ -256,12 +255,12 @@ class GodstormRules : DefaultRules() {
             val attacker = board!!.attackingTerritory.owner
             val defender = board!!.defendingTerritory.owner
             if (!board!!.attackingTerritory.force.specialUnits.contains(DEATH)) {
-                val heaven = Heaven.getHeaven(board, defender)
+                val heaven = Heaven.getHeaven(board!!, defender!!)
                 heaven.addUnits(
                     board!!.defendingTerritory.numberToDestroy
                 )
             }
-            val heaven = Heaven.getHeaven(board, attacker)
+            val heaven = Heaven.getHeaven(board!!, attacker)
             heaven.addUnits(board!!.attackingTerritory.numberToDestroy)
         }
 
@@ -443,7 +442,7 @@ class GodstormRules : DefaultRules() {
         @Throws(EndGameException::class)
         fun embarkFromHeaven() {
             val player = board!!.currentPlayer
-            val heavenCard = Heaven.getHeaven(board, player)
+            val heavenCard = Heaven.getHeaven(board!!, player)
             if (heavenCard.units > 0) {
                 player.reinforcements!!.addRegularUnits(heavenCard.units)
                 heavenCard.units = 0
@@ -470,7 +469,7 @@ class GodstormRules : DefaultRules() {
 
             // Return armies (if any) to heaven card
             val player = board!!.currentPlayer
-            val heavenCard = Heaven.getHeaven(board, player)
+            val heavenCard = Heaven.getHeaven(board!!, player)
             for (territory in board!!.getTerritoriesOwned(
                 player, TerritoryType.HEAVEN
             )) {
