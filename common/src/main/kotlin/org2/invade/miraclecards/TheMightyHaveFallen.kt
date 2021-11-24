@@ -4,54 +4,33 @@
  * Created on March 22, 2006, 3:08 PM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.*
+import org2.invade.miraclecards.Heaven.Companion.getHeaven
+import org2.invade.rules.GodstormRules.Companion.checkForBlock
+import java.util.*
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import org2.invade.AutomaticCard;
-import org2.invade.Board;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.Territory;
-import org2.invade.rules.GodstormRules;
-
-public class TheMightyHaveFallen extends DeathCard implements AutomaticCard {
-    
-    private int strength;
-    
-    public TheMightyHaveFallen(int powerUpCost, int strength) {
-        super(powerUpCost, "The Mighty Have Fallen");
-        this.strength = strength;
-    }
-    
-    public void doAction(Board board, GameThread gameThread) throws EndGameException {
-        if( GodstormRules.checkForBlock(board, gameThread) ) {
-            return;
+class TheMightyHaveFallen(powerUpCost: Int, private val strength: Int) :
+    DeathCard(powerUpCost, "The Mighty Have Fallen"), AutomaticCard {
+    @Throws(EndGameException::class)
+    override fun doAction(board: Board, gameThread: GameThread) {
+        if (checkForBlock(board, gameThread)) {
+            return
         }
-        
-        List<Territory> territories = new ArrayList<Territory>(board.getTerritories());
-        Collections.shuffle(territories, board.getRandom()); // break ties randomly
-        Collections.sort(territories, new Comparator<Territory>() {
-            public int compare(Territory first, Territory second) {
-                return second.getForce().getRegularUnits() - first.getForce().getRegularUnits();
-            }
-        });
-        for( int i = 0; i < strength; ++i ) {
-            Territory territory = territories.get(i);
-            int destroy = territory.getForce().getRegularUnits() / 2;
-            territory.getForce().addRegularUnits(-destroy);
-            Heaven.getHeaven(board, territory.getOwner()).addUnits(destroy);
-            territory.update();
+        val territories: List<Territory?> = ArrayList(board.territories)
+        Collections.shuffle(territories, board.random) // break ties randomly
+        Collections.sort(territories) { first, second -> second!!.force.getRegularUnits() - first!!.force.getRegularUnits() }
+        for (i in 0 until strength) {
+            val territory = territories[i]
+            val destroy = territory!!.force.getRegularUnits() / 2
+            territory.force.addRegularUnits(-destroy)
+            getHeaven(board, territory.owner).addUnits(destroy)
+            territory.update()
         }
     }
-    
-    
-    public String getDescriptionString() {
-        return "Halve the number of armies in the " + strength + " largest "
-                + "armies on the Ancient Earth gameboard.";
-    }
-    
+
+    override val descriptionString: String
+        get() = ("Halve the number of armies in the " + strength + " largest "
+                + "armies on the Ancient Earth gameboard.")
 }

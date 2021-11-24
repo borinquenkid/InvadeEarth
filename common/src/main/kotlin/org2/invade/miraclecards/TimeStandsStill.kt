@@ -4,34 +4,27 @@
  * Created on March 22, 2006, 9:37 AM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.AutomaticCard
+import org2.invade.Board
+import org2.invade.EndGameException
+import org2.invade.GameThread
+import org2.invade.rules.GodstormRules.Companion.checkForBlock
 
-import org2.invade.AutomaticCard;
-import org2.invade.Board;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.rules.GodstormRules;
-
-public class TimeStandsStill extends WarCard implements AutomaticCard {
-    
-    public TimeStandsStill(int powerUpCost, int strength) {
-        super(powerUpCost, "Time Stands Still");
+class TimeStandsStill(powerUpCost: Int, strength: Int) : WarCard(powerUpCost, "Time Stands Still"), AutomaticCard {
+    override fun canPlay(board: Board): Boolean {
+        return super.canPlay(board) && board.year > 1
     }
-    
-    public boolean canPlay(Board board) {
-        return super.canPlay(board) && board.getYear() > 1;
-    }
-    
-    public void doAction(Board board, GameThread gameThread) throws EndGameException {
-        if( GodstormRules.checkForBlock(board, gameThread) ) {
-            return;
+
+    @Throws(EndGameException::class)
+    override fun doAction(board: Board, gameThread: GameThread) {
+        if (checkForBlock(board, gameThread)) {
+            return
         }
-        board.setYear(board.getYear() - 1);
+        board.year = board.year - 1
     }
-    
-    public String getDescriptionString() {
-        return "Move the epoch marker back 1 space on the epoch chart.";
-    }
-    
+
+    override val descriptionString: String
+        get() = "Move the epoch marker back 1 space on the epoch chart."
 }

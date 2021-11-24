@@ -8,7 +8,6 @@ package org2.invade.commandcards
 
 import org2.invade.*
 import java.awt.Frame
-import kotlin.Throws
 
 /**
  * @author Jonathan Crosmer
@@ -16,7 +15,7 @@ import kotlin.Throws
 abstract class AbstractCommandCard(
     open var requiredCommander: SpecialUnit?, // Ignore any board state
     val powerUpCost: Int, // Ignore any board state
-    val name: String
+    open val name: String
 ) : Card {
 
     override fun canPlay(board: Board): Boolean {

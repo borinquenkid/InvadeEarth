@@ -4,55 +4,48 @@
  * Created on March 22, 2006, 9:34 AM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.Board
+import org2.invade.EndGameException
+import org2.invade.GameThread
+import org2.invade.TurnMode
+import org2.invade.rules.GodstormRules
 
-import org2.invade.Board;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.TerritoryType;
-import org2.invade.TurnMode;
-import org2.invade.rules.GodstormRules;
+abstract class MagicCard(name: String?) : AbstractMiracleCard(GodstormRules.MAGIC, 0, name) {
+    private var currentTurn = -1
+    override val whenString: String
+        get() = "Play immediately."
 
-public abstract class MagicCard extends AbstractMiracleCard {
-    
-    private int currentTurn = -1;
-    
-    public MagicCard(String name) {
-        super(GodstormRules.MAGIC, 0, name);
-    }
-    
-    public String getWhenString() {
-        return "Play immediately.";
-    }    
-
-    public void doAction(Board board, GameThread gameThread) throws EndGameException {        
-        if( ! board.getCardsInPlay().contains(this) ) {
-            setPlayer(board.getCurrentPlayer());
-            board.getCardsInPlay().add(this);
+    @Throws(EndGameException::class)
+    override fun doAction(board: Board, gameThread: GameThread) {
+        if (!board.cardsInPlay.contains(this)) {
+            player = board.currentPlayer
+            board.cardsInPlay.add(this)
         }
     }
 
-    public void checkForAction(Board board, GameThread gameThread) throws EndGameException {
-        super.checkForAction(board, gameThread);
-        if( board.getTurnMode() == TurnMode.TURN_START
-                && currentTurn != board.getYear()
-                && getPlayer() == board.getCurrentPlayer() ) {
-            currentTurn = board.getYear();
-            doAtTurnStart(board, gameThread);
-            board.setTurnMode(TurnMode.TURN_START);
+    @Throws(EndGameException::class)
+    override fun checkForAction(board: Board, gameThread: GameThread) {
+        super.checkForAction(board, gameThread)
+        if (board.turnMode == TurnMode.TURN_START && currentTurn != board.year && player === board.currentPlayer) {
+            currentTurn = board.year
+            doAtTurnStart(board, gameThread)
+            board.turnMode = TurnMode.TURN_START
         }
     }
-    
-    public void doAtTurnStart(Board board, GameThread gameThread) throws EndGameException {}
 
-    public boolean canPlay(Board board) {
-        return super.canPlay(board) && board.getCurrentPlayer().getCards().contains(this);
+    @Throws(EndGameException::class)
+    open fun doAtTurnStart(board: Board, gameThread: GameThread) {
     }
 
-    public String getName() {
-        String result = super.getName();
-        return result + " (" + getPlayer() + ")";
+    override fun canPlay(board: Board): Boolean {
+        return super.canPlay(board) && board.currentPlayer.cards.contains(this)
     }
-    
+
+    override val name: String
+        get() {
+            val result = super.name
+            return "$result ($player)"
+        }
 }

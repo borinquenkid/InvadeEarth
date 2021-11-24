@@ -4,77 +4,62 @@
  * Created on March 22, 2006, 3:08 PM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.*
+import org2.invade.rules.GodstormRules.Companion.checkForBlock
+import java.util.*
 
-import java.util.ArrayList;
-import java.util.List;
-import org2.invade.AbstractMoveVerifier;
-import org2.invade.Board;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.IllegalMoveException;
-import org2.invade.Territory;
-import org2.invade.TerritoryType;
-import org2.invade.TurnMode;
-import org2.invade.rules.GodstormRules;
-
-public class ParadiseIsLost extends DeathCard {
-    
-    public ParadiseIsLost(int powerUpCost) {
-        super(powerUpCost, "Paradise is Lost");
-    }
-    
-    public boolean canPlay(Board board) {
-        if( ! super.canPlay(board) ) {
-            return false;
+class ParadiseIsLost(powerUpCost: Int) : DeathCard(powerUpCost, "Paradise is Lost") {
+    override fun canPlay(board: Board): Boolean {
+        if (!super.canPlay(board)) {
+            return false
         }
-        for( Territory territory : board.getTerritories() ) {
-            if( territory.isPlague() ) {
-                return true;
+        for (territory in board.territories) {
+            if (territory.isPlague) {
+                return true
             }
         }
-        return false;
+        return false
     }
-    
-    public void doAction(Board board, GameThread gameThread) throws EndGameException {
-        board.setTurnMode(TurnMode.CHOOSE_TERRITORY);
-        board.setMoveVerifier(new AbstractMoveVerifier() {
-            public void verifyWithAssumptions(Board board, Object move)
-            throws IllegalMoveException {
-                Territory territory = (Territory)move;
-                verify( territory.isPlague(),
-                        "Choose a territory afflicted by the plague");
-            }
-        });
-        Territory old = (Territory)gameThread.take();
-        board.setMoveVerifier(board.getRules().getMoveVerifier());
-        Territory newPlague = null;
-        List<Territory> discardThese = new ArrayList<Territory>();
-        while(newPlague == null) {
-            newPlague = board.getTerritoryDeck(TerritoryType.LAND).draw();
-            discardThese.add(newPlague);
-            if(newPlague.isPlague()) {
-                newPlague = null;
+
+    @Throws(EndGameException::class)
+    override fun doAction(board: Board, gameThread: GameThread) {
+        board.turnMode = TurnMode.CHOOSE_TERRITORY
+        board.moveVerifier = object : AbstractMoveVerifier() {
+            @Throws(IllegalMoveException::class)
+            override fun verifyWithAssumptions(board: Board, move: Any?) {
+                val territory = move as Territory?
+                verify(
+                    territory!!.isPlague,
+                    "Choose a territory afflicted by the plague"
+                )
             }
         }
-        for(Territory territory : discardThese) {
-            board.getTerritoryDeck(TerritoryType.LAND).discard(territory);
+        val old = gameThread.take() as Territory
+        board.moveVerifier = board.rules.moveVerifier
+        var newPlague: Territory? = null
+        val discardThese: MutableList<Territory?> = ArrayList()
+        while (newPlague == null) {
+            newPlague = board.getTerritoryDeck(TerritoryType.LAND).draw()
+            discardThese.add(newPlague)
+            if (newPlague.isPlague) {
+                newPlague = null
+            }
         }
-        
-        board.sendMessage("Plague strikes " + newPlague.getName());
-        
-        if( GodstormRules.checkForBlock(board, gameThread) ) {
-            return;
+        for (territory in discardThese) {
+            board.getTerritoryDeck(TerritoryType.LAND).discard(territory)
         }
-        old.setPlague(false);
-        newPlague.setPlague(true);
+        board.sendMessage("Plague strikes " + newPlague.name)
+        if (checkForBlock(board, gameThread)) {
+            return
+        }
+        old.isPlague = false
+        newPlague.isPlague = true
     }
-    
-    public String getDescriptionString() {
-        return "Choose a plague marker in play.  Trun over the top card from "
+
+    override val descriptionString: String
+        get() = ("Choose a plague marker in play.  Trun over the top card from "
                 + "the territory deck and move the plague marker to the "
-                + "territory shown.";
-    }
-    
+                + "territory shown.")
 }

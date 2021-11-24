@@ -4,45 +4,45 @@
  * Created on March 22, 2006, 9:37 AM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.AutomaticCard
+import org2.invade.Board
+import org2.invade.EndGameException
+import org2.invade.GameThread
+import org2.invade.rules.GodstormRules
+import org2.invade.rules.GodstormRules.Companion.checkForBlock
+import java.util.*
 
-import java.util.Collections;
-import org2.invade.AutomaticCard;
-import org2.invade.Board;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.SpecialUnit;
-import org2.invade.rules.GodstormRules;
-
-public class ThousandWorkersAmass extends SkyCard implements AutomaticCard {
-    private static final SpecialUnit temple = GodstormRules.TEMPLE;
-    
-    public ThousandWorkersAmass(int powerUpCost) {
-        super(powerUpCost, "1000 Workers Amass");
-    }
-    
-    public void doAction(Board board, GameThread gameThread) throws EndGameException {
-        if( GodstormRules.checkForBlock(board, gameThread) ) {
-            return;
+class ThousandWorkersAmass(powerUpCost: Int) : SkyCard(powerUpCost, "1000 Workers Amass"), AutomaticCard {
+    @Throws(EndGameException::class)
+    override fun doAction(board: Board, gameThread: GameThread) {
+        if (checkForBlock(board, gameThread)) {
+            return
         }
-        board.getDefendingTerritory().getForce().getSpecialUnits().add(temple);
+        board.defendingTerritory.force.specialUnits.add(temple)
     }
-    
-    public String getDescriptionString() {
-        return "Place a temple in the defending territory.";
+
+    override val descriptionString: String
+        get() = "Place a temple in the defending territory."
+
+    override fun canPlay(board: Board): Boolean {
+        return (super.canPlay(board)
+                && (temple.maxTotal < 0
+                || board.getUnitCount(null, temple) < temple.maxTotal)
+                && (temple.maxOwnable < 0
+                || board.getUnitCount(
+            board.defendingTerritory.owner,
+            temple
+        ) < temple.maxOwnable)
+                && (temple.maxPerTerritory < 0
+                || Collections.frequency(
+            board.defendingTerritory.force.specialUnits,
+            temple
+        ) < temple.maxPerTerritory))
     }
-    
-    public boolean canPlay(Board board) {
-        return super.canPlay(board)
-        && (temple.getMaxTotal() < 0
-                || board.getUnitCount(null, temple) < temple.getMaxTotal())
-                && (temple.getMaxOwnable() < 0
-                || board.getUnitCount( board.getDefendingTerritory().getOwner(),
-                temple ) < temple.getMaxOwnable())
-                && (temple.getMaxPerTerritory() < 0
-                || Collections.frequency(board.getDefendingTerritory().getForce().getSpecialUnits(),
-                temple) < temple.getMaxPerTerritory());
+
+    companion object {
+        private val temple = GodstormRules.TEMPLE
     }
-    
 }

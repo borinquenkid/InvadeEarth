@@ -8,7 +8,6 @@ package org2.invade.miraclecards
 
 import org2.invade.*
 import java.awt.Frame
-import kotlin.Throws
 
 abstract class RuleCard : Card {
     override fun canDisplayWhenActive(board: Board): Boolean {

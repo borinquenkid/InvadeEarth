@@ -4,44 +4,39 @@
  * Created on June 1, 2006, 1:12 PM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.Board
+import org2.invade.EndGameException
+import org2.invade.GameThread
+import org2.invade.TurnMode
+import java.util.*
 
-import java.util.HashMap;
-import java.util.Map;
-import org2.invade.Board;
-import org2.invade.Card;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.Territory;
-import org2.invade.TurnMode;
-
-public class RelicTerritoryBonus extends RuleCard {
-    
-    private Map<String, String> territoryMap = new HashMap<String, String>();
-    private Map<String, Integer> bonusMap = new HashMap<String, Integer>();
-    
-    private boolean awardedBonuses = false;
-    
-    public void addBonus(String relicName, String territoryName, int bonusValue) {
-        territoryMap.put(relicName, territoryName);
-        bonusMap.put(relicName, bonusValue);
+class RelicTerritoryBonus : RuleCard() {
+    private val territoryMap: MutableMap<String, String> = HashMap()
+    private val bonusMap: MutableMap<String, Int> = HashMap()
+    private var awardedBonuses = false
+    fun addBonus(relicName: String, territoryName: String, bonusValue: Int) {
+        territoryMap[relicName] = territoryName
+        bonusMap[relicName] = bonusValue
     }
 
-    public void checkForAction(Board board, GameThread gameThread) throws EndGameException {
-        if( board.getTurnMode() == TurnMode.ACKNOWLEDGE_GAME_OVER
-                && ! awardedBonuses ) {
-            awardedBonuses = true;
-            for( Card card : board.getCardsInPlay() ) {
-                if(card instanceof MagicCard) {
-                    MagicCard relic = (MagicCard)card;
-                    for( String key : territoryMap.keySet() ) {
-                        if( relic.getName().startsWith(key) ) {
-                            for( Territory territory : board.getTerritoriesOwned(relic.getPlayer())) {
-                                if( territory.getName().equals(territoryMap.get(key)) ) {
-                                    relic.getPlayer().setBonusPoints(
-                                            relic.getPlayer().getBonusPoints()
-                                            + bonusMap.get(key));
+    @Throws(EndGameException::class)
+    override fun checkForAction(board: Board, gameThread: GameThread) {
+        if (board.turnMode == TurnMode.ACKNOWLEDGE_GAME_OVER
+            && !awardedBonuses
+        ) {
+            awardedBonuses = true
+            for (card in board.cardsInPlay) {
+                if (card is MagicCard) {
+                    val relic = card
+                    for (key in territoryMap.keys) {
+                        if (relic.name.startsWith(key)) {
+                            for (territory in board.getTerritoriesOwned(relic.player)) {
+                                if (territory.name == territoryMap[key]) {
+                                    relic.player!!.bonusPoints = (
+                                            relic.player!!.bonusPoints
+                                                    + bonusMap[key]!!)
                                 }
                             }
                         }
@@ -51,8 +46,7 @@ public class RelicTerritoryBonus extends RuleCard {
         }
     }
 
-    public String getName(boolean hidden, boolean inPlay) {
-        return "Relic Territory Bonuses";
+    override fun getName(hidden: Boolean, inPlay: Boolean): String {
+        return "Relic Territory Bonuses"
     }
-            
 }

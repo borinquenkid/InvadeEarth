@@ -4,66 +4,58 @@
  * Created on March 22, 2006, 12:00 PM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.*
+import org2.invade.rules.GodstormRules
+import org2.invade.rules.GodstormRules.Companion.checkForBlock
 
-import org2.invade.AbstractMoveVerifier;
-import org2.invade.Board;
-import org2.invade.EndGameException;
-import org2.invade.Force;
-import org2.invade.GameThread;
-import org2.invade.IllegalMoveException;
-import org2.invade.Territory;
-import org2.invade.TurnMode;
-import org2.invade.rules.GodstormRules;
-
-public class TheMightyTurnMeek extends YourIdolIsFalse {
-    public TheMightyTurnMeek(int powerUpCost) {
-        super(powerUpCost, "The Mighty Turn Meek");
+class TheMightyTurnMeek(powerUpCost: Int) : YourIdolIsFalse(powerUpCost, "The Mighty Turn Meek") {
+    override fun canPlay(board: Board): Boolean {
+        return (super.canPlay(board)
+                && board.getUnitCount(
+            board.attackingTerritory.owner,
+            GodstormRules.TEMPLE
+        ) > 0)
     }
-    
-    public boolean canPlay(Board board) {
-        return super.canPlay(board)
-        && board.getUnitCount(board.getAttackingTerritory().getOwner(),
-                GodstormRules.TEMPLE) > 0;
-    }
-    
-    public void doAction(Board board, GameThread gameThread) throws EndGameException {
-        final Territory attacking = board.getAttackingTerritory();
-        Force force = chooseAnAttackingGod(board, gameThread);
-        board.setTurnMode(TurnMode.CHOOSE_TERRITORY);
-        board.setMoveVerifier(new AbstractMoveVerifier() {
-            public void verifyWithAssumptions(Board board, Object move)
-            throws IllegalMoveException {
-                Territory territory = (Territory)move;
-                verify( territory.getOwner() == attacking.getOwner(),
-                        "Choose a territory controlled by "
-                        + attacking.getOwner().getName() );
-                verify( territory.getForce().getSpecialUnits().contains(GodstormRules.TEMPLE),
-                        "Choose a territory with a temple" );
+
+    @Throws(EndGameException::class)
+    override fun doAction(board: Board, gameThread: GameThread) {
+        val attacking = board.attackingTerritory
+        val force = chooseAnAttackingGod(board, gameThread)
+        board.turnMode = TurnMode.CHOOSE_TERRITORY
+        board.moveVerifier = object : AbstractMoveVerifier() {
+            @Throws(IllegalMoveException::class)
+            override fun verifyWithAssumptions(board: Board, move: Any?) {
+                val territory = move as Territory?
+                verify(
+                    territory!!.owner === attacking.owner, "Choose a territory controlled by "
+                            + attacking.owner.name
+                )
+                verify(
+                    territory!!.force.specialUnits.contains(GodstormRules.TEMPLE),
+                    "Choose a territory with a temple"
+                )
             }
-        });
-        Territory moveTo = (Territory)gameThread.take();
-        board.setMoveVerifier(board.getRules().getMoveVerifier());
-        board.sendMessage(force.getSpecialUnits().get(0).toString()
-        + " flees to a temple in " + moveTo.getName());
-        
-        if( GodstormRules.checkForBlock(board, gameThread) ) {
-            return;
         }
-        attacking.getForce().subtract(force);
-        moveTo.getForce().add(force);
-        attacking.update();
+        val moveTo = gameThread.take() as Territory
+        board.moveVerifier = board.rules.moveVerifier
+        board.sendMessage(
+            force!!.specialUnits[0].toString()
+                    + " flees to a temple in " + moveTo.name
+        )
+        if (checkForBlock(board, gameThread)) {
+            return
+        }
+        attacking.force.subtract(force)
+        moveTo.force.add(force)
+        attacking.update()
     }
-    
-    public String getWhenString() {
-        return "Play when attacked and only if the attacking player controls "
-                + "a temple.";
-    }
-    
-    public String getDescriptionString() {
-        return "Move a god from the attacking territory to a territory "
-                + "with a temple the attacking player controls.";
-    }
-    
+
+    override val whenString: String
+        get() = ("Play when attacked and only if the attacking player controls "
+                + "a temple.")
+    override val descriptionString: String
+        get() = ("Move a god from the attacking territory to a territory "
+                + "with a temple the attacking player controls.")
 }

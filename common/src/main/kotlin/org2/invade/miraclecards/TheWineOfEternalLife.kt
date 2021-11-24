@@ -4,29 +4,19 @@
  * Created on May 26, 2006, 1:32 PM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.Board
+import org2.invade.EndGameException
+import org2.invade.GameThread
 
-import org2.invade.Board;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
+class TheWineOfEternalLife(private val strength: Int) : MagicCard("The Wine of Eternal Life") {
+    @Throws(EndGameException::class)
+    override fun doAtTurnStart(board: Board, gameThread: GameThread) {
+        board!!.currentPlayer.reinforcements.addRegularUnits(strength)
+    }
 
-public class TheWineOfEternalLife extends MagicCard {
-    
-    private int strength;
-    
-    public TheWineOfEternalLife(int strength) {
-        super("The Wine of Eternal Life");
-        this.strength = strength;
-    }
-    
-    public void doAtTurnStart(Board board, GameThread gameThread) throws EndGameException {
-        board.getCurrentPlayer().getReinforcements().addRegularUnits(strength);
-    }
-    
-    public String getDescriptionString() {
-        return "Gain " + strength + " additional army at"
-                + " the start of each of your turns.";
-    }
-    
+    override val descriptionString: String
+        get() = ("Gain " + strength + " additional army at"
+                + " the start of each of your turns.")
 }

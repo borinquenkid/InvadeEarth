@@ -4,40 +4,35 @@
  * Created on March 22, 2006, 9:37 AM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.AutomaticCard
+import org2.invade.Board
+import org2.invade.EndGameException
+import org2.invade.GameThread
+import org2.invade.rules.GodstormRules.Companion.checkForBlock
 
-import org2.invade.AutomaticCard;
-import org2.invade.Board;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.rules.GodstormRules;
-
-public class SwordsBecomePlowshares extends SkyCard implements AutomaticCard {
-    private int strength;
-    
-    public SwordsBecomePlowshares(int powerUpCost, int strength) {
-        super(powerUpCost, "Swords Become Plowshares");
-        this.strength = strength;
-    }
-    
-    public void doAction(Board board, GameThread gameThread) throws EndGameException {
-        int effect = Math.min(board.getRandom().nextInt(strength) + 1,
-                board.getAttackingTerritory().getForce().getRegularUnits());
-        board.sendMessage("Attacking armies throw down their weapons "
-                + board.getDefendingTerritory().getOwner().getName()
-                + " (" + effect + ")");
-        
-        if( GodstormRules.checkForBlock(board, gameThread) ) {
-            return;
+class SwordsBecomePlowshares(powerUpCost: Int, private val strength: Int) :
+    SkyCard(powerUpCost, "Swords Become Plowshares"), AutomaticCard {
+    @Throws(EndGameException::class)
+    override fun doAction(board: Board, gameThread: GameThread) {
+        val effect = Math.min(
+            board.random.nextInt(strength) + 1,
+            board.attackingTerritory.force.getRegularUnits()
+        )
+        board.sendMessage(
+            "Attacking armies throw down their weapons "
+                    + board.defendingTerritory.owner.name
+                    + " (" + effect + ")"
+        )
+        if (checkForBlock(board, gameThread)) {
+            return
         }
-        board.getAttackingTerritory().getForce().addRegularUnits( - effect );
-        board.getAttackingTerritory().update();
+        board.attackingTerritory.force.addRegularUnits(-effect)
+        board.attackingTerritory.update()
     }
-    
-    public String getDescriptionString() {
-        return "Roll one of the dice and destroy that many armies in the "
-                + "attacking territory.  The armies don't go to the Underworld.";
-    }
-    
+
+    override val descriptionString: String
+        get() = ("Roll one of the dice and destroy that many armies in the "
+                + "attacking territory.  The armies don't go to the Underworld.")
 }

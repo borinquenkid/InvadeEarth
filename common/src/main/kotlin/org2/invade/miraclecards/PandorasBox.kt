@@ -4,62 +4,43 @@
  * Created on March 28, 2006, 2:53 PM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.*
+import org2.invade.commandcards.AbstractCommandCard
 
-import org2.invade.Board;
-import org2.invade.Card;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.PlayableDeck;
-import org2.invade.SpecialUnit;
-import org2.invade.TurnMode;
-import org2.invade.commandcards.AbstractCommandCard;
-
-public class PandorasBox extends MagicCard {
-    
-    private PlayableDeck drawType;
-    
-    public PandorasBox(PlayableDeck drawType) {
-        super("Pandora's Box");
-        this.drawType = drawType;
-    }
-    
-    public void doAtTurnStart(Board board, GameThread gameThread) throws EndGameException {
-        if( ! drawType.getCards().isEmpty() ) {
-            Card card = drawType.draw();
-            if( !(card instanceof AbstractCommandCard) ) {
-                // should never happen
-                return;
-            }
-            AbstractCommandCard playableCard = (AbstractCommandCard)card;
-            getPlayer().getCards().add(playableCard);
-            int cost = playableCard.getPowerUpCost(board);
-            getPlayer().addEnergy(cost);
-            SpecialUnit required = playableCard.getRequiredCommander();
-            playableCard.setRequiredCommander(null);
-            TurnMode mode = board.getTurnMode();
-            board.setTurnMode(TurnMode.ACKNOWLEDGE_EACH_PLAYER);
-            boolean canPlay = playableCard.canPlay(board);
-            playableCard.setRequiredCommander(required);
-            board.setTurnMode(mode);
-            if( canPlay ) { 
-                board.sendMessage("Pandora's Box is opened!");
-                playableCard.play(board, gameThread);
+class PandorasBox(private val drawType: PlayableDeck) : MagicCard("Pandora's Box") {
+    @Throws(EndGameException::class)
+    override fun doAtTurnStart(board: Board, gameThread: GameThread) {
+        if (!drawType.cards.isEmpty()) {
+            val card = drawType.draw() as? AbstractCommandCard
+                ?: // should never happen
+                return
+            val playableCard = card
+            player!!.cards.add(playableCard)
+            val cost = playableCard.getPowerUpCost(board!!)
+            player!!.addEnergy(cost)
+            val required = playableCard.requiredCommander
+            playableCard.requiredCommander = null
+            val mode = board.turnMode
+            board.turnMode = TurnMode.ACKNOWLEDGE_EACH_PLAYER
+            val canPlay = playableCard.canPlay(board)
+            playableCard.requiredCommander = required
+            board.turnMode = mode
+            if (canPlay) {
+                board.sendMessage("Pandora's Box is opened!")
+                playableCard.play(board, gameThread!!)
             } else {
                 // don't let them keep the energy if they don't play the card
-                getPlayer().addEnergy(-cost);
-                getPlayer().getCards().remove(playableCard);
-                drawType.discard(playableCard);
+                player!!.addEnergy(-cost)
+                player!!.cards.remove(playableCard)
+                drawType.discard(playableCard)
             }
-            
         }
     }
-    
-    public String getDescriptionString() {
-        return "Draw a " + drawType.getName()
-        + " card at the start of each of your turns.  Play that card immediately"
-                + " without sacrificing any faith tokens.";
-    }
-    
+
+    override val descriptionString: String
+        get() = ("Draw a " + drawType.name
+                + " card at the start of each of your turns.  Play that card immediately"
+                + " without sacrificing any faith tokens.")
 }

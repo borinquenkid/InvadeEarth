@@ -4,31 +4,25 @@
  * Created on May 26, 2006, 1:28 PM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.Board
+import org2.invade.EconomicCard
 
-import org2.invade.Board;
-import org2.invade.EconomicCard;
+class TheTabletsOfDestiny : MagicCard("The Tablets of Destiny"), EconomicCard {
+    override fun getCardPriceChange(board: Board): Int {
+        return 0
+    }
 
-public class TheTabletsOfDestiny extends MagicCard implements EconomicCard {
-    public TheTabletsOfDestiny() {
-        super("The Tablets of Destiny");
+    override fun getCardPowerUpChange(board: Board): Int {
+        return 0
     }
-    
-    public int getCardPriceChange(Board board) {
-        return 0;
+
+    override fun getBidChange(board: Board): Int {
+        return if (board.currentPlayer === player) 3 else 0
     }
-    
-    public int getCardPowerUpChange(Board board) {
-        return 0;
-    }
-    
-    public int getBidChange(Board board) {
-        return (board.getCurrentPlayer() == getPlayer()) ? 3 : 0;
-    }
-    
-    public String getDescriptionString() {
-        return "When you sacrifice faith tokens for your turn-order bid, "
-                + "add +3 to the total.";
-    }
+
+    override val descriptionString: String
+        get() = ("When you sacrifice faith tokens for your turn-order bid, "
+                + "add +3 to the total.")
 }

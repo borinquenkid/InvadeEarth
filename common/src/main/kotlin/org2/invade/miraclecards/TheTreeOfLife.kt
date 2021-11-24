@@ -4,47 +4,31 @@
  * Created on March 28, 2006, 2:53 PM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.*
 
-import org2.invade.Board;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.Player;
-import org2.invade.SpecialMove;
-import org2.invade.TurnMode;
-
-public class TheTreeOfLife extends MagicCard {
-    
-    public TheTreeOfLife() {
-        super("The Tree of Life");
-    }
-    
-    public void checkForAction(Board board, GameThread gameThread) throws EndGameException {
-        while( board.getTurnMode() == TurnMode.BATTLE_RESULTS
-                && getPlayer() == board.getDefendingTerritory().getOwner()
-                && board.getDefendingTerritory().getNumberToDestroy() > 0
-                && getPlayer().getEnergy() > 0 ) {
-            Player current = board.getCurrentPlayer();
-            board.setCurrentPlayer(getPlayer());
-            board.sendMessage("Use The Tree of Life (-1 faith instead of losing a defending army)?");
-            board.setTurnMode(TurnMode.CHOOSE_YES_NO);
-            SpecialMove choice = (SpecialMove)gameThread.take();
-            board.setCurrentPlayer(current);
-            board.setTurnMode(TurnMode.BATTLE_RESULTS);
-            if( choice == SpecialMove.YES ) {
-                board.sendMessage(getPlayer() + " activates The Tree of Life");
-                board.getDefendingTerritory().setNumberToDestroy(
-                        board.getDefendingTerritory().getNumberToDestroy() - 1);
-                getPlayer().addEnergy(-1);
+class TheTreeOfLife : MagicCard("The Tree of Life") {
+    @Throws(EndGameException::class)
+    override fun checkForAction(board: Board, gameThread: GameThread) {
+        while (board.turnMode == TurnMode.BATTLE_RESULTS && player === board.defendingTerritory.owner && board.defendingTerritory.numberToDestroy > 0 && player!!.energy > 0) {
+            val current = board.currentPlayer
+            board.currentPlayer = player
+            board.sendMessage("Use The Tree of Life (-1 faith instead of losing a defending army)?")
+            board.turnMode = TurnMode.CHOOSE_YES_NO
+            val choice = gameThread.take() as SpecialMove
+            board.currentPlayer = current
+            board.turnMode = TurnMode.BATTLE_RESULTS
+            if (choice == SpecialMove.YES) {
+                board.sendMessage(player.toString() + " activates The Tree of Life")
+                board.defendingTerritory.numberToDestroy = board.defendingTerritory.numberToDestroy - 1
+                player!!.addEnergy(-1)
             } else {
-                break;
+                break
             }
         }
     }
-    
-    public String getDescriptionString() {
-        return "Sacrifice 1 faith token instead of losing a defending army.";
-    }
-    
+
+    override val descriptionString: String
+        get() = "Sacrifice 1 faith token instead of losing a defending army."
 }

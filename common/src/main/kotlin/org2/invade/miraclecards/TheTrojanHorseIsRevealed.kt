@@ -4,72 +4,62 @@
  * Created on March 22, 2006, 3:08 PM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.*
+import org2.invade.miraclecards.Heaven.Companion.getHeaven
+import org2.invade.rules.DefaultMoveVerifier
+import org2.invade.rules.GodstormRules.Companion.checkForBlock
 
-import org2.invade.Board;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.IllegalMoveException;
-import org2.invade.Territory;
-import org2.invade.TerritoryType;
-import org2.invade.TurnMode;
-import org2.invade.rules.DefaultMoveVerifier;
-import org2.invade.rules.GodstormRules;
-
-public class TheTrojanHorseIsRevealed extends DeathCard {
-    
-    private int strength;
-    
-    public TheTrojanHorseIsRevealed(int powerUpCost, int strength) {
-        super(powerUpCost, "The Trojan Horse Is Revealed");
-        this.strength = strength;
-    }
-    
-    public boolean canPlay(Board board) {
-        if( ! super.canPlay(board) ) {
-            return false;
+class TheTrojanHorseIsRevealed(powerUpCost: Int, private val strength: Int) :
+    DeathCard(powerUpCost, "The Trojan Horse Is Revealed") {
+    override fun canPlay(board: Board): Boolean {
+        if (!super.canPlay(board)) {
+            return false
         }
-        for( Territory territory : board.getTerritoriesHostileTo(board.getCurrentPlayer(), TerritoryType.LAND) ) {
-            if( territory.getForce().getRegularUnits() == 1
-                    && territory.getForce().getSpecialUnits().isEmpty() ) {
-                return true;
+        for (territory in board.getTerritoriesHostileTo(board.currentPlayer, TerritoryType.LAND)) {
+            if (territory.force.getRegularUnits() == 1
+                && territory.force.specialUnits.isEmpty()
+            ) {
+                return true
             }
         }
-        return false;
+        return false
     }
-    
-    public void doAction(Board board, GameThread gameThread) throws EndGameException {
-        board.setTurnMode(TurnMode.CHOOSE_TERRITORY);
-        board.setMoveVerifier(new DefaultMoveVerifier() {
-            public void verifyWithAssumptions(Board board, Object move)
-            throws IllegalMoveException {
-                Territory territory = (Territory)move;
-                verifyIsEnemy(territory, board.getCurrentPlayer());
-                verify( territory.getForce().getRegularUnits() == 1
-                        && territory.getForce().getSpecialUnits().isEmpty(),
-                        "Choose a territory with only one army");
+
+    @Throws(EndGameException::class)
+    override fun doAction(board: Board, gameThread: GameThread) {
+        board.turnMode = TurnMode.CHOOSE_TERRITORY
+        board.moveVerifier = object : DefaultMoveVerifier() {
+            @Throws(IllegalMoveException::class)
+            override fun verifyWithAssumptions(board: Board, move: Any?) {
+                val territory = move as Territory?
+                verifyIsEnemy(territory!!, board.currentPlayer)
+                verify(
+                    territory.force.getRegularUnits() == 1
+                            && territory.force.specialUnits.isEmpty(),
+                    "Choose a territory with only one army"
+                )
             }
-        });
-        Territory territory = (Territory)gameThread.take();
-        board.setMoveVerifier(board.getRules().getMoveVerifier());
-        int effect = board.getRandom().nextInt(strength) + 1;
-        board.sendMessage("The Trojan Horse is revealed in " + territory.getName()
-        + " (" + effect + ")");
-        
-        if( GodstormRules.checkForBlock(board, gameThread) ) {
-            return;
         }
-        territory.getForce().clear();
-        Heaven.getHeaven(board, territory.getOwner()).addUnits(1);
-        territory.setOwner(board.getCurrentPlayer());
-        territory.getForce().setRegularUnits(effect);
+        val territory = gameThread.take() as Territory
+        board.moveVerifier = board.rules.moveVerifier
+        val effect = board.random.nextInt(strength) + 1
+        board.sendMessage(
+            "The Trojan Horse is revealed in " + territory.name
+                    + " (" + effect + ")"
+        )
+        if (checkForBlock(board, gameThread)) {
+            return
+        }
+        territory.force.clear()
+        getHeaven(board, territory.owner).addUnits(1)
+        territory.owner = board.currentPlayer
+        territory.force.setRegularUnits(effect)
     }
-    
-    public String getDescriptionString() {
-        return "Choose another player's territory with only 1 army.  Destroy "
+
+    override val descriptionString: String
+        get() = ("Choose another player's territory with only 1 army.  Destroy "
                 + "that army and roll one of the dice.  Gain that many of "
-                + "your own armies in the territory.";
-    }
-    
+                + "your own armies in the territory.")
 }

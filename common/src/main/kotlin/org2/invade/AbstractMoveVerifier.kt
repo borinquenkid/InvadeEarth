@@ -6,9 +6,6 @@
  */
 package org2.invade
 
-import kotlin.Throws
-import java.lang.ClassCastException
-
 abstract class AbstractMoveVerifier : MoveVerifier {
     @Throws(IllegalMoveException::class)
     override fun verify(board: Board, move: Any?) {
@@ -38,7 +35,7 @@ abstract class AbstractMoveVerifier : MoveVerifier {
         /* A convenience method to assert a condition. */
         @JvmStatic
         @Throws(IllegalMoveException::class)
-        fun verify(condition: Boolean, message: String?) {
+        fun verify(condition: Boolean, message: String) {
             if (!condition) {
                 throw IllegalMoveException(message)
             }

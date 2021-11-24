@@ -4,72 +4,61 @@
  * Created on March 22, 2006, 3:08 PM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.*
+import org2.invade.rules.GodstormRules.Companion.checkForBlock
+import java.util.*
 
-import java.util.ArrayList;
-import java.util.List;
-import org2.invade.AbstractMoveVerifier;
-import org2.invade.Board;
-import org2.invade.Card;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.IllegalMoveException;
-import org2.invade.TurnMode;
-import org2.invade.rules.GodstormRules;
-
-public class OnlyAshRemains extends WarCard {
-    
-    public OnlyAshRemains(int powerUpCost) {
-        super(powerUpCost, "Only Ash Remains");
-    }
-    
-    public boolean canPlay(Board board) {
-        if( ! super.canPlay(board) ) {
-            return false;
+class OnlyAshRemains(powerUpCost: Int) : WarCard(powerUpCost, "Only Ash Remains") {
+    override fun canPlay(board: Board): Boolean {
+        if (!super.canPlay(board)) {
+            return false
         }
-        for( Card card : board.getCardsInPlay() ) {
-            if( card instanceof MagicCard
-                    && card.getPlayer() != board.getCurrentPlayer() ) {
-                return true;
+        for (card in board.cardsInPlay) {
+            if (card is MagicCard
+                && card.player !== board.currentPlayer
+            ) {
+                return true
             }
         }
-        return false;
+        return false
     }
-    
-    public void doAction(Board board, GameThread gameThread) throws EndGameException {
-        List<Card> myCards = new ArrayList<Card>(board.getCurrentPlayer().getCards());
-        board.getCurrentPlayer().getCards().clear();
-        for( Card card : board.getCardsInPlay() ) {
-            if( card instanceof MagicCard
-                    && card.getPlayer() != board.getCurrentPlayer() ) {
-                board.getCurrentPlayer().getCards().add(card);
+
+    @Throws(EndGameException::class)
+    override fun doAction(board: Board, gameThread: GameThread) {
+        val myCards: List<Card> = ArrayList(board.currentPlayer.cards)
+        board.currentPlayer.cards.clear()
+        for (card in board.cardsInPlay) {
+            if (card is MagicCard
+                && card.player !== board.currentPlayer
+            ) {
+                board.currentPlayer.cards.add(card)
             }
         }
-        board.setTurnMode(TurnMode.FORCE_PLAY_CARD);
-        board.setMoveVerifier(new AbstractMoveVerifier() {
-            public void verifyWithAssumptions(Board board, Object move)
-            throws IllegalMoveException {
-                Card card = (Card)move;
-                verify(board.getCurrentPlayer().getCards().contains(card),
-                        "You may not destroy that card");
+        board.turnMode = TurnMode.FORCE_PLAY_CARD
+        board.moveVerifier = object : AbstractMoveVerifier() {
+            @Throws(IllegalMoveException::class)
+            override fun verifyWithAssumptions(board: Board, move: Any?) {
+                val card = move as Card?
+                verify(
+                    board.currentPlayer.cards.contains(card),
+                    "You may not destroy that card"
+                )
             }
-        });
-        Card card = (Card)gameThread.take();
-        board.setMoveVerifier(board.getRules().getMoveVerifier());
-        board.getCurrentPlayer().getCards().clear();
-        board.getCurrentPlayer().getCards().addAll(myCards);
-        board.sendMessage(board.getCurrentPlayer() + " destroys " + card.toString());
-        
-        if( GodstormRules.checkForBlock(board, gameThread) ) {
-            return;
         }
-        board.getCardsInPlay().remove(card);
-        card.getDeck().discard(card);
+        val card = gameThread.take() as Card
+        board.moveVerifier = board.rules.moveVerifier
+        board.currentPlayer.cards.clear()
+        board.currentPlayer.cards.addAll(myCards)
+        board.sendMessage(board.currentPlayer.toString() + " destroys " + card.toString())
+        if (checkForBlock(board, gameThread)) {
+            return
+        }
+        board.cardsInPlay.remove(card)
+        card.deck!!.discard(card)
     }
-    
-    public String getDescriptionString() {
-        return "Destroy a relic of your choice.";
-    }
-    
+
+    override val descriptionString: String
+        get() = "Destroy a relic of your choice."
 }

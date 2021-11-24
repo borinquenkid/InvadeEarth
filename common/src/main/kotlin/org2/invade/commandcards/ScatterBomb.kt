@@ -35,6 +35,7 @@ class ScatterBomb(
         }
     }
 
+
     override val descriptionString: String
         get() = "Turn over " + hits + " " + territoryType.noun.toLowerCase() +
                 " territory cards.  Destroy half the opponents' units on the " +

@@ -4,61 +4,49 @@
  * Created on March 14, 2006, 9:09 AM
  *
  */
+package org2.invade.amoeba
 
-package org2.invade.amoeba;
+import org2.invade.*
+import org2.invade.rules.DefaultMoveVerifier
 
-import java.util.Set;
-import org2.invade.AbstractMoveVerifier;
-import org2.invade.Board;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.IllegalMoveException;
-import org2.invade.Player;
-import org2.invade.Territory;
-import org2.invade.TerritoryType;
-import org2.invade.TurnMode;
-import org2.invade.rules.DefaultMoveVerifier;
-
-public class AlienDevastation extends AbstractAmoebaCard {
-    
-    private TerritoryType territoryType;
-    
-    public AlienDevastation(TerritoryType territoryType) {
-        super("Alien " + territoryType.toString() + " Devastation");
-        this.territoryType = territoryType;
-    }
-    
-    public void doAction(Board board, GameThread gameThread) throws EndGameException {
-        final Territory invaded = board.getTerritoryDeck(territoryType).draw();
-        if( invaded != null ) {
-            board.setAttackingTerritory(null);
-            board.setDefendingTerritory(invaded);
-            board.sendMessage("Aliens devastate " + invaded.getName());
-            if( board.getPlayers().contains(invaded.getOwner())
-            && invaded.getForce().getMobileForce().getSize() > 0 ) {
-                final Set<Territory> adjacent = board.getFreeMoveAdjacent(invaded);
-                if( !adjacent.isEmpty() ) {
-                    board.sendMessage("To where will the units retreat?");
-                    board.setCurrentPlayer(invaded.getOwner());
-                    board.setTurnMode(TurnMode.CHOOSE_TERRITORY);
-                    board.setMoveVerifier(new AbstractMoveVerifier(){
-                        public void verifyWithAssumptions(Board board, Object move)
-                        throws IllegalMoveException {
-                            Territory territory = (Territory)move;
-                            DefaultMoveVerifier.verify(adjacent.contains(territory),
-                                    "You may not retreat there");
+class AlienDevastation(private val territoryType: TerritoryType) : AbstractAmoebaCard(
+    "Alien $territoryType Devastation"
+) {
+    @Throws(EndGameException::class)
+    override fun doAction(board: Board, gameThread: GameThread) {
+        val invaded = board.getTerritoryDeck(territoryType).draw()
+        if (invaded != null) {
+            board.attackingTerritory = null
+            board.defendingTerritory = invaded
+            board.sendMessage("Aliens devastate " + invaded.name)
+            if (board.players.contains(invaded.owner)
+                && invaded.force.mobileForce.size > 0
+            ) {
+                val adjacent = board.getFreeMoveAdjacent(invaded)
+                if (!adjacent.isEmpty()) {
+                    board.sendMessage("To where will the units retreat?")
+                    board.currentPlayer = invaded.owner
+                    board.turnMode = TurnMode.CHOOSE_TERRITORY
+                    board.moveVerifier = object : AbstractMoveVerifier() {
+                        @Throws(IllegalMoveException::class)
+                        override fun verifyWithAssumptions(board: Board, move: Any?) {
+                            val territory = move as Territory?
+                            DefaultMoveVerifier.verify(
+                                adjacent.contains(territory),
+                                "You may not retreat there"
+                            )
                         }
-                    });
-                    Territory territory = (Territory)gameThread.take();
-                    board.setMoveVerifier(board.getRules().getMoveVerifier());
-                    board.sendMessage(territory.getOwner() + " retreats to " + territory.getName());
-                    territory.getForce().add(invaded.getForce().getMobileForce());
+                    }
+                    val territory = gameThread.take() as Territory
+                    board.moveVerifier = board.rules.moveVerifier
+                    board.sendMessage("${territory.owner} retreats to ${territory.name}")
+                    territory.force.add(invaded.force.mobileForce)
                 }
             }
-            invaded.getForce().clear();
-            invaded.setOwner(Player.NEUTRAL);
-            invaded.setDevastated(true, board);
-            board.getTerritoryDeck(territoryType).discard(invaded);
+            invaded.force.clear()
+            invaded.owner = Player.NEUTRAL
+            invaded.setDevastated(true, board)
+            board.getTerritoryDeck(territoryType).discard(invaded)
         }
     }
 }

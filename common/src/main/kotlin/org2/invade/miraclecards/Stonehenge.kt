@@ -4,31 +4,25 @@
  * Created on May 26, 2006, 1:28 PM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.Board
+import org2.invade.EconomicCard
 
-import org2.invade.Board;
-import org2.invade.EconomicCard;
+class Stonehenge : MagicCard("Stonehenge"), EconomicCard {
+    override fun getCardPriceChange(board: Board): Int {
+        return if (board.currentPlayer === player) -1 else 0
+    }
 
-public class Stonehenge extends MagicCard implements EconomicCard {
-    public Stonehenge() {
-        super("Stonehenge");
+    override fun getCardPowerUpChange(board: Board): Int {
+        return 0
     }
-    
-    public int getCardPriceChange(Board board) {
-        return (board.getCurrentPlayer() == getPlayer()) ? -1 : 0;
+
+    override fun getBidChange(board: Board): Int {
+        return 0
     }
-    
-    public int getCardPowerUpChange(Board board) {
-        return 0;
-    }
-    
-    public int getBidChange(Board board) {
-        return 0;
-    }
-    
-    public String getDescriptionString() {
-        return "Sacrifice only 1 faith token, instead of 2, to obtain miracle"
-                + " cards on your turn.";
-    }
+
+    override val descriptionString: String
+        get() = ("Sacrifice only 1 faith token, instead of 2, to obtain miracle"
+                + " cards on your turn.")
 }

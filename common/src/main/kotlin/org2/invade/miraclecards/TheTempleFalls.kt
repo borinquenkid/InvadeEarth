@@ -4,77 +4,70 @@
  * Created on March 22, 2006, 3:08 PM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.*
+import org2.invade.rules.DefaultMoveVerifier
+import org2.invade.rules.GodstormRules
+import org2.invade.rules.GodstormRules.Companion.checkForBlock
 
-import org2.invade.Board;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.IllegalMoveException;
-import org2.invade.Territory;
-import org2.invade.TerritoryType;
-import org2.invade.TurnMode;
-import org2.invade.rules.DefaultMoveVerifier;
-import org2.invade.rules.GodstormRules;
-
-public class TheTempleFalls extends WarCard {
-    
-    public TheTempleFalls(int powerUpCost) {
-        super(powerUpCost, "The Temple Falls");
-    }
-    
-    public boolean canPlay(Board board) {
-        if( ! super.canPlay(board) ) {
-            return false;
+class TheTempleFalls(powerUpCost: Int) : WarCard(powerUpCost, "The Temple Falls") {
+    override fun canPlay(board: Board): Boolean {
+        if (!super.canPlay(board)) {
+            return false
         }
-        for( Territory territory : board.getTerritories() ) {
-            if( territory.getForce().getSpecialUnits().contains(GodstormRules.TEMPLE) ) {
-                for( Territory owned : board.getTerritoriesOwned(territory.getOwner()) ) {
-                    if( !owned.getForce().getSpecialUnits().contains(GodstormRules.TEMPLE) ) {
-                        return true;
+        for (territory in board.territories) {
+            if (territory.force.specialUnits.contains(GodstormRules.TEMPLE)) {
+                for (owned in board.getTerritoriesOwned(territory.owner)) {
+                    if (!owned.force.specialUnits.contains(GodstormRules.TEMPLE)) {
+                        return true
                     }
                 }
             }
         }
-        return false;
+        return false
     }
-    
-    public void doAction(Board board, GameThread gameThread) throws EndGameException {
-        board.setTurnMode(TurnMode.CHOOSE_TERRITORY);
-        board.setMoveVerifier(new DefaultMoveVerifier() {
-            public void verifyWithAssumptions(Board board, Object move)
-            throws IllegalMoveException {
-                Territory from = (Territory)move;
-                verifyType(from, TerritoryType.LAND);
-                verify(from.getForce().getSpecialUnits().contains(GodstormRules.TEMPLE),
-                        "Choose a territory with a temple");
+
+    @Throws(EndGameException::class)
+    override fun doAction(board: Board, gameThread: GameThread) {
+        board.turnMode = TurnMode.CHOOSE_TERRITORY
+        board.moveVerifier = object : DefaultMoveVerifier() {
+            @Throws(IllegalMoveException::class)
+            override fun verifyWithAssumptions(board: Board, move: Any?) {
+                val from = move as Territory?
+                verifyType(from!!, TerritoryType.LAND)
+                verify(
+                    from.force.specialUnits.contains(GodstormRules.TEMPLE),
+                    "Choose a territory with a temple"
+                )
             }
-        });
-        final Territory from = (Territory)gameThread.take();
-        board.setMoveVerifier(new DefaultMoveVerifier() {
-            public void verifyWithAssumptions(Board board, Object move)
-            throws IllegalMoveException {
-                Territory to = (Territory)move;
-                verify(to.getOwner() == from.getOwner(),
-                        "Choose a territory owned by " + from.getOwner().getName());
-                verifyType(to, TerritoryType.LAND);
-                verify(! to.getForce().getSpecialUnits().contains(GodstormRules.TEMPLE),
-                        "Choose a territory with no temple");
-            }
-        });
-        Territory to = (Territory)gameThread.take();
-        board.setMoveVerifier(board.getRules().getMoveVerifier());
-        
-        if( GodstormRules.checkForBlock(board, gameThread) ) {
-            return;
         }
-        from.getForce().getSpecialUnits().remove(GodstormRules.TEMPLE);
-        to.getForce().getSpecialUnits().add(GodstormRules.TEMPLE);
+        val from = gameThread.take() as Territory
+        board.moveVerifier = object : DefaultMoveVerifier() {
+            @Throws(IllegalMoveException::class)
+            override fun verifyWithAssumptions(board: Board, move: Any?) {
+                val to = move as Territory?
+                verify(
+                    to!!.owner === from.owner,
+                    "Choose a territory owned by " + from.owner.name
+                )
+                verifyType(to!!, TerritoryType.LAND)
+                verify(
+                    !to.force.specialUnits.contains(GodstormRules.TEMPLE),
+                    "Choose a territory with no temple"
+                )
+            }
+        }
+        val to = gameThread.take() as Territory
+        board.moveVerifier = board.rules.moveVerifier
+        if (checkForBlock(board, gameThread)) {
+            return
+        }
+        from.force.specialUnits.remove(GodstormRules.TEMPLE)
+        to.force.specialUnits.add(GodstormRules.TEMPLE)
     }
-    
-    public String getDescriptionString() {
-        return "Move a temple any player controls to a different territory "
-                + "that player controls.";
-    }
-    
+
+    override val descriptionString: String
+        get() = ("Move a temple any player controls to a different territory "
+                + "that player controls.")
 }

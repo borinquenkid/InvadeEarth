@@ -4,34 +4,29 @@
  * Created on March 22, 2006, 9:37 AM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.AutomaticCard
+import org2.invade.Board
+import org2.invade.EndGameException
+import org2.invade.GameThread
+import org2.invade.rules.GodstormRules
+import org2.invade.rules.GodstormRules.Companion.checkForBlock
 
-import org2.invade.AutomaticCard;
-import org2.invade.Board;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.rules.GodstormRules;
-
-public class OurFaithIsOurStrength extends WarCard implements AutomaticCard {
-    
-    private int strength;
-    
-    public OurFaithIsOurStrength(int powerUpCost, int strength) {
-        super(powerUpCost, "Our Faith Is Our Strength");
-        this.strength = strength;
-    }
-    
-    public void doAction(Board board, GameThread gameThread) throws EndGameException {
-        if( GodstormRules.checkForBlock(board, gameThread) ) {
-            return;
+class OurFaithIsOurStrength(powerUpCost: Int, private val strength: Int) :
+    WarCard(powerUpCost, "Our Faith Is Our Strength"), AutomaticCard {
+    @Throws(EndGameException::class)
+    override fun doAction(board: Board, gameThread: GameThread) {
+        if (checkForBlock(board, gameThread)) {
+            return
         }
-        board.getCurrentPlayer().addEnergy(strength * board.getUnitCount(
-                board.getCurrentPlayer(), GodstormRules.TEMPLE));
+        board.currentPlayer.addEnergy(
+            strength * board.getUnitCount(
+                board.currentPlayer, GodstormRules.TEMPLE
+            )
+        )
     }
-    
-    public String getDescriptionString() {
-        return "Gain " + strength + " faith tokens for each temple you control.";
-    }
-    
+
+    override val descriptionString: String
+        get() = "Gain $strength faith tokens for each temple you control."
 }

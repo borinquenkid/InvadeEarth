@@ -8,7 +8,6 @@ package org2.invade.rules
 
 import org2.invade.*
 import java.util.*
-import kotlin.Throws
 
 open class DefaultMoveVerifier : AbstractMoveVerifier() {
     @Throws(IllegalMoveException::class)
@@ -289,5 +288,16 @@ open class DefaultMoveVerifier : AbstractMoveVerifier() {
         fun verifyHasUnits(territory: Territory) {
             verify(!territory.force.mobileForce.isEmpty, SELECT_WITH_UNITS)
         }
+
+        /* A convenience method to assert a condition. */
+        @JvmStatic
+        @Throws(IllegalMoveException::class)
+        fun verify(condition: Boolean, message: String) {
+            if (!condition) {
+                throw IllegalMoveException(message)
+            }
+        }
+
+
     }
 }

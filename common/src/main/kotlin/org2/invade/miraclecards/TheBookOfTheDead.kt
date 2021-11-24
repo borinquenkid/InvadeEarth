@@ -4,35 +4,24 @@
  * Created on March 28, 2006, 2:53 PM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.*
 
-import org2.invade.Board;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.SpecialMove;
-import org2.invade.TurnMode;
-
-public class TheBookOfTheDead extends MagicCard {
-    
-    public TheBookOfTheDead() {
-        super("The Book of the Dead");
-    }
-    
-    public void doAtTurnStart(Board board, GameThread gameThread) throws EndGameException {
-        board.sendMessage("Use The Book of the Dead (+4 faith, -2 armies)?");
-        board.setTurnMode(TurnMode.CHOOSE_YES_NO);
-        SpecialMove choice = (SpecialMove)gameThread.take();
-        if( choice == SpecialMove.YES ) {
-            board.sendMessage(board.getCurrentPlayer() + " activates The Book of the Dead");
-            board.getCurrentPlayer().addEnergy(4);
-            board.getCurrentPlayer().getReinforcements().addRegularUnits(-2);
+class TheBookOfTheDead : MagicCard("The Book of the Dead") {
+    @Throws(EndGameException::class)
+    override fun doAtTurnStart(board: Board, gameThread: GameThread) {
+        board!!.sendMessage("Use The Book of the Dead (+4 faith, -2 armies)?")
+        board.turnMode = TurnMode.CHOOSE_YES_NO
+        val choice = gameThread!!.take() as SpecialMove
+        if (choice == SpecialMove.YES) {
+            board.sendMessage(board.currentPlayer.toString() + " activates The Book of the Dead")
+            board.currentPlayer.addEnergy(4)
+            board.currentPlayer.reinforcements.addRegularUnits(-2)
         }
     }
-    
-    public String getDescriptionString() {
-        return "Gain 4 faith tokens once each turn if you choose to raise "
-                + "2 fewer armies at the start of each of your turns.";
-    }
-    
+
+    override val descriptionString: String
+        get() = ("Gain 4 faith tokens once each turn if you choose to raise "
+                + "2 fewer armies at the start of each of your turns.")
 }

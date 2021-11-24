@@ -4,52 +4,37 @@
  * Created on March 22, 2006, 3:08 PM
  *
  */
+package org2.invade.miraclecards
 
-package org2.invade.miraclecards;
+import org2.invade.*
+import org2.invade.miraclecards.Heaven.Companion.getHeaven
+import org2.invade.rules.GodstormRules.Companion.checkForBlock
+import java.util.*
 
-import java.util.ArrayList;
-import java.util.List;
-import org2.invade.AutomaticCard;
-import org2.invade.Board;
-import org2.invade.Continent;
-import org2.invade.EndGameException;
-import org2.invade.GameThread;
-import org2.invade.Player;
-import org2.invade.Territory;
-import org2.invade.rules.GodstormRules;
-
-public class TheSeaIsYourTomb extends DeathCard implements AutomaticCard {
-    
-    private String continentName;
-    
-    public TheSeaIsYourTomb(int powerUpCost, String continentName) {
-        super(powerUpCost, "The Sea is Your Tomb");
-        this.continentName = continentName;
-    }
-    
-    public void doAction(Board board, GameThread gameThread) throws EndGameException {
-        if( GodstormRules.checkForBlock(board, gameThread) ) {
-            return;
+class TheSeaIsYourTomb(powerUpCost: Int, private val continentName: String) :
+    DeathCard(powerUpCost, "The Sea is Your Tomb"), AutomaticCard {
+    @Throws(EndGameException::class)
+    override fun doAction(board: Board, gameThread: GameThread) {
+        if (checkForBlock(board, gameThread)) {
+            return
         }
-        
-        List<Continent> remove = new ArrayList<Continent>();
-        for( Continent continent : board.getContinents() ) {
-            if( continent.getName().equals(continentName) ) {
-                for( Territory territory : board.getContinent(continent) ) {
-                    Heaven.getHeaven(board, territory.getOwner()).addUnits(
-                            territory.getForce().getRegularUnits());
-                    territory.getForce().clear();
-                    territory.setOwner(Player.NEUTRAL);
-                    territory.setDevastated(true, board);
+        val remove: MutableList<Continent> = ArrayList()
+        for (continent in board.continents) {
+            if (continent.name == continentName) {
+                for (territory in board.getContinent(continent)) {
+                    getHeaven(board, territory.owner).addUnits(
+                        territory.force.getRegularUnits()
+                    )
+                    territory.force.clear()
+                    territory.owner = Player.NEUTRAL
+                    territory.setDevastated(true, board)
                 }
-                remove.add(continent);
+                remove.add(continent)
             }
         }
-        board.getContinents().removeAll(remove);
+        board.continents.removeAll(remove)
     }
-    
-    public String getDescriptionString() {
-        return "Sink " + continentName + ".";
-    }
-    
+
+    override val descriptionString: String
+        get() = "Sink $continentName."
 }
