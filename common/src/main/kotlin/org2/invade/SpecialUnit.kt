@@ -6,6 +6,7 @@
  */
 package org2.invade
 
+import org.springframework.core.io.ClassPathResource
 import org2.invade.resources.ResourceAnchor
 import java.awt.Color
 import java.awt.Component
@@ -39,7 +40,10 @@ class SpecialUnit(
     }
 
     init {
-        val url = ResourceAnchor::class.java.getResource("icons/$iconName")
+        val classPathResource = ClassPathResource("")
+        classPathResource.file
+        val url = ClassPathResource("org/invade/resources/icons/$iconName").url
+
         icon = ImageIcon(url)
 
         // Icon would be distored badly if shrunk
