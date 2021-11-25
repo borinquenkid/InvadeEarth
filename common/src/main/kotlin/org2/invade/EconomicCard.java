@@ -7,6 +7,8 @@
 
 package org2.invade;
 
+import org2.invade.model.Board;
+
 /* For cards that alter global values such as the price of cards. */
 public interface EconomicCard {
     public int getCardPriceChange(Board board);

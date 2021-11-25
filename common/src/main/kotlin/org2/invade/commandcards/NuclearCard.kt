@@ -7,8 +7,8 @@
 package org2.invade.commandcards
 
 
-import org2.invade.Board
-import org2.invade.CommonBoardMethods
+import org2.invade.model.Board
+import org2.invade.model.CommonBoardMethods
 import org2.invade.SpecialUnit
 
 

@@ -6,7 +6,7 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.Board
+import org2.invade.model.Board
 import org2.invade.EconomicCard
 
 class TheTabletsOfDestiny : MagicCard("The Tablets of Destiny"), EconomicCard {

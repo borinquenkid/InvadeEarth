@@ -22,6 +22,7 @@ import java.util.List;
 import org.jdom.Document;
 import org.jdom.Element;
 import org.jdom.Namespace;
+import org2.invade.gui.InvadeEarth;
 
 public class ServerListHandler {
     

@@ -7,6 +7,10 @@
 package org2.invade.rules
 
 import org2.invade.*
+import org2.invade.model.AbstractMoveVerifier
+import org2.invade.model.Board
+import org2.invade.model.Card
+import org2.invade.model.CommonBoardMethods
 import java.util.*
 
 open class DefaultMoveVerifier : AbstractMoveVerifier() {
@@ -130,7 +134,7 @@ open class DefaultMoveVerifier : AbstractMoveVerifier() {
         } else if (board.turnMode == TurnMode.CHOOSE_DESTROYED) {
             verify(
                 (move as Force?)!!.mobileIndependentSize
-                        == board.damagedTerritory.numberToDestroy,
+                        == board.damagedTerritory!!.numberToDestroy,
                 WRONG_NUMBER_OF_UNITS
             )
             verify(
@@ -141,7 +145,7 @@ open class DefaultMoveVerifier : AbstractMoveVerifier() {
             if (board.turnMode != TurnMode.DECLARE_DEFENSE_FORCE) {
                 verify(
                     (move as Force?)!!.mobileIndependentSize <
-                            board.attackingTerritory.force.mobileIndependentSize,
+                            board.attackingTerritory!!.force.mobileIndependentSize,
                     LEAVE_ONE_BEHIND
                 )
             }

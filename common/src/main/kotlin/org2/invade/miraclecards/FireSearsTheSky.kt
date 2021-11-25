@@ -7,6 +7,8 @@
 package org2.invade.miraclecards
 
 import org2.invade.*
+import org2.invade.model.AutomaticCard
+import org2.invade.model.Board
 import org2.invade.rules.GodstormRules.Companion.checkForBlock
 
 class FireSearsTheSky(powerUpCost: Int, private val strength: Int) : SkyCard(powerUpCost, "Fire Sears the Sky"),

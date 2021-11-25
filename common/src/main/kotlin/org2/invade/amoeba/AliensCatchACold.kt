@@ -7,6 +7,7 @@
 package org2.invade.amoeba
 
 import org2.invade.*
+import org2.invade.model.Board
 import org2.invade.rules.AmoebaRules
 
 class AliensCatchACold : AbstractAmoebaCard("Aliens Catch a Cold") {

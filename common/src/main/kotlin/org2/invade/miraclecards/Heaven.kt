@@ -7,6 +7,9 @@
 package org2.invade.miraclecards
 
 import org2.invade.*
+import org2.invade.model.AllowInvasion
+import org2.invade.model.Board
+import org2.invade.model.Card
 import org2.invade.rules.GodstormRules
 import java.awt.Frame
 
@@ -16,7 +19,6 @@ import java.awt.Frame
  */
 class Heaven : Card, AllowInvasion {
     override var deck: PlayableDeck? = null
-    override var player: Player? = null
     var units = 0
     override fun canPlay(board: Board): Boolean {
         return true

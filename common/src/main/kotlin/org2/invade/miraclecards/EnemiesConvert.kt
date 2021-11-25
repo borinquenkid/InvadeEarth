@@ -6,8 +6,8 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.AutomaticCard
-import org2.invade.Board
+import org2.invade.model.AutomaticCard
+import org2.invade.model.Board
 import org2.invade.EndGameException
 import org2.invade.GameThread
 import org2.invade.rules.GodstormRules.Companion.checkForBlock
@@ -16,18 +16,18 @@ class EnemiesConvert(powerUpCost: Int, private val strength: Int) : SkyCard(powe
     AutomaticCard {
     @Throws(EndGameException::class)
     override fun doAction(board: Board, gameThread: GameThread) {
-        val convert = Math.min(strength, board.attackingTerritory.force.getRegularUnits())
+        val convert = Math.min(strength, board.attackingTerritory!!.force.getRegularUnits())
         board.sendMessage(
             "Armies rebel and join "
-                    + board.defendingTerritory.owner.name
+                    + board.defendingTerritory!!.owner.name
                     + " (" + convert + ")"
         )
         if (checkForBlock(board, gameThread)) {
             return
         }
-        board.attackingTerritory.force.addRegularUnits(-convert)
-        board.defendingTerritory.force.addRegularUnits(convert)
-        board.attackingTerritory.update()
+        board.attackingTerritory!!.force.addRegularUnits(-convert)
+        board.defendingTerritory!!.force.addRegularUnits(convert)
+        board.attackingTerritory!!.update()
     }
 
     override val descriptionString: String

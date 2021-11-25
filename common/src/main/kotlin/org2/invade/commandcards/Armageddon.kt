@@ -7,6 +7,9 @@
 package org2.invade.commandcards
 
 import org2.invade.*
+import org2.invade.model.AutomaticCard
+import org2.invade.model.Board
+import org2.invade.model.Card
 
 
 /**

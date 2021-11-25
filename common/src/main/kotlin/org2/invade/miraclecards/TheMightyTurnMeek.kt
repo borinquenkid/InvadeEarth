@@ -7,6 +7,8 @@
 package org2.invade.miraclecards
 
 import org2.invade.*
+import org2.invade.model.AbstractMoveVerifier
+import org2.invade.model.Board
 import org2.invade.rules.GodstormRules
 import org2.invade.rules.GodstormRules.Companion.checkForBlock
 
@@ -14,7 +16,7 @@ class TheMightyTurnMeek(powerUpCost: Int) : YourIdolIsFalse(powerUpCost, "The Mi
     override fun canPlay(board: Board): Boolean {
         return (super.canPlay(board)
                 && board.getUnitCount(
-            board.attackingTerritory.owner,
+            board.attackingTerritory!!.owner,
             GodstormRules.TEMPLE
         ) > 0)
     }
@@ -29,8 +31,8 @@ class TheMightyTurnMeek(powerUpCost: Int) : YourIdolIsFalse(powerUpCost, "The Mi
             override fun verifyWithAssumptions(board: Board, move: Any?) {
                 val territory = move as Territory?
                 verify(
-                    territory!!.owner === attacking.owner, "Choose a territory controlled by "
-                            + attacking.owner.name
+                    territory!!.owner === attacking!!.owner, "Choose a territory controlled by "
+                            + attacking!!.owner.name
                 )
                 verify(
                     territory!!.force.specialUnits.contains(GodstormRules.TEMPLE),
@@ -47,7 +49,7 @@ class TheMightyTurnMeek(powerUpCost: Int) : YourIdolIsFalse(powerUpCost, "The Mi
         if (checkForBlock(board, gameThread)) {
             return
         }
-        attacking.force.subtract(force)
+        attacking!!.force.subtract(force)
         moveTo.force.add(force)
         attacking.update()
     }

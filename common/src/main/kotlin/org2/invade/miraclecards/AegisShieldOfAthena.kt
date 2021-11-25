@@ -7,6 +7,7 @@
 package org2.invade.miraclecards
 
 import org2.invade.*
+import org2.invade.model.Board
 import kotlin.Throws
 
 class AegisShieldOfAthena : MagicCard("Aegis, Shield of Athena"), BlockMiracle {

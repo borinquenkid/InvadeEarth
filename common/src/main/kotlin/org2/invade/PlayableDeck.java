@@ -12,6 +12,10 @@ import java.awt.Component;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.Icon;
 import javax.swing.JList;
+
+import org2.invade.model.Board;
+import org2.invade.model.Card;
+import org2.invade.model.Deck;
 import org2.invade.rules.DefaultRules;
 
 /**

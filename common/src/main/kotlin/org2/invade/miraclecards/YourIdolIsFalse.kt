@@ -7,6 +7,8 @@
 package org2.invade.miraclecards
 
 import org2.invade.*
+import org2.invade.model.AbstractMoveVerifier
+import org2.invade.model.Board
 import org2.invade.rules.GodstormRules.Companion.checkForBlock
 import org2.invade.rules.GodstormRules.Companion.hasDeity
 
@@ -16,12 +18,12 @@ open class YourIdolIsFalse : SkyCard {
 
     override fun canPlay(board: Board): Boolean {
         return (super.canPlay(board)
-                && hasDeity(board.attackingTerritory.force))
+                && hasDeity(board.attackingTerritory!!.force))
     }
 
     @Throws(EndGameException::class)
     override fun doAction(board: Board, gameThread: GameThread) {
-        val attacking = board.attackingTerritory
+        val attacking = board.attackingTerritory!!
         val force = chooseAnAttackingGod(board, gameThread)
         board.sendMessage(
             force.specialUnits[0].toString()
@@ -36,8 +38,8 @@ open class YourIdolIsFalse : SkyCard {
 
     @Throws(EndGameException::class)
     protected fun chooseAnAttackingGod(board: Board, gameThread: GameThread): Force {
-        val defending = board.defendingTerritory
-        val attacking = board.attackingTerritory
+        val defending = board.defendingTerritory!!
+        val attacking = board.attackingTerritory!!
         board.defendingTerritory = attacking
         board.turnMode = TurnMode.CHOOSE_COMMANDER
         board.moveVerifier = object : AbstractMoveVerifier() {

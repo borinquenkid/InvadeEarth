@@ -6,9 +6,9 @@
  */
 package org2.invade.amoeba
 
-import org.invade.commandcards.AbstractCommandCard.BEFORE_FIRST_INVASION
 import org2.invade.*
 import org2.invade.commandcards.AbstractCommandCard
+import org2.invade.model.Board
 import org2.invade.rules.DefaultRules
 import kotlin.Throws
 

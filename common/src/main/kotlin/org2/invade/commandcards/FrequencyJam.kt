@@ -7,6 +7,8 @@
 package org2.invade.commandcards
 
 import org2.invade.*
+import org2.invade.model.BlockCards
+import org2.invade.model.Board
 
 /**
  *

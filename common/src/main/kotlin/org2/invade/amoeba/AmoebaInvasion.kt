@@ -7,6 +7,7 @@
 package org2.invade.amoeba
 
 import org2.invade.*
+import org2.invade.model.*
 import org2.invade.rules.AmoebaRules
 import org2.invade.rules.DefaultMoveVerifier
 import java.util.*
@@ -34,7 +35,7 @@ class AmoebaInvasion(private val territoryType: TerritoryType, private val units
                     board.sendMessage("Defend $invaded or retreat to an adjacent territory?")
                     board.currentPlayer = invaded.owner
                     board.turnMode = TurnMode.CHOOSE_TERRITORY
-                    board.moveVerifier = object : AbstractMoveVerifier() {
+                    val value: AbstractMoveVerifier = object : AbstractMoveVerifier() {
                         @Throws(IllegalMoveException::class)
                         override fun verifyWithAssumptions(board: Board, move: Any?) {
                             val territory = move as Territory?
@@ -45,6 +46,7 @@ class AmoebaInvasion(private val territoryType: TerritoryType, private val units
                             )
                         }
                     }
+                    board.moveVerifier = value
                     val territory = gameThread.take() as Territory
                     board.moveVerifier = board.rules.moveVerifier
                     if (territory != invaded) {
@@ -93,25 +95,25 @@ class AmoebaInvasion(private val territoryType: TerritoryType, private val units
                     if (board.attackerDice[i].value
                         > board.defenderDice[i].value
                     ) {
-                        board.defendingTerritory.addNumberToDestroy(1)
+                        board.defendingTerritory!!.addNumberToDestroy(1)
                     } else {
-                        board.attackingTerritory.addNumberToDestroy(1)
+                        board.attackingTerritory!!.addNumberToDestroy(1)
                     }
                 }
-                board.currentPlayer = board.defendingTerritory.owner
+                board.currentPlayer = board.defendingTerritory!!.owner
                 board.turnMode = TurnMode.BATTLE_RESULTS
                 gameThread.take()
-                CommonBoardEvents.checkForDestroyed(board, gameThread, board.defendingTerritory)
+                CommonBoardEvents.checkForDestroyed(board, gameThread, board.defendingTerritory!!)
                 val destroyed = Force()
-                destroyed.addRegularUnits(board.attackingTerritory.numberToDestroy)
-                board.attackingTerritory.destroyUnits(destroyed)
-                if (board.defendingTerritory.force.mobileIndependentSize <= 0) {
+                destroyed.addRegularUnits(board.attackingTerritory!!.numberToDestroy)
+                board.attackingTerritory!!.destroyUnits(destroyed)
+                if (board.defendingTerritory!!.force.mobileIndependentSize <= 0) {
                     board.sendMessage(
-                        board.defendingTerritory.name
+                        board.defendingTerritory!!.name
                                 + " falls"
                     )
-                    board.defendingTerritory.owner = AmoebaRules.ALIENS
-                    board.defendingTerritory.force.add(mothership.force)
+                    board.defendingTerritory!!.owner = AmoebaRules.ALIENS
+                    board.defendingTerritory!!.force.add(mothership.force)
                 }
                 board.getTerritoryDeck(territoryType).discard(invaded)
             }

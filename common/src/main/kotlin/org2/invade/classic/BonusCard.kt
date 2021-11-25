@@ -7,6 +7,9 @@
 package org2.invade.classic
 
 import org2.invade.*
+import org2.invade.model.AutomaticCard
+import org2.invade.model.Board
+import org2.invade.model.Card
 import java.awt.Frame
 import java.util.*
 
@@ -24,7 +27,7 @@ class BonusCard : AutomaticCard {
     var territory: Territory?
         private set
     override var deck: PlayableDeck? = null
-    override var player: Player? = null
+
 
     constructor() {
         // Create a wild card

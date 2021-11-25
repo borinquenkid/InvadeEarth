@@ -6,8 +6,8 @@
  */
 package org2.invade.amoeba
 
-import org2.invade.Board
-import org2.invade.CommonBoardEvents
+import org2.invade.model.Board
+import org2.invade.model.CommonBoardEvents
 import org2.invade.EndGameException
 import org2.invade.GameThread
 

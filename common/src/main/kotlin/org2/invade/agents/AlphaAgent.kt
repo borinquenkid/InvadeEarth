@@ -7,6 +7,7 @@
 package org2.invade.agents
 
 import org2.invade.*
+import org2.invade.model.Board
 import java.util.*
 
 /**
@@ -93,7 +94,7 @@ class AlphaAgent : RandomAgent() {
                 }
             }
             if (territory.continent != null) {
-                for (sameContinent in board.getContinent(territory.continent)) {
+                for (sameContinent in board.getContinent(territory.continent!!)) {
                     if (sameContinent.owner === board.currentPlayer) {
                         result.addValue(territory, friendlyContinentValue)
                     } else if (sameContinent.owner !== Player.NEUTRAL) {

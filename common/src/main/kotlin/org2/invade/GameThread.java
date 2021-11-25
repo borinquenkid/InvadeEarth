@@ -6,6 +6,8 @@
  */
 
 package org2.invade;
+import org2.invade.model.Board;
+
 import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;

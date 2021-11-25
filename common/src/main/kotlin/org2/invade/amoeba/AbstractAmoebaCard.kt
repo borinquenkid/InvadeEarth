@@ -6,7 +6,7 @@
  */
 package org2.invade.amoeba
 
-import org2.invade.Board
+import org2.invade.model.Board
 import org2.invade.SpecialUnit
 import org2.invade.commandcards.AbstractCommandCard
 

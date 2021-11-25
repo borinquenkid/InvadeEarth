@@ -7,11 +7,12 @@
 package org2.invade.miraclecards
 
 import org2.invade.*
+import org2.invade.model.Board
 
 class TheTreeOfLife : MagicCard("The Tree of Life") {
     @Throws(EndGameException::class)
     override fun checkForAction(board: Board, gameThread: GameThread) {
-        while (board.turnMode == TurnMode.BATTLE_RESULTS && player === board.defendingTerritory.owner && board.defendingTerritory.numberToDestroy > 0 && player!!.energy > 0) {
+        while (board.turnMode == TurnMode.BATTLE_RESULTS && player === board.defendingTerritory!!.owner && board.defendingTerritory!!.numberToDestroy > 0 && player!!.energy > 0) {
             val current = board.currentPlayer
             board.currentPlayer = player
             board.sendMessage("Use The Tree of Life (-1 faith instead of losing a defending army)?")
@@ -21,7 +22,7 @@ class TheTreeOfLife : MagicCard("The Tree of Life") {
             board.turnMode = TurnMode.BATTLE_RESULTS
             if (choice == SpecialMove.YES) {
                 board.sendMessage(player.toString() + " activates The Tree of Life")
-                board.defendingTerritory.numberToDestroy = board.defendingTerritory.numberToDestroy - 1
+                board.defendingTerritory!!.numberToDestroy = board.defendingTerritory!!.numberToDestroy - 1
                 player!!.addEnergy(-1)
             } else {
                 break

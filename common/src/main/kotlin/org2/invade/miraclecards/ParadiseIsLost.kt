@@ -7,6 +7,8 @@
 package org2.invade.miraclecards
 
 import org2.invade.*
+import org2.invade.model.AbstractMoveVerifier
+import org2.invade.model.Board
 import org2.invade.rules.GodstormRules.Companion.checkForBlock
 import java.util.*
 
@@ -41,7 +43,7 @@ class ParadiseIsLost(powerUpCost: Int) : DeathCard(powerUpCost, "Paradise is Los
         var newPlague: Territory? = null
         val discardThese: MutableList<Territory?> = ArrayList()
         while (newPlague == null) {
-            newPlague = board.getTerritoryDeck(TerritoryType.LAND).draw()
+            newPlague = board.getTerritoryDeck(TerritoryType.LAND).draw()!!
             discardThese.add(newPlague)
             if (newPlague.isPlague) {
                 newPlague = null

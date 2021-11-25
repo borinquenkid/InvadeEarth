@@ -10,6 +10,10 @@ import org2.invade.*
 
 import org2.invade.commandcards.*
 import org2.invade.commandcards.InvadeEarth
+import org2.invade.model.Board
+import org2.invade.model.Card
+import org2.invade.model.CommonBoardEvents
+import org2.invade.model.CommonBoardMethods
 import java.awt.Color
 import java.util.*
 import kotlin.Throws
@@ -277,7 +281,7 @@ open class DefaultRules : ClassicRules() {
         open fun devastateTerritories() {
             for (i in 0 until numberDevastated) {
                 // Draw but do not discard
-                board!!.getTerritoryDeck(TerritoryType.LAND).draw().setDevastated(true, board!!)
+                board!!.getTerritoryDeck(TerritoryType.LAND).draw()!!.setDevastated(true, board!!)
             }
         }
 

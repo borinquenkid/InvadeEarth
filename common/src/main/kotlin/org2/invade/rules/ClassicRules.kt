@@ -9,6 +9,7 @@ package org2.invade.rules
 import org2.invade.*
 import org2.invade.classic.BonusCard.Companion.getBonusCards
 import org2.invade.classic.BonusCard
+import org2.invade.model.*
 import java.util.*
 import kotlin.Throws
 
@@ -64,12 +65,11 @@ open class ClassicRules : AbstractRules() {
     }
 
     internal open inner class ClassicGameAlgorithm : GameAlgorithm {
-        @JvmField
-        protected var board: Board? = null
-        @JvmField
-        protected var gameThread: GameThread? = null
+        protected lateinit var board: Board
+        protected lateinit var gameThread: GameThread
         private var bonusIndex = 0
         private var cardAtEndOfTurn = false
+
         @Throws(EndGameException::class)
         override fun startGame(board: Board, gameThread: GameThread) {
             this.board = board
@@ -239,20 +239,22 @@ open class ClassicRules : AbstractRules() {
                 board!!.isBeforeFirstInvasion = false
                 board!!.attackingTerritory = (taken as TerritoryDuple).first
                 board!!.defendingTerritory = taken.second
-                val defender = board!!.defendingTerritory.owner
+                val defendingTerritory = board!!.defendingTerritory!!
+                val defender = defendingTerritory.owner
+                val attackingTerritory = board!!.attackingTerritory!!
                 board!!.sendMessage(
                     current.name + " invades "
-                            + board!!.defendingTerritory.name + " from "
-                            + board!!.attackingTerritory.name
+                            + defendingTerritory.name + " from "
+                            + attackingTerritory.name
                 )
-                val contested = board!!.defendingTerritory.force.mobileIndependentSize > 0
+                val contested = defendingTerritory.force.mobileIndependentSize > 0
                 if (isAcknowledgeInvasions
-                    && board!!.defendingTerritory.owner !== Player.NEUTRAL
+                    && defendingTerritory.owner !== Player.NEUTRAL
                 ) {
                     board!!.turnMode = TurnMode.ACKNOWLEDGE_INVASION
                     val ask: MutableList<Player> = ArrayList()
                     for (player in board!!.players) {
-                        if (player !== board!!.attackingTerritory.owner
+                        if (player !== attackingTerritory.owner
                             && player.isAlive
                         ) {
                             if (isAcknowledgeInvasionOnlyWhenNecessary) {
@@ -264,7 +266,7 @@ open class ClassicRules : AbstractRules() {
                                     }
                                 }
                             } else if (isDefenderAcknowledgeInvasions) {
-                                if (player === board!!.defendingTerritory.owner) {
+                                if (player === defendingTerritory.owner) {
                                     ask.add(player)
                                 }
                             } else {
@@ -280,63 +282,63 @@ open class ClassicRules : AbstractRules() {
                 }
                 if (CommonBoardMethods.isInvasionBlockedByCard(
                         board,
-                        board!!.attackingTerritory,
-                        board!!.defendingTerritory
+                        attackingTerritory,
+                        defendingTerritory
                     )
-                    || board!!.attackingTerritory.force.mobileIndependentSize <= 1
+                    || attackingTerritory.force.mobileIndependentSize <= 1
                 ) {
                     continue
                 }
                 board!!.turnMode = TurnMode.DECLARE_ATTACK_FORCE
-                board!!.currentPlayer = board!!.attackingTerritory.owner
+                board!!.currentPlayer = attackingTerritory.owner
                 var attackForce =
-                    if (board!!.players.contains(board!!.currentPlayer)) gameThread!!.take() as Force else board!!.attackingTerritory.force.getDefaultAttack(
+                    if (board!!.players.contains(board!!.currentPlayer)) gameThread!!.take() as Force else attackingTerritory.force.getDefaultAttack(
                         board!!.rules
                     )
-                if (board!!.defendingTerritory.force.mobileIndependentSize > 0) {
+                if (defendingTerritory.force.mobileIndependentSize > 0) {
                     board!!.turnMode = TurnMode.DECLARE_DEFENSE_FORCE
-                    board!!.currentPlayer = board!!.defendingTerritory.owner
+                    board!!.currentPlayer = defendingTerritory.owner
                     val defenseForce =
-                        if (board!!.players.contains(board!!.currentPlayer)) gameThread!!.take() as Force else board!!.defendingTerritory.force.getDefaultDefense(
+                        if (board!!.players.contains(board!!.currentPlayer)) gameThread!!.take() as Force else defendingTerritory.force.getDefaultDefense(
                             board!!.rules
                         )
-                    board!!.currentPlayer = board!!.attackingTerritory.owner
+                    board!!.currentPlayer = attackingTerritory.owner
 
                     // Here is where we roll the dice!
                     battle(attackForce, defenseForce)
-                    board!!.currentPlayer = board!!.attackingTerritory.owner
+                    board!!.currentPlayer = attackingTerritory.owner
                 }
-                if (board!!.defendingTerritory.force.mobileIndependentSize <= 0) {
+                if (defendingTerritory.force.mobileIndependentSize <= 0) {
                     if (contested) {
                         board!!.sendMessage(
-                            board!!.defendingTerritory.name
+                            defendingTerritory.name
                                     + " falls"
                         )
                     }
                     attackForce = attackForce.mobileForce
-                    board!!.defendingTerritory.owner = board!!.attackingTerritory.owner
-                    board!!.attackingTerritory.force.subtract(attackForce)
-                    board!!.defendingTerritory.force.add(attackForce)
-                    for (special in ArrayList(board!!.defendingTerritory.force.specialUnits)) {
+                    defendingTerritory.owner = attackingTerritory.owner
+                    attackingTerritory.force.subtract(attackForce)
+                    defendingTerritory.force.add(attackForce)
+                    for (special in ArrayList(defendingTerritory.force.specialUnits)) {
                         if (special.maxOwnable >= 0
                             && board!!.getUnitCount(current, special) > special.maxOwnable
                         ) {
-                            board!!.defendingTerritory.force.specialUnits.remove(special)
+                            defendingTerritory.force.specialUnits.remove(special)
                         }
                     }
-                    if (board!!.attackingTerritory.force.mobileIndependentSize > 1) {
-                        freeMove(board!!.attackingTerritory, board!!.defendingTerritory)
+                    if (attackingTerritory.force.mobileIndependentSize > 1) {
+                        freeMove(attackingTerritory, defendingTerritory)
                     }
                     afterConqueringTerritory()
                     CommonBoardEvents.checkCardsInPlay(board, gameThread)
                     checkForElimination(defender)
-                    if (contested && board!!.defendingTerritory.type !== TerritoryType.UNDERWORLD) {
+                    if (contested && defendingTerritory.type !== TerritoryType.UNDERWORLD) {
                         ++contestedTerritoriesTaken
                         if (contestedTerritoriesTaken == contestedTerritoriesNeeded) {
                             receiveContestedTerritoryBonus()
                         }
                     }
-                    board!!.attackingTerritory = board!!.defendingTerritory
+                    board!!.attackingTerritory = defendingTerritory
                     board!!.defendingTerritory = null
                 }
             }
@@ -346,9 +348,11 @@ open class ClassicRules : AbstractRules() {
         @Throws(EndGameException::class)
         open fun battle(attackForce: Force, defenseForce: Force) {
             board!!.attackerDice.clear()
+            val from = board!!.attackingTerritory!!
+            val to = board!!.defendingTerritory!!
             for (dieType in getAttackDice(
                 attackForce,
-                board!!.attackingTerritory, board!!.defendingTerritory
+                from, to
             )) {
                 board!!.attackerDice.add(Die(board!!.random, dieType))
             }
@@ -357,7 +361,7 @@ open class ClassicRules : AbstractRules() {
             board!!.defenderDice.clear()
             for (dieType in getDefenseDice(
                 defenseForce,
-                board!!.attackingTerritory, board!!.defendingTerritory
+                from, to
             )) {
                 board!!.defenderDice.add(Die(board!!.random, dieType))
             }
@@ -374,16 +378,16 @@ open class ClassicRules : AbstractRules() {
                             == board!!.defenderDice[i].value
                             && attackerWinsTies(attackForce, defenseForce))
                 ) {
-                    board!!.defendingTerritory.addNumberToDestroy(1)
+                    to.addNumberToDestroy(1)
                 } else {
-                    board!!.attackingTerritory.addNumberToDestroy(1)
+                    from.addNumberToDestroy(1)
                 }
             }
             board!!.turnMode = TurnMode.BATTLE_RESULTS
             gameThread!!.take()
             beforeRemovingUnits()
-            CommonBoardEvents.checkForDestroyed(board, gameThread, board!!.attackingTerritory)
-            CommonBoardEvents.checkForDestroyed(board, gameThread, board!!.defendingTerritory)
+            CommonBoardEvents.checkForDestroyed(board, gameThread, from)
+            CommonBoardEvents.checkForDestroyed(board, gameThread, to)
         }
 
         @Throws(EndGameException::class)

@@ -6,8 +6,8 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.AutomaticCard
-import org2.invade.Board
+import org2.invade.model.AutomaticCard
+import org2.invade.model.Board
 import org2.invade.EndGameException
 import org2.invade.GameThread
 import org2.invade.rules.GodstormRules
@@ -20,7 +20,7 @@ class ThousandWorkersAmass(powerUpCost: Int) : SkyCard(powerUpCost, "1000 Worker
         if (checkForBlock(board, gameThread)) {
             return
         }
-        board.defendingTerritory.force.specialUnits.add(temple)
+        board.defendingTerritory!!.force.specialUnits.add(temple)
     }
 
     override val descriptionString: String
@@ -32,12 +32,12 @@ class ThousandWorkersAmass(powerUpCost: Int) : SkyCard(powerUpCost, "1000 Worker
                 || board.getUnitCount(null, temple) < temple.maxTotal)
                 && (temple.maxOwnable < 0
                 || board.getUnitCount(
-            board.defendingTerritory.owner,
+            board.defendingTerritory!!.owner,
             temple
         ) < temple.maxOwnable)
                 && (temple.maxPerTerritory < 0
                 || Collections.frequency(
-            board.defendingTerritory.force.specialUnits,
+            board.defendingTerritory!!.force.specialUnits,
             temple
         ) < temple.maxPerTerritory))
     }

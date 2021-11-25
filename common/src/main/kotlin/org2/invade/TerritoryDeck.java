@@ -7,10 +7,10 @@
 
 package org2.invade;
 
+import org2.invade.model.Deck;
+
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Random;
 
 /**
  *

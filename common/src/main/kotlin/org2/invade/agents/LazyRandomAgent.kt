@@ -7,6 +7,7 @@
 package org2.invade.agents
 
 import org2.invade.*
+import org2.invade.model.Board
 import java.util.*
 
 open class LazyRandomAgent : LazyAgent() {
@@ -26,7 +27,7 @@ open class LazyRandomAgent : LazyAgent() {
              * units are exhausted.  This will insure that the agent will
              * always be able to place all of the available units. */
             val force = board.currentPlayer.reinforcements!!.oneUnit
-            val territories = board.getTerritoriesOwned(board.currentPlayer)
+            val territories = board.getTerritoriesOwned(board.currentPlayer).toMutableList()
             var territory: Territory?
             var placement: ForcePlacement
             do {
@@ -66,7 +67,7 @@ open class LazyRandomAgent : LazyAgent() {
                 }
             }
         } else if (board.turnMode == TurnMode.CHOOSE_COMMANDER) {
-            for (unit in board.defendingTerritory.force.specialUnits) {
+            for (unit in board.defendingTerritory!!.force.specialUnits) {
                 val force = Force()
                 force.specialUnits.add(unit)
                 if (board.moveVerifier.isLegal(board, force)) {

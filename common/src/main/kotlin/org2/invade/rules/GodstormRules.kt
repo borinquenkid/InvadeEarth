@@ -8,6 +8,7 @@ package org2.invade.rules
 
 import org2.invade.*
 import org2.invade.miraclecards.*
+import org2.invade.model.*
 import java.awt.Color
 import java.util.*
 import javax.swing.Icon
@@ -153,7 +154,7 @@ class GodstormRules : DefaultRules() {
         @Throws(EndGameException::class)
         fun afflictTerritoriesWithPlague() {
             for (i in 0 until numberPlagued) {
-                val territory = board!!.getTerritoryDeck(TerritoryType.LAND).draw()
+                val territory = board!!.getTerritoryDeck(TerritoryType.LAND).draw()!!
                 territory.isPlague = true
                 board!!.getTerritoryDeck(TerritoryType.LAND).discard(territory)
             }
@@ -252,21 +253,21 @@ class GodstormRules : DefaultRules() {
                 return
             }
             CommonBoardEvents.checkCardsInPlay(board, gameThread)
-            val attacker = board!!.attackingTerritory.owner
-            val defender = board!!.defendingTerritory.owner
-            if (!board!!.attackingTerritory.force.specialUnits.contains(DEATH)) {
+            val attacker = board!!.attackingTerritory!!.owner
+            val defender = board!!.defendingTerritory!!.owner
+            if (!board!!.attackingTerritory!!.force.specialUnits.contains(DEATH)) {
                 val heaven = Heaven.getHeaven(board!!, defender!!)
                 heaven.addUnits(
-                    board!!.defendingTerritory.numberToDestroy
+                    board!!.defendingTerritory!!.numberToDestroy
                 )
             }
             val heaven = Heaven.getHeaven(board!!, attacker)
-            heaven.addUnits(board!!.attackingTerritory.numberToDestroy)
+            heaven.addUnits(board!!.attackingTerritory!!.numberToDestroy)
         }
 
         @Throws(EndGameException::class)
         override fun afterConqueringTerritory() {
-            CommonBoardEvents.sufferPlague(board, board!!.defendingTerritory)
+            CommonBoardEvents.sufferPlague(board, board!!.defendingTerritory!!)
         }
 
         override fun attackerWinsTies(attackForce: Force?, defenseForce: Force?): Boolean {
@@ -277,28 +278,28 @@ class GodstormRules : DefaultRules() {
         override fun afterRoll(attackForce: Force?, defenseForce: Force?) {
             if (hasTriple(board!!.attackerDice)) {
                 laborCompleted(
-                    MAGIC, board!!.attackingTerritory.owner,
+                    MAGIC, board!!.attackingTerritory!!.owner,
                     "roll at least 3 of the same number"
                 )
             }
             if (hasTriple(board!!.defenderDice)) {
                 laborCompleted(
-                    MAGIC, board!!.defendingTerritory.owner,
+                    MAGIC, board!!.defendingTerritory!!.owner,
                     "roll at least 3 of the same number"
                 )
             }
             var rerolled = false
-            if (board!!.attackingTerritory.force.specialUnits.contains(MAGIC)
-                || hasCardInPlay(board!!.attackingTerritory.owner, GungnirSpearOfOdin::class.java)
+            if (board!!.attackingTerritory!!.force.specialUnits.contains(MAGIC)
+                || hasCardInPlay(board!!.attackingTerritory!!.owner, GungnirSpearOfOdin::class.java)
             ) {
                 if (hasOne(board!!.attackerDice)) {
                     rerolled = true
                     rerollOnes(board!!.attackerDice)
                 }
             }
-            if (board!!.defendingTerritory.force.specialUnits.contains(MAGIC)
-                || board!!.defendingTerritory.force.specialUnits.contains(TEMPLE)
-                || hasCardInPlay(board!!.defendingTerritory.owner, GungnirSpearOfOdin::class.java)
+            if (board!!.defendingTerritory!!.force.specialUnits.contains(MAGIC)
+                || board!!.defendingTerritory!!.force.specialUnits.contains(TEMPLE)
+                || hasCardInPlay(board!!.defendingTerritory!!.owner, GungnirSpearOfOdin::class.java)
             ) {
                 if (hasOne(board!!.defenderDice)) {
                     rerolled = true
@@ -340,7 +341,7 @@ class GodstormRules : DefaultRules() {
         }
 
         @Throws(EndGameException::class)
-        fun rerollOnes(dice: List<Die?>) {
+        fun rerollOnes(dice: MutableList<Die>) {
             for (die in dice) {
                 if (die!!.value == 1) {
                     die.roll(board!!.random)
@@ -361,19 +362,19 @@ class GodstormRules : DefaultRules() {
             val defendingTerritory = board!!.defendingTerritory
             board!!.turnMode = TurnMode.CHOOSE_COMMANDER
             board!!.defendingTerritory = board!!.attackingTerritory
-            board!!.currentPlayer = board!!.defendingTerritory.owner
+            board!!.currentPlayer = board!!.defendingTerritory!!.owner
             var force = gameThread!!.take() as Force
             val attackingGod = force.specialUnits[0]
             board!!.defendingTerritory = defendingTerritory
-            board!!.currentPlayer = board!!.defendingTerritory.owner
+            board!!.currentPlayer = board!!.defendingTerritory!!.owner
             force = gameThread!!.take() as Force
             val defendingGod = force.specialUnits[0]
             var attackDice = baseGodswarDice
             var defenseDice = baseGodswarDice
             attackDice += (Collections.frequency(attackForce.specialUnits, SKY)
-                    + board!!.getUnitCount(board!!.attackingTerritory.owner, ALTAR))
+                    + board!!.getUnitCount(board!!.attackingTerritory!!.owner, ALTAR))
             defenseDice += (Collections.frequency(defenseForce.specialUnits, SKY)
-                    + board!!.getUnitCount(board!!.defendingTerritory.owner, ALTAR))
+                    + board!!.getUnitCount(board!!.defendingTerritory!!.owner, ALTAR))
             board!!.attackerDice.clear()
             board!!.defenderDice.clear()
             for (i in 0 until attackDice) {
@@ -391,12 +392,12 @@ class GodstormRules : DefaultRules() {
             for (die in board!!.defenderDice) {
                 defenseValue += die.value
             }
-            attackValue += board!!.attackingTerritory.force.mobileIndependentSize
-            defenseValue += board!!.defendingTerritory.force.mobileIndependentSize
+            attackValue += board!!.attackingTerritory!!.force.mobileIndependentSize
+            defenseValue += board!!.defendingTerritory!!.force.mobileIndependentSize
             for (card in board!!.cardsInPlay) {
                 if (card is GodswarBonus) {
-                    attackValue += (card as GodswarBonus).getGodswarBonusValue(board!!.attackingTerritory.owner)
-                    defenseValue += (card as GodswarBonus).getGodswarBonusValue(board!!.defendingTerritory.owner)
+                    attackValue += (card as GodswarBonus).getGodswarBonusValue(board!!.attackingTerritory!!.owner)
+                    defenseValue += (card as GodswarBonus).getGodswarBonusValue(board!!.defendingTerritory!!.owner)
                 }
             }
             board!!.sendMessage("Result:  $attackValue vs. $defenseValue")
@@ -404,24 +405,24 @@ class GodstormRules : DefaultRules() {
                         && attackerWinsTies(attackForce, defenseForce))
             ) {
                 defenseForce.specialUnits.remove(defendingGod)
-                board!!.defendingTerritory.force.specialUnits.remove(defendingGod)
+                board!!.defendingTerritory!!.force.specialUnits.remove(defendingGod)
                 board!!.sendMessage("$defendingGod is defeated")
                 if (!skyLaborComplete) {
                     skyLaborComplete = true
-                    laborCompleted(SKY, board!!.attackingTerritory.owner, "defeat an enemy god on your turn")
+                    laborCompleted(SKY, board!!.attackingTerritory!!.owner, "defeat an enemy god on your turn")
                 }
             } else {
                 attackForce.specialUnits.remove(attackingGod)
-                board!!.attackingTerritory.force.specialUnits.remove(attackingGod)
+                board!!.attackingTerritory!!.force.specialUnits.remove(attackingGod)
                 board!!.sendMessage("$attackingGod is defeated")
             }
-            board!!.currentPlayer = board!!.attackingTerritory.owner
+            board!!.currentPlayer = board!!.attackingTerritory!!.owner
             board!!.turnMode = TurnMode.BATTLE_RESULTS
             gameThread!!.take()
 
             // Force battle round if one side has lost all gods
-            if (!(hasDeity(board!!.defendingTerritory.force)
-                        && hasDeity(board!!.attackingTerritory.force))
+            if (!(hasDeity(board!!.defendingTerritory!!.force)
+                        && hasDeity(board!!.attackingTerritory!!.force))
             ) {
                 battle(attackForce, defenseForce)
             }
@@ -510,7 +511,7 @@ class GodstormRules : DefaultRules() {
             }
         }
 
-        fun hasAnywhere(player: Player?, specialUnit: SpecialUnit?): Boolean {
+        fun hasAnywhere(player: Player, specialUnit: SpecialUnit?): Boolean {
             for (territory in board!!.getTerritoriesOwned(player)) {
                 if (territory.force.specialUnits.contains(specialUnit)) {
                     return true

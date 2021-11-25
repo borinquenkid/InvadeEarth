@@ -7,6 +7,7 @@
 package org2.invade.rules
 
 import org2.invade.*
+import org2.invade.model.Board
 import java.util.ArrayList
 import javax.swing.Icon
 

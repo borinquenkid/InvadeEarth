@@ -8,6 +8,7 @@ package org2.invade.miraclecards
 
 import org2.invade.*
 import org2.invade.commandcards.AbstractCommandCard
+import org2.invade.model.Board
 
 class PandorasBox(private val drawType: PlayableDeck) : MagicCard("Pandora's Box") {
     @Throws(EndGameException::class)

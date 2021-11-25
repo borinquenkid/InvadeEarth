@@ -6,8 +6,8 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.AutomaticCard
-import org2.invade.Board
+import org2.invade.model.AutomaticCard
+import org2.invade.model.Board
 import org2.invade.EndGameException
 import org2.invade.GameThread
 import org2.invade.rules.GodstormRules.Companion.checkForBlock
@@ -19,7 +19,7 @@ class MenBecomeWarriors(powerUpCost: Int, private val strength: Int) : SkyCard(p
         if (checkForBlock(board, gameThread)) {
             return
         }
-        board.defendingTerritory.force.addRegularUnits(strength)
+        board.defendingTerritory!!.force.addRegularUnits(strength)
     }
 
     override val descriptionString: String

@@ -7,6 +7,9 @@
 package org2.invade.commandcards
 
 import org2.invade.*
+import org2.invade.model.AutomaticCard
+import org2.invade.model.BlockInvasion
+import org2.invade.model.Board
 
 /**
  *
@@ -17,13 +20,13 @@ class CeaseFire(requiredCommander: SpecialUnit?, powerUpCost: Int) :
     private var attacker: Player? = null
     override fun canPlay(board: Board): Boolean {
         return (super.canPlay(board)
-                && board!!.turnMode == TurnMode.ACKNOWLEDGE_INVASION && board.defendingTerritory.owner == board.currentPlayer)
+                && board!!.turnMode == TurnMode.ACKNOWLEDGE_INVASION && board.defendingTerritory!!.owner == board.currentPlayer)
     }
 
     @Throws(EndGameException::class)
     override fun doAction(board: Board, gameThread: GameThread) {
         player = board!!.currentPlayer
-        attacker = board.attackingTerritory.owner
+        attacker = board.attackingTerritory!!.owner
         board.cardsInPlay.add(this)
     }
 

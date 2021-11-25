@@ -6,7 +6,7 @@
  */
 package org2.invade.agents
 
-import org2.invade.Board
+import org2.invade.model.Board
 import org2.invade.SpecialMove
 import org2.invade.TurnMode
 
@@ -23,15 +23,15 @@ abstract class LazyAgent : Agent() {
         } else if (board.turnMode == TurnMode.BUY_UNITS || board.turnMode == TurnMode.BUY_CARDS || board.turnMode == TurnMode.DECLARE_INVASIONS || board.turnMode == TurnMode.DECLARE_FREE_MOVES) {
             return SpecialMove.END_MOVE
         } else if (board.turnMode == TurnMode.DECLARE_ATTACK_FORCE) {
-            return board.attackingTerritory.force.getDefaultAttack(board.rules)
+            return board.attackingTerritory!!.force.getDefaultAttack(board.rules)
         } else if (board.turnMode == TurnMode.DECLARE_DEFENSE_FORCE) {
-            return board.defendingTerritory.force.getDefaultDefense(board.rules)
+            return board.defendingTerritory!!.force.getDefaultDefense(board.rules)
         } else if (board.turnMode == TurnMode.CHOOSE_DESTROYED) {
-            return board.damagedTerritory.force.getDefaultDestroyed(
-                board.damagedTerritory.numberToDestroy
+            return board.damagedTerritory!!.force.getDefaultDestroyed(
+                board.damagedTerritory!!.numberToDestroy
             )
         } else if (board.turnMode == TurnMode.COMPLETE_FREE_MOVE) {
-            return board.attackingTerritory.force.defaultFreeMove
+            return board.attackingTerritory!!.force.defaultFreeMove
         }
         return super.getMove(board)
     }

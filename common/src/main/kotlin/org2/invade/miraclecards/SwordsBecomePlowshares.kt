@@ -6,8 +6,8 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.AutomaticCard
-import org2.invade.Board
+import org2.invade.model.AutomaticCard
+import org2.invade.model.Board
 import org2.invade.EndGameException
 import org2.invade.GameThread
 import org2.invade.rules.GodstormRules.Companion.checkForBlock
@@ -18,18 +18,18 @@ class SwordsBecomePlowshares(powerUpCost: Int, private val strength: Int) :
     override fun doAction(board: Board, gameThread: GameThread) {
         val effect = Math.min(
             board.random.nextInt(strength) + 1,
-            board.attackingTerritory.force.getRegularUnits()
+            board.attackingTerritory!!.force.getRegularUnits()
         )
         board.sendMessage(
             "Attacking armies throw down their weapons "
-                    + board.defendingTerritory.owner.name
+                    + board.defendingTerritory!!.owner.name
                     + " (" + effect + ")"
         )
         if (checkForBlock(board, gameThread)) {
             return
         }
-        board.attackingTerritory.force.addRegularUnits(-effect)
-        board.attackingTerritory.update()
+        board.attackingTerritory!!.force.addRegularUnits(-effect)
+        board.attackingTerritory!!.update()
     }
 
     override val descriptionString: String

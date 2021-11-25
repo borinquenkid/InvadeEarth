@@ -14,6 +14,7 @@ import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;
 import org2.invade.external.BrowserLauncher;
+import org2.invade.gui.About;
 
 public class HelpMenu extends JMenu implements ActionListener {
     

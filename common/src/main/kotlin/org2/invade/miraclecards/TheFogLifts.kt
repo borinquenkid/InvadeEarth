@@ -7,13 +7,15 @@
 package org2.invade.miraclecards
 
 import org2.invade.*
+import org2.invade.model.AbstractMoveVerifier
+import org2.invade.model.Board
 import org2.invade.rules.GodstormRules.Companion.checkForBlock
 
 class TheFogLifts(powerUpCost: Int, private val strength: Int) : SkyCard(powerUpCost, "The Fog Lifts") {
     override fun canPlay(board: Board): Boolean {
         return (super.canPlay(board)
                 && board.getTerritoriesOwned(
-            board.defendingTerritory.owner,
+            board.defendingTerritory!!.owner,
             TerritoryType.LAND
         ).size > 1)
     }
@@ -28,7 +30,7 @@ class TheFogLifts(powerUpCost: Int, private val strength: Int) : SkyCard(powerUp
             override fun verifyWithAssumptions(board: Board, move: Any?) {
                 val territory = move as Territory?
                 verify(
-                    territory!!.owner === defending.owner
+                    territory!!.owner === defending!!.owner
                             && territory != defending,
                     "Choose another one of your territories"
                 )
@@ -51,7 +53,7 @@ class TheFogLifts(powerUpCost: Int, private val strength: Int) : SkyCard(powerUp
             return
         }
         moveFrom.force.subtract(force)
-        defending.force.add(force)
+        defending!!.force.add(force)
         board.attackingTerritory = attacking
     }
 

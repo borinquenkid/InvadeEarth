@@ -7,6 +7,8 @@
 package org2.invade.amoeba
 
 import org2.invade.*
+import org2.invade.model.AbstractMoveVerifier
+import org2.invade.model.Board
 import org2.invade.rules.DefaultMoveVerifier
 
 class AlienDevastation(private val territoryType: TerritoryType) : AbstractAmoebaCard(
@@ -14,7 +16,7 @@ class AlienDevastation(private val territoryType: TerritoryType) : AbstractAmoeb
 ) {
     @Throws(EndGameException::class)
     override fun doAction(board: Board, gameThread: GameThread) {
-        val invaded = board.getTerritoryDeck(territoryType).draw()
+        val invaded = board.getTerritoryDeck(territoryType)!!.draw()
         if (invaded != null) {
             board.attackingTerritory = null
             board.defendingTerritory = invaded
@@ -46,7 +48,7 @@ class AlienDevastation(private val territoryType: TerritoryType) : AbstractAmoeb
             invaded.force.clear()
             invaded.owner = Player.NEUTRAL
             invaded.setDevastated(true, board)
-            board.getTerritoryDeck(territoryType).discard(invaded)
+            board.getTerritoryDeck(territoryType)!!.discard(invaded)
         }
     }
 }

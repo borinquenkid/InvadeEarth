@@ -5,12 +5,16 @@
  */
 
 package org2.invade;
+import org2.invade.gui.ContinentsDialog;
+import org2.invade.gui.CustomizerDialog;
+import org2.invade.gui.EditForceDialog;
+import org2.invade.model.Board;
+
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Point;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import javax.swing.JFileChooser;
@@ -558,7 +562,7 @@ public class MapEditor extends javax.swing.JFrame {
     }//GEN-LAST:event_setPlagueActionPerformed
     
     private void rulesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rulesActionPerformed
-        getBoard().setRules((Rules)CustomizerDialog.showDialog(this, getBoard().getRules(), IncludedResources.RULES));
+        getBoard().setRules((Rules) CustomizerDialog.showDialog(this, getBoard().getRules(), IncludedResources.RULES));
     }//GEN-LAST:event_rulesActionPerformed
     
     private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing

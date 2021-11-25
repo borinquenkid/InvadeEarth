@@ -8,6 +8,8 @@ package org2.invade.miraclecards
 
 import org2.invade.*
 import org2.invade.miraclecards.Heaven.Companion.getHeaven
+import org2.invade.model.AutomaticCard
+import org2.invade.model.Board
 import org2.invade.rules.GodstormRules.Companion.checkForBlock
 
 class LavaErupts(powerUpCost: Int, private val strength: Int) : SkyCard(powerUpCost, "Lava Erupts"), AutomaticCard {
@@ -16,8 +18,8 @@ class LavaErupts(powerUpCost: Int, private val strength: Int) : SkyCard(powerUpC
         if (checkForBlock(board, gameThread)) {
             return
         }
-        erupt(board, board.attackingTerritory)
-        for (territory in board.attackingTerritory.adjacent) {
+        erupt(board, board.attackingTerritory!!)
+        for (territory in board.attackingTerritory!!.adjacent) {
             erupt(board, territory)
         }
     }

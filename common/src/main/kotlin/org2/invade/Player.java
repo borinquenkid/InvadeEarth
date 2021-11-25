@@ -9,6 +9,7 @@ package org2.invade;
 
 import org2.invade.agents.Agent;
 import org2.invade.agents.LocalHumanAgent;
+import org2.invade.model.Card;
 import org2.invade.resources.ResourceAnchor;
 
 import javax.imageio.ImageIO;
@@ -28,7 +29,7 @@ public class Player {
     private String name;
     private int energy;
     private Agent agent;
-    private List<Card> cards; 
+    private List<Card> cards;
     private int bonusPoints;
     private int freeMoves;
     private long sessionID;

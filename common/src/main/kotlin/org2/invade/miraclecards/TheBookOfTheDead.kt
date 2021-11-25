@@ -7,6 +7,7 @@
 package org2.invade.miraclecards
 
 import org2.invade.*
+import org2.invade.model.Board
 
 class TheBookOfTheDead : MagicCard("The Book of the Dead") {
     @Throws(EndGameException::class)

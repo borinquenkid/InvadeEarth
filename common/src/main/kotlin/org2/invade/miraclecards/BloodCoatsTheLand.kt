@@ -6,8 +6,8 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.AutomaticCard
-import org2.invade.Board
+import org2.invade.model.AutomaticCard
+import org2.invade.model.Board
 import org2.invade.EndGameException
 import org2.invade.GameThread
 import org2.invade.rules.GodstormRules.Companion.checkForBlock

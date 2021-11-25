@@ -8,13 +8,13 @@ package org2.invade.rules
 
 import org2.invade.*
 import org2.invade.amoeba.*
+import org2.invade.model.Board
 import org2.invade.resources.ResourceAnchor
 import java.awt.Color
 import kotlin.Throws
 import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 import java.io.IOException
-import java.awt.Graphics2D
 import java.awt.Image
 import java.util.*
 
@@ -83,7 +83,7 @@ class AmoebaRules : DefaultRules() {
         @Throws(EndGameException::class)
         override fun receiveSupplies() {
             val card = amoebaDeck!!.draw()
-            card.play(board!!, gameThread!!)
+            card!!.play(board!!, gameThread!!)
             amoebaDeck!!.discard(card)
             super.receiveSupplies()
         }
