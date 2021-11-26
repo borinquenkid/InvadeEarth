@@ -7,9 +7,9 @@
 package org2.invade.classic
 
 import org2.invade.*
-import org2.invade.model.AutomaticCard
-import org2.invade.model.Board
-import org2.invade.model.Card
+import org2.invade.gui.MapCanvas
+import org2.invade.model.*
+import org2.invade.thread.GameThread
 import java.awt.Frame
 import java.util.*
 

@@ -6,7 +6,6 @@
  */
 package org2.invade.model
 
-import org2.invade.IllegalMoveException
 import org2.invade.MoveVerifier
 import org2.invade.SpecialMove
 

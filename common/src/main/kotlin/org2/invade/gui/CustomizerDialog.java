@@ -6,8 +6,7 @@
 
 package org2.invade.gui;
 
-import org2.invade.SuppressedProperty;
-import org2.invade.WindowCenteringUtility;
+import org2.invade.model.SuppressedProperty;
 
 import java.awt.Frame;
 import java.lang.reflect.InvocationTargetException;

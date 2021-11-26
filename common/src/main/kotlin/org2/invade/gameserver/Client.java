@@ -10,7 +10,6 @@ import com.retrogui.dualrpc.client.DualRpcClient;
 import com.retrogui.dualrpc.client.NotConnectedException;
 import com.retrogui.dualrpc.common.CallException;
 import org.apache.log4j.PropertyConfigurator;
-import org2.invade.NetworkMessageListener;
 
 import java.io.IOException;
 import java.net.UnknownHostException;

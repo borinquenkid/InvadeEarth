@@ -6,13 +6,12 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.*
 import org2.invade.miraclecards.Heaven.Companion.getHeaven
-import org2.invade.model.AbstractMoveVerifier
-import org2.invade.model.Board
+import org2.invade.model.*
 import org2.invade.rules.DefaultMoveVerifier.Companion.verifyHasUnits
 import org2.invade.rules.DefaultMoveVerifier.Companion.verifyNotDevastated
 import org2.invade.rules.GodstormRules.Companion.checkForBlock
+import org2.invade.thread.GameThread
 
 class StormsRage(powerUpCost: Int, private val strength: Int) : WarCard(powerUpCost, "Storms Rage") {
     @Throws(EndGameException::class)

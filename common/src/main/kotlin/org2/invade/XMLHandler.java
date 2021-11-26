@@ -17,9 +17,10 @@ import org.jdom.output.XMLOutputter;
 import org2.invade.agents.Agent;
 import org2.invade.agents.RemoteAgent;
 import org2.invade.gui.InvadeEarth;
-import org2.invade.model.Board;
-import org2.invade.model.Card;
+import org2.invade.gui.SoundDriver;
+import org2.invade.model.*;
 import org2.invade.resources.ResourceAnchor;
+import org2.invade.thread.GameThread;
 
 import java.awt.*;
 import java.beans.XMLDecoder;
@@ -630,7 +631,7 @@ public class XMLHandler {
                         board.getTerritories().indexOf(object)));
             } else if( object instanceof SpecialMove ) {
                 result.addContent(createElement(SPECIAL_MOVE, object));
-            } else if( object instanceof Force ) {
+            } else if( object instanceof Force) {
                 result.addContent(createElement((Force)object));
             } else if( object instanceof Card) {
                 result.addContent(createIndexReference(CARD,

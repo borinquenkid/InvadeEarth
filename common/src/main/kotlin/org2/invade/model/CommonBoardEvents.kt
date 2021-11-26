@@ -6,9 +6,9 @@
  */
 package org2.invade.model
 
-import org2.invade.*
 import org2.invade.miraclecards.Heaven.Companion.getHeaven
 import org2.invade.rules.GodstormRules
+import org2.invade.thread.GameThread
 import java.util.*
 
 /* This class contains convenience methods to handle events that are common in

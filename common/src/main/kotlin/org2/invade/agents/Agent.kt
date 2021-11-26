@@ -7,7 +7,7 @@
 package org2.invade.agents
 
 import org2.invade.model.Board
-import org2.invade.SuppressedProperty
+import org2.invade.model.SuppressedProperty
 
 /**
  *

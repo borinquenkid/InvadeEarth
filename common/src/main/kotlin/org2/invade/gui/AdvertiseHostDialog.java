@@ -12,9 +12,9 @@ import java.math.BigInteger;
 import javax.swing.JOptionPane;
 import javax.swing.Timer;
 
-import static org2.invade.ServerListHandler.*;
+import static org2.invade.gameserver.ServerListHandler.*;
 
-import org2.invade.ServerListHandler;
+import org2.invade.gameserver.ServerListHandler;
 import org2.invade.gameserver.Server;
 
 /**

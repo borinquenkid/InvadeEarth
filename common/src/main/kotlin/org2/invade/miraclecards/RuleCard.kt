@@ -6,9 +6,12 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.*
+import org2.invade.gui.MapCanvas
 import org2.invade.model.Board
 import org2.invade.model.Card
+import org2.invade.model.EndGameException
+import org2.invade.model.PlayableDeck
+import org2.invade.thread.GameThread
 import java.awt.Frame
 
 abstract class RuleCard : Card {

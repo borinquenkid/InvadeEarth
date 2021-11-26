@@ -6,10 +6,6 @@
  */
 package org2.invade.model
 
-import org2.invade.Player
-import org2.invade.SpecialUnit
-import org2.invade.Territory
-import org2.invade.TerritoryType
 import java.util.*
 
 /* This class contains convenience methods to handle calculations that are common in

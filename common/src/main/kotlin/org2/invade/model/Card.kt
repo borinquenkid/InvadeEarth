@@ -6,7 +6,8 @@
  */
 package org2.invade.model
 
-import org2.invade.*
+import org2.invade.gui.MapCanvas
+import org2.invade.thread.GameThread
 import java.awt.Frame
 import kotlin.Throws
 

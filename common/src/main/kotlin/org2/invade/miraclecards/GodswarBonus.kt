@@ -6,7 +6,7 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.Player
+import org2.invade.model.Player
 
 interface GodswarBonus {
     fun getGodswarBonusValue(player: Player): Int

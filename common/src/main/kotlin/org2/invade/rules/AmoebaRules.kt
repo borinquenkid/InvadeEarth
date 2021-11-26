@@ -6,9 +6,9 @@
  */
 package org2.invade.rules
 
-import org2.invade.*
 import org2.invade.amoeba.*
-import org2.invade.model.Board
+import org2.invade.gui.MapIcon
+import org2.invade.model.*
 import org2.invade.resources.ResourceAnchor
 import java.awt.Color
 import kotlin.Throws

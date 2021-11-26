@@ -6,10 +6,9 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.*
-import org2.invade.model.AbstractMoveVerifier
-import org2.invade.model.Board
+import org2.invade.model.*
 import org2.invade.rules.GodstormRules.Companion.checkForBlock
+import org2.invade.thread.GameThread
 import java.util.*
 
 class ParadiseIsLost(powerUpCost: Int) : DeathCard(powerUpCost, "Paradise is Lost") {

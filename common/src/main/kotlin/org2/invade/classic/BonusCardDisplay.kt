@@ -5,8 +5,8 @@
  */
 package org2.invade.classic
 
-import org2.invade.MapCanvas
-import org2.invade.WindowCenteringUtility
+import org2.invade.gui.MapCanvas
+import org2.invade.gui.WindowCenteringUtility
 import java.awt.*
 import java.awt.event.ActionEvent
 import java.awt.geom.AffineTransform

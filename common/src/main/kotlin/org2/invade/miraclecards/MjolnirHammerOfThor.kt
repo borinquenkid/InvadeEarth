@@ -6,7 +6,7 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.Player
+import org2.invade.model.Player
 
 class MjolnirHammerOfThor(private val strength: Int) : MagicCard("Mjolnir, Hammer of Thor"), GodswarBonus {
     override val descriptionString: String

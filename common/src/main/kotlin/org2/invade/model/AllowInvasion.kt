@@ -6,8 +6,6 @@
  */
 package org2.invade.model
 
-import org2.invade.Territory
-
 /* When a card that implements this interface is active, any invasion that would
  * not otherwise be possible is passed to allows() for inspection.  If 
  * allows() returns true, the attacking player will be allowed to invade as if

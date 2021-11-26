@@ -7,9 +7,9 @@
 package org2.invade.amoeba
 
 import org2.invade.*
-import org2.invade.model.AbstractMoveVerifier
-import org2.invade.model.Board
+import org2.invade.model.*
 import org2.invade.rules.DefaultMoveVerifier
+import org2.invade.thread.GameThread
 import java.util.*
 
 class HeroicResistanceLeader(private val unitCost: Int) : AbstractAmoebaCard("Heroic Resistance Leader") {

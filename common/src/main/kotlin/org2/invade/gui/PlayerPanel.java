@@ -6,7 +6,7 @@
 
 package org2.invade.gui;
 
-import org2.invade.Player;
+import org2.invade.model.Player;
 
 /**
  *

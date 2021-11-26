@@ -5,7 +5,7 @@
  */
 package org2.invade.commandcards
 
-import org2.invade.WindowCenteringUtility
+import org2.invade.gui.WindowCenteringUtility
 import java.awt.*
 import java.awt.event.ActionEvent
 import javax.swing.*

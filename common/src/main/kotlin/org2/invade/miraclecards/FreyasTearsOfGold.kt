@@ -7,8 +7,8 @@
 package org2.invade.miraclecards
 
 import org2.invade.model.Board
-import org2.invade.EndGameException
-import org2.invade.GameThread
+import org2.invade.model.EndGameException
+import org2.invade.thread.GameThread
 
 class FreyasTearsOfGold(private val strength: Int) : MagicCard("Freya's Tears of Gold") {
     @Throws(EndGameException::class)

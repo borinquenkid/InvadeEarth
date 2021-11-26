@@ -8,7 +8,7 @@ package org2.invade.agents
 
 import org.jdom.Element
 import org2.invade.model.Board
-import org2.invade.InvalidXMLException
+import org2.invade.model.InvalidXMLException
 import org2.invade.XMLHandler
 import java.util.ArrayList
 

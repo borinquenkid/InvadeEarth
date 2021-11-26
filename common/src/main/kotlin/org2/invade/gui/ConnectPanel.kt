@@ -7,8 +7,8 @@ package org2.invade.gui
 
 import org.jdesktop.layout.GroupLayout
 import org.jdesktop.layout.LayoutStyle
-import org2.invade.ConnectionListener
-import org2.invade.HasClient
+import org2.invade.model.ConnectionListener
+import org2.invade.model.HasClient
 import org2.invade.gameserver.Client
 import java.awt.BorderLayout
 import java.awt.Dimension

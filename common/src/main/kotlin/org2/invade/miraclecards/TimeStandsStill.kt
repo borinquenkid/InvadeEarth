@@ -8,8 +8,8 @@ package org2.invade.miraclecards
 
 import org2.invade.model.AutomaticCard
 import org2.invade.model.Board
-import org2.invade.EndGameException
-import org2.invade.GameThread
+import org2.invade.model.EndGameException
+import org2.invade.thread.GameThread
 import org2.invade.rules.GodstormRules.Companion.checkForBlock
 
 class TimeStandsStill(powerUpCost: Int, strength: Int) : WarCard(powerUpCost, "Time Stands Still"), AutomaticCard {

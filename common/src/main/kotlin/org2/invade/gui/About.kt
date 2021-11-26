@@ -5,7 +5,6 @@
  */
 package org2.invade.gui
 
-import org2.invade.WindowCenteringUtility
 import java.awt.*
 import java.awt.event.ActionEvent
 import java.util.*

@@ -7,7 +7,11 @@
 package org2.invade.rules
 
 import org2.invade.*
+import org2.invade.gui.MapIcon
 import org2.invade.model.Board
+import org2.invade.model.PlayableDeck
+import org2.invade.model.Player
+import org2.invade.model.SpecialUnit
 import java.util.ArrayList
 import javax.swing.Icon
 

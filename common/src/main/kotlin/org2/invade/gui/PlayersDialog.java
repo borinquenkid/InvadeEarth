@@ -12,7 +12,7 @@ import org2.invade.*;
 import org2.invade.agents.Agent;
 import org2.invade.agents.BetaAgent;
 import org2.invade.agents.LocalHumanAgent;
-import org2.invade.model.Board;
+import org2.invade.model.*;
 
 import javax.swing.*;
 import java.awt.*;

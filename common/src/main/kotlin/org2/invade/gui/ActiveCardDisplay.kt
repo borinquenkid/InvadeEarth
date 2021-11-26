@@ -7,8 +7,6 @@ package org2.invade.gui
 
 import org2.invade.model.Board
 import org2.invade.model.Card
-import org2.invade.MapCanvas
-import org2.invade.WindowCenteringUtility
 import java.awt.*
 import javax.swing.JDialog
 import javax.swing.JScrollPane

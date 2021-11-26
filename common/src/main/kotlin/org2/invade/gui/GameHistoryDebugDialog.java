@@ -6,8 +6,7 @@
 
 package org2.invade.gui;
 
-import org2.invade.HasGameThread;
-import org2.invade.WindowCenteringUtility;
+import org2.invade.model.HasGameThread;
 
 import javax.swing.*;
 

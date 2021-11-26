@@ -10,6 +10,7 @@ import org2.invade.*
 import org2.invade.model.*
 import org2.invade.rules.AmoebaRules
 import org2.invade.rules.DefaultMoveVerifier
+import org2.invade.thread.GameThread
 import java.util.*
 
 class AmoebaInvasion(private val territoryType: TerritoryType, private val units: Int) : AbstractAmoebaCard(

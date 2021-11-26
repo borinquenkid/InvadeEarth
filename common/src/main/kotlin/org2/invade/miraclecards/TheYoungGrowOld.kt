@@ -6,11 +6,13 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.*
 import org2.invade.miraclecards.Heaven.Companion.getHeaven
 import org2.invade.model.AutomaticCard
 import org2.invade.model.Board
+import org2.invade.model.EndGameException
+import org2.invade.model.TerritoryType
 import org2.invade.rules.GodstormRules.Companion.checkForBlock
+import org2.invade.thread.GameThread
 
 class TheYoungGrowOld(powerUpCost: Int) : DeathCard(powerUpCost, "The Young Grow Old"), AutomaticCard {
     @Throws(EndGameException::class)

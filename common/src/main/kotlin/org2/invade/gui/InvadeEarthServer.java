@@ -7,9 +7,7 @@
 package org2.invade.gui;
 
 import com.retrogui.dualrpc.server.ServerNotRunningException;
-import org2.invade.ServerListHandler;
-import org2.invade.SoundDriver;
-import org2.invade.WindowCenteringUtility;
+import org2.invade.gameserver.ServerListHandler;
 import org2.invade.gameserver.Server;
 import org2.invade.gameserver.ServerHandler;
 

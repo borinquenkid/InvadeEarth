@@ -6,7 +6,7 @@
  */
 package org2.invade.agents
 
-import org2.invade.Territory
+import org2.invade.model.Territory
 import java.util.*
 
 /**

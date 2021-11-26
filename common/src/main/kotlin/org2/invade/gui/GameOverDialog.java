@@ -13,9 +13,10 @@ import java.util.Comparator;
 import java.util.List;
 import javax.swing.table.DefaultTableModel;
 
-import org2.invade.*;
 import org2.invade.model.Board;
 import org2.invade.model.CommonBoardMethods;
+import org2.invade.model.Player;
+import org2.invade.model.TerritoryType;
 import org2.invade.rules.GodstormRules;
 
 /**

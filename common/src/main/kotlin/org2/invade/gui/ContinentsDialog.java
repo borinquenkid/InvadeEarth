@@ -7,8 +7,7 @@
 package org2.invade.gui;
 
 import org2.invade.model.Board;
-import org2.invade.Continent;
-import org2.invade.WindowCenteringUtility;
+import org2.invade.model.Continent;
 
 import java.awt.Color;
 import javax.swing.DefaultListModel;

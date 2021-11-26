@@ -6,14 +6,10 @@
  */
 package org2.invade.agents
 
-import org2.invade.*
-
 import org2.invade.commandcards.*
 import org2.invade.commandcards.InvadeEarth
 import org2.invade.miraclecards.*
-import org2.invade.model.AutomaticCard
-import org2.invade.model.Board
-import org2.invade.model.Card
+import org2.invade.model.*
 import org2.invade.rules.ClassicRules
 import org2.invade.rules.DefaultRules
 import org2.invade.rules.GodstormRules

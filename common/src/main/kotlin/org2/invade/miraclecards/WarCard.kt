@@ -7,7 +7,7 @@
 package org2.invade.miraclecards
 
 import org2.invade.model.Board
-import org2.invade.TurnMode
+import org2.invade.model.TurnMode
 import org2.invade.rules.GodstormRules
 
 abstract class WarCard(powerUpCost: Int, name: String?) : AbstractMiracleCard(GodstormRules.WAR, powerUpCost, name) {

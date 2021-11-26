@@ -8,7 +8,7 @@ package org2.invade.agents
 
 import org2.invade.model.Board
 import org2.invade.SpecialMove
-import org2.invade.TurnMode
+import org2.invade.model.TurnMode
 
 /* LazyAgent plays an END_MOVE or ACKNOWLEDGE whenever possible and declares or 
  * moves the default Force in an invasion or free move.  Turn modes that 

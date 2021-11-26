@@ -6,9 +6,8 @@
 package org2.invade.gui
 
 import org.jdesktop.layout.GroupLayout
-import org2.invade.ConnectionListener
-import org2.invade.HasClient
-import org2.invade.WindowCenteringUtility
+import org2.invade.model.ConnectionListener
+import org2.invade.model.HasClient
 import javax.swing.JDialog
 import java.awt.event.WindowAdapter
 import java.awt.Dimension

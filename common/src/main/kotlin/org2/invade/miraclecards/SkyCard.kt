@@ -7,8 +7,8 @@
 package org2.invade.miraclecards
 
 import org2.invade.model.Board
-import org2.invade.TerritoryType
-import org2.invade.TurnMode
+import org2.invade.model.TerritoryType
+import org2.invade.model.TurnMode
 import org2.invade.rules.GodstormRules
 
 abstract class SkyCard(powerUpCost: Int, name: String?) : AbstractMiracleCard(GodstormRules.SKY, powerUpCost, name) {

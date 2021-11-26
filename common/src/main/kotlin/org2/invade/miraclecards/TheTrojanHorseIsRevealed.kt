@@ -6,11 +6,11 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.*
 import org2.invade.miraclecards.Heaven.Companion.getHeaven
-import org2.invade.model.Board
+import org2.invade.model.*
 import org2.invade.rules.DefaultMoveVerifier
 import org2.invade.rules.GodstormRules.Companion.checkForBlock
+import org2.invade.thread.GameThread
 
 class TheTrojanHorseIsRevealed(powerUpCost: Int, private val strength: Int) :
     DeathCard(powerUpCost, "The Trojan Horse Is Revealed") {

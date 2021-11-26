@@ -6,8 +6,6 @@
 
 package org2.invade.gui;
 
-import org2.invade.WindowCenteringUtility;
-
 import java.awt.Frame;
 
 /**

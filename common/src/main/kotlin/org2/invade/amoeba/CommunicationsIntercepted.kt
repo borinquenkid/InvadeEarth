@@ -7,9 +7,9 @@
 package org2.invade.amoeba
 
 import org2.invade.model.Board
-import org2.invade.EndGameException
-import org2.invade.GameThread
-import org2.invade.Territory
+import org2.invade.model.EndGameException
+import org2.invade.thread.GameThread
+import org2.invade.model.Territory
 import java.util.*
 
 class CommunicationsIntercepted : AbstractAmoebaCard("Communications Intercepted") {

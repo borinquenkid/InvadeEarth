@@ -8,6 +8,9 @@ package org2.invade.miraclecards
 
 import org2.invade.*
 import org2.invade.model.Board
+import org2.invade.model.EndGameException
+import org2.invade.model.TurnMode
+import org2.invade.thread.GameThread
 
 class TheTreeOfLife : MagicCard("The Tree of Life") {
     @Throws(EndGameException::class)

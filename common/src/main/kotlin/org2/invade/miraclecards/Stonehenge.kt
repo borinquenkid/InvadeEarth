@@ -7,7 +7,7 @@
 package org2.invade.miraclecards
 
 import org2.invade.model.Board
-import org2.invade.EconomicCard
+import org2.invade.model.EconomicCard
 
 class Stonehenge : MagicCard("Stonehenge"), EconomicCard {
     override fun getCardPriceChange(board: Board): Int {

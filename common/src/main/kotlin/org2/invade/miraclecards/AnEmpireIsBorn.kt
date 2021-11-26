@@ -6,13 +6,10 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.*
-import org2.invade.model.AutomaticCard
-import org2.invade.model.Board
-import org2.invade.model.CommonBoardEvents
-import org2.invade.model.CommonBoardMethods
+import org2.invade.model.*
 import org2.invade.rules.GodstormRules.Companion.checkForBlock
 import org2.invade.rules.GodstormRules
+import org2.invade.thread.GameThread
 import kotlin.Throws
 
 class AnEmpireIsBorn(powerUpCost: Int) : WarCard(powerUpCost, "An Empire is Born"), AutomaticCard {

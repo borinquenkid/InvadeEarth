@@ -8,8 +8,9 @@ package org2.invade.gui;
 
 import javax.swing.DefaultListModel;
 
-import org2.invade.*;
-import org2.invade.rules.DefaultRules;
+import org2.invade.model.Force;
+import org2.invade.model.SpecialUnit;
+import org2.invade.model.Territory;
 
 /**
  *

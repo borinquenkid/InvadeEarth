@@ -9,7 +9,6 @@ import com.retrogui.dualrpc.client.DualRpcClient
 import com.retrogui.dualrpc.client.AbstractClientRpcHandler
 import kotlin.jvm.Synchronized
 import com.retrogui.dualrpc.common.CallException
-import org2.invade.NetworkMessageListener
 
 /**
  *

@@ -10,6 +10,7 @@ import org2.invade.*
 import org2.invade.classic.BonusCard.Companion.getBonusCards
 import org2.invade.classic.BonusCard
 import org2.invade.model.*
+import org2.invade.thread.GameThread
 import java.util.*
 import kotlin.Throws
 

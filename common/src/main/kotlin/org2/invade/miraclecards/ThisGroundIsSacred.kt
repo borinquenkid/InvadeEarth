@@ -6,11 +6,9 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.*
-import org2.invade.model.AutomaticCard
-import org2.invade.model.BlockInvasion
-import org2.invade.model.Board
+import org2.invade.model.*
 import org2.invade.rules.GodstormRules.Companion.checkForBlock
+import org2.invade.thread.GameThread
 
 class ThisGroundIsSacred(powerUpCost: Int) : SkyCard(powerUpCost, "This Ground is Sacred"), BlockInvasion,
     AutomaticCard {

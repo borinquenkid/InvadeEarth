@@ -7,8 +7,10 @@
 package org2.invade.rules
 
 import org2.invade.*
+import org2.invade.gui.MapIcon
 import org2.invade.miraclecards.*
 import org2.invade.model.*
+import org2.invade.thread.GameThread
 import java.awt.Color
 import java.util.*
 import javax.swing.Icon

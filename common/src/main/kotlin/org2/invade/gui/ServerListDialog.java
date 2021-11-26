@@ -6,8 +6,7 @@
 
 package org2.invade.gui;
 
-import org2.invade.ServerListHandler;
-import org2.invade.WindowCenteringUtility;
+import org2.invade.gameserver.ServerListHandler;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;

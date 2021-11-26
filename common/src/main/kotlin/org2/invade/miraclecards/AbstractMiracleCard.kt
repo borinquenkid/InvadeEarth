@@ -6,7 +6,7 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.SpecialUnit
+import org2.invade.model.SpecialUnit
 import org2.invade.commandcards.AbstractCommandCard
 
 abstract class AbstractMiracleCard(requiredUnit: SpecialUnit?, powerUpCost: Int, name: String?) :

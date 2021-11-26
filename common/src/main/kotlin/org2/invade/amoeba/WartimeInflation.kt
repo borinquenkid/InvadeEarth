@@ -6,10 +6,12 @@
  */
 package org2.invade.amoeba
 
-import org2.invade.*
 import org2.invade.commandcards.AbstractCommandCard
 import org2.invade.model.Board
+import org2.invade.model.EconomicCard
+import org2.invade.model.EndGameException
 import org2.invade.rules.DefaultRules
+import org2.invade.thread.GameThread
 import kotlin.Throws
 
 class WartimeInflation(costShift: Int) : AbstractCommandCard(DefaultRules.DIPLOMAT, 0, "Wartime Inflation"),
