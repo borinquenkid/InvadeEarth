@@ -44,7 +44,7 @@ class TheTrojanHorseIsRevealed(powerUpCost: Int, private val strength: Int) :
             }
         }
         val territory = gameThread.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         val effect = board.random.nextInt(strength) + 1
         board.sendMessage(
             "The Trojan Horse is revealed in " + territory.name

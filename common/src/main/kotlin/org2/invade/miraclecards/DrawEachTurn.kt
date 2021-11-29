@@ -15,7 +15,7 @@ class DrawEachTurn(name: String?, private val drawType: PlayableDeck) : MagicCar
     @Throws(EndGameException::class)
     override fun doAtTurnStart(board: Board, gameThread: GameThread) {
         if (!drawType.cards.isEmpty()) {
-            player?.cards?.add(drawType.draw())
+            player?.cards?.add(drawType.draw()!!)
         }
     }
 

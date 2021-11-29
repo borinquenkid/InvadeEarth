@@ -21,8 +21,13 @@ import javax.swing.JList
 class PlayableDeck : Deck<Card?>() {
     var isDeckDisabled = false
     private var price = 1
-    var requiredUnit: SpecialUnit? = null
-        private set
+    private var _requiredUnit: SpecialUnit? = null
+    var requiredUnit: SpecialUnit?
+        get() = _requiredUnit
+        set(value) {
+            _requiredUnit = value
+            listCellRendererComponent!!.icon = requiredUnit!!.icon
+        }
     var listCellRendererComponent: DefaultListCellRenderer? = null
     fun getPrice(board: Board): Int {
         var extra = 0
@@ -38,10 +43,8 @@ class PlayableDeck : Deck<Card?>() {
         this.price = price
     }
 
-    fun setRequiredUnit(requiredUnit: SpecialUnit) {
-        this.requiredUnit = requiredUnit
-        listCellRendererComponent!!.icon = requiredUnit.icon
-    }
+
+
 
     override var name: String
         get() = super.name

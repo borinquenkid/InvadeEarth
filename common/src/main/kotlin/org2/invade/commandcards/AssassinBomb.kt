@@ -37,7 +37,7 @@ class AssassinBomb(requiredCommander: SpecialUnit?, powerUpCost: Int) :
 
         }
         val territory = gameThread!!.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         board.defendingTerritory = territory
         board.turnMode = TurnMode.CHOOSE_COMMANDER
         val force = gameThread.take() as Force

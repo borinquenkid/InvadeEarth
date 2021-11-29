@@ -40,7 +40,7 @@ class AssembleMODs
             }
         }
         val territory = gameThread!!.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         territory.force.addRegularUnits(3)
         territory.territoryStatus = Territory.Status.REINFORCED
         SoundDriver.play("armymarch.ogg")

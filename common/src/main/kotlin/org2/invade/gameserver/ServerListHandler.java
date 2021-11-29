@@ -10,7 +10,7 @@ package org2.invade.gameserver;
 import org.jdom.Document;
 import org.jdom.Element;
 import org.jdom.Namespace;
-import org2.invade.XMLHandler;
+import org2.invade.model.XMLHandler;
 import org2.invade.gui.InvadeEarth;
 
 import java.io.*;

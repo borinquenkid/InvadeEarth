@@ -10,7 +10,7 @@ import org2.invade.model.Board
 
 /* For cards that alter global values such as the price of cards. */
 interface EconomicCard {
-    fun getCardPriceChange(board: Board?): Int
-    fun getCardPowerUpChange(board: Board?): Int
-    fun getBidChange(board: Board?): Int
+    fun getCardPriceChange(board: Board): Int
+    fun getCardPowerUpChange(board: Board): Int
+    fun getBidChange(board: Board): Int
 }

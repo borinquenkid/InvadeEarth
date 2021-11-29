@@ -55,7 +55,7 @@ class TheSirenCalls(powerUpCost: Int) : WarCard(powerUpCost, "The Siren Calls") 
             }
         }
         val to = gameThread.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         board.sendMessage(
             "Forces in " + from.name + " and " + to.name
                     + " are swapped"

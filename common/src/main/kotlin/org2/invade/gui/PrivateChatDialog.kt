@@ -5,7 +5,8 @@
  */
 package org2.invade.gui
 
-import org2.invade.PrivateChatDialogListener
+
+import org2.invade.model.PrivateChatDialogListener
 import java.awt.*
 import javax.swing.JDialog
 import javax.swing.JPanel

@@ -60,7 +60,7 @@ class TheTempleFalls(powerUpCost: Int) : WarCard(powerUpCost, "The Temple Falls"
             }
         }
         val to = gameThread.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         if (checkForBlock(board, gameThread)) {
             return
         }

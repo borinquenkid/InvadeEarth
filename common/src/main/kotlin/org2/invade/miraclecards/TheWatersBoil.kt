@@ -53,7 +53,7 @@ class TheWatersBoil(powerUpCost: Int) : DeathCard(powerUpCost, "The Waters Boil"
             }
         }
         val to = gameThread.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         board.sendMessage(
             "A maelstrom arises between " + from.name
                     + " and " + to.name

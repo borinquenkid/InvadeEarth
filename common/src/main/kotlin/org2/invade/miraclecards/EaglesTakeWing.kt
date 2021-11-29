@@ -45,7 +45,7 @@ class EaglesTakeWing(powerUpCost: Int) : WarCard(powerUpCost, "Eagles Take Wing"
             }
         }
         val to = gameThread.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         board.attackingTerritory = from
         board.defendingTerritory = to
         board.turnMode = TurnMode.COMPLETE_FREE_MOVE

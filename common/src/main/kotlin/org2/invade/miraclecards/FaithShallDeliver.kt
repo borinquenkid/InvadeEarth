@@ -34,7 +34,7 @@ class FaithShallDeliver(powerUpCost: Int, private val strength: Int) : WarCard(p
         val deck = gameThread.take() as PlayableDeck
         var i = 0
         while (i < strength && !deck.cards.isEmpty()) {
-            board.currentPlayer.cards.add(deck.draw())
+            board.currentPlayer.cards.add(deck.draw()!!)
             ++i
         }
     }

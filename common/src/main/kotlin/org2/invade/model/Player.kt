@@ -25,7 +25,7 @@ open class Player(name: String, color: Color) {
     var name: String
     var energy: Int
     var agent: Agent
-    val cards: List<Card>
+    val cards: MutableList<Card>
     var bonusPoints: Int
     var freeMoves: Int
     var sessionID: Long

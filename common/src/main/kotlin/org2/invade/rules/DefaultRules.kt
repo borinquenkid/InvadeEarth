@@ -303,7 +303,7 @@ open class DefaultRules : ClassicRules() {
 
         @Throws(EndGameException::class)
         fun placeBids() {
-            val choices: MutableList<PlayerChoice?> = ArrayList()
+            val choices: MutableList<PlayerChoice> = ArrayList()
             board!!.turnMode = TurnMode.BID
             for (player in board!!.livingPlayers) {
                 board!!.currentPlayer = player
@@ -362,7 +362,9 @@ open class DefaultRules : ClassicRules() {
                     + CommonBoardMethods.getContinentBonuses(board, board!!.currentPlayer))
             player.addEnergy(supply)
             player.reinforcements!!.addRegularUnits(supply)
-            board!!.sendMessage(player.name + " receives " + supply + " units and " + currencyName!!.toLowerCase())
+            board!!.sendMessage(
+                player.name + " receives " + supply + " units and " + currencyName.toString()!!.toLowerCase()
+            )
 
             // Space stations generate one unit per turn
             for (territory in board!!.territories) {
@@ -405,7 +407,7 @@ open class DefaultRules : ClassicRules() {
                 val deck = taken as PlayableDeck
                 board!!.sendMessage(board!!.currentPlayer.name + " buys a " + deck)
                 board!!.currentPlayer.addEnergy(-deck.getPrice(board))
-                board!!.currentPlayer.cards.add(deck.draw())
+                board!!.currentPlayer.cards.add(deck.draw()!!)
                 ++i
             }
         }
@@ -447,15 +449,9 @@ open class DefaultRules : ClassicRules() {
         return false
     }
 
-    @SuppressedProperty
-    override fun getCurrencyName(): String? {
-        return "Energy"
-    }
+    override var currencyName: String? = "Energy"
+    override var turnName: String = "Year"
 
-    @SuppressedProperty
-    override fun getTurnName(): String {
-        return "Year"
-    }
 
     companion object {
         @JvmField
@@ -468,6 +464,7 @@ open class DefaultRules : ClassicRules() {
             TerritoryType.LAND.color, true, true, false, 1, -1, -1,
             "land.png"
         )
+
         @JvmField
         val DIPLOMAT = SpecialUnit(
             "Diplomat", 3, Color(0, 96, 64),
@@ -494,6 +491,6 @@ open class DefaultRules : ClassicRules() {
         endYear = 5
         contestedTerritoriesNeeded = 3
         isAcknowledgeInvasions = true
-        isAllowLongFreeMoves = true
+        allowLongFreeMoves = true
     }
 }

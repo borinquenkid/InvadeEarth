@@ -71,7 +71,7 @@ open class BetaAgent : RandomAgent() {
             } else if (board.turnMode == TurnMode.REINFORCEMENTS || board.turnMode == TurnMode.EVEN_REINFORCEMENTS) {
                 // Use normal evaluation of territories except with special units
                 // Attempt to place special units in highly populated territories
-                val force = currentPlayer.reinforcements.oneUnit
+                val force = currentPlayer.reinforcements!!.oneUnit
                 val territories: List<Territory?> = evaluate(board).territories
                 if (force.getRegularUnits() <= 0) {
                     // Sort territories so that those with the most units are first
@@ -192,7 +192,7 @@ open class BetaAgent : RandomAgent() {
                 }
             } else if (board.turnMode == TurnMode.BUY_UNITS) {
                 if (currentPlayer.energy >= minEnergyForUnitPurchase) {
-                    val units: List<SpecialUnit?> = ArrayList(board.rules.unitsForPurchase)
+                    val units: List<SpecialUnit?> = ArrayList(board.rules.getUnitsForPurchase())
                     Collections.shuffle(units)
                     for (unit in units) {
                         if (board.moveVerifier.isLegal(board, unit)

@@ -53,7 +53,7 @@ open class YourIdolIsFalse : SkyCard {
             }
         }
         val force = gameThread.take() as Force
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         board.defendingTerritory = defending
         return force
     }

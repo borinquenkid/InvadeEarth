@@ -54,7 +54,7 @@ open class RandomAgent : LazyRandomAgent() {
             }
         } else if (board.turnMode == TurnMode.BUY_UNITS) {
             val units: List<SpecialUnit?> = ArrayList(
-                board.rules.unitsForPurchase
+                board.rules.getUnitsForPurchase()
             )
             Collections.shuffle(units)
             for (unit in units) {

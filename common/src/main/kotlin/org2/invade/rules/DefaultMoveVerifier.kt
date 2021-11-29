@@ -37,18 +37,18 @@ open class DefaultMoveVerifier : AbstractMoveVerifier() {
             val territory = duple!!.territory
             val force = duple.force
             verify(
-                territory.owner === board.currentPlayer,
+                territory!!.owner === board.currentPlayer,
                 REINFORCE_FRIENDLY
             )
             verify(
-                !force.specialUnits.contains(DefaultRules.SPACE_STATION)
-                        || territory.type == TerritoryType.LAND, SPACE_STATION_PLACEMENT
+                !force!!.specialUnits.contains(DefaultRules.SPACE_STATION)
+                        || territory!!.type == TerritoryType.LAND, SPACE_STATION_PLACEMENT
             )
             /* Verify that this move will not cause the selected territory
              * to have too many units of a particular type */run {
                 val temp = Force()
-                temp.add(force)
-                temp.add(territory.force)
+                temp.add(force!!)
+                temp.add(territory!!.force)
                 for (special in temp.specialUnits) {
                     verify(
                         special.maxPerTerritory < 0
@@ -59,26 +59,26 @@ open class DefaultMoveVerifier : AbstractMoveVerifier() {
             }
             if (board.turnMode == TurnMode.EVEN_REINFORCEMENTS) {
                 verify(
-                    force.size <= board.numberToPlace,
+                    force!!.size <= board.numberToPlace,
                     WRONG_NUMBER_OF_UNITS
                 )
             }
         } else if (board.turnMode == TurnMode.DECLARE_INVASIONS) {
             if (!checkForSentinel(SpecialMove.END_MOVE, move!!)) {
                 val duple = move as TerritoryDuple?
-                verifyInvasion(board, duple!!.first, duple.second)
+                verifyInvasion(board, duple!!.first!!, duple.second!!)
             }
         } else if (board.turnMode == TurnMode.DECLARE_FREE_MOVES) {
             if (!checkForSentinel(SpecialMove.END_MOVE, move!!)) {
                 val duple = move as TerritoryDuple?
-                verifyIsFriendly(duple!!.first, board.currentPlayer)
-                verifyIsFriendly(duple.second, board.currentPlayer)
+                verifyIsFriendly(duple!!.first!!, board.currentPlayer)
+                verifyIsFriendly(duple.second!!, board.currentPlayer)
                 verify(
-                    duple.first.force.mobileForce.size > 1,
+                    duple.first!!.force.mobileForce.size > 1,
                     NOT_ENOUGH_UNITS
                 )
                 verify(
-                    board.canFreeMove(duple.first, duple.second),
+                    board.canFreeMove(duple.first!!, duple.second!!),
                     FREE_MOVE_NOT_PERMITTED
                 )
             }

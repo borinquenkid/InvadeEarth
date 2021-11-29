@@ -38,7 +38,7 @@ class ParadiseIsLost(powerUpCost: Int) : DeathCard(powerUpCost, "Paradise is Los
             }
         }
         val old = gameThread.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         var newPlague: Territory? = null
         val discardThese: MutableList<Territory?> = ArrayList()
         while (newPlague == null) {

@@ -6,8 +6,7 @@
  */
 package org2.invade.model
 
-import org2.invade.MoveVerifier
-import org2.invade.SpecialMove
+
 
 abstract class AbstractMoveVerifier : MoveVerifier {
     @Throws(IllegalMoveException::class)

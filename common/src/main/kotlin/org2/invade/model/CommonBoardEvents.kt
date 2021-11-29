@@ -23,7 +23,7 @@ object CommonBoardEvents {
         val starting = Force()
         starting.addRegularUnits(count)
         for (player in board.players) {
-            player.reinforcements.add(starting)
+            player.reinforcements!!.add(starting)
         }
     }
 
@@ -107,12 +107,12 @@ object CommonBoardEvents {
     @Throws(EndGameException::class)
     fun placeReinforcements(board: Board, gameThread: GameThread) {
         board.turnMode = TurnMode.REINFORCEMENTS
-        while (!board.currentPlayer.reinforcements.isEmpty) {
+        while (!board.currentPlayer.reinforcements!!.isEmpty) {
             val duple = gameThread.take() as ForcePlacement
             val territory = duple.territory
             val force = duple.force
-            board.currentPlayer.reinforcements.subtract(force)
-            territory.force.add(force)
+            board.currentPlayer.reinforcements!!.subtract(force!!)
+            territory!!.force.add(force!!)
         }
     }
 

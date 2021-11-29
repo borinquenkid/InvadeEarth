@@ -47,7 +47,7 @@ class Reinforcements(requiredCommander: SpecialUnit?, powerUpCost: Int, private 
             territory.force.addRegularUnits(1)
             chosen.add(territory)
         }
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
     }
 
     override val descriptionString: String

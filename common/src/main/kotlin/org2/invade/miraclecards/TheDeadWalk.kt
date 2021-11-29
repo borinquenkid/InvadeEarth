@@ -46,7 +46,7 @@ class TheDeadWalk(powerUpCost: Int, private val strength: Int) : DeathCard(power
             }
         }
         val to = gameThread.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         board.attackingTerritory = from
         board.defendingTerritory = to
         board.turnMode = TurnMode.COMPLETE_FREE_MOVE

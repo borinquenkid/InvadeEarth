@@ -178,9 +178,9 @@ open class ClassicRules : AbstractRules() {
                     val duple = gameThread!!.take() as ForcePlacement
                     val territory = duple.territory
                     val force = duple.force
-                    board!!.currentPlayer.reinforcements!!.subtract(force)
-                    territory.force.add(force)
-                    board!!.numberToPlace = board!!.numberToPlace - force.size
+                    board!!.currentPlayer.reinforcements!!.subtract(force!!)
+                    territory!!.force.add(force!!)
+                    board!!.numberToPlace = board!!.numberToPlace - force!!.size
                 }
                 board!!.nextPlayer()
             }
@@ -212,7 +212,7 @@ open class ClassicRules : AbstractRules() {
             if (taken !== SpecialMove.END_MOVE) {
                 val deck = taken as PlayableDeck
                 board!!.sendMessage(board!!.currentPlayer.name + " draws a " + deck)
-                board!!.currentPlayer.cards.add(deck.draw())
+                board!!.currentPlayer.cards.add(deck.draw()!!)
             }
         }
 
@@ -430,7 +430,8 @@ open class ClassicRules : AbstractRules() {
                 } else if (taken is Card) {
                     taken.play(board!!, gameThread!!)
                 } else {
-                    if (freeMove((taken as TerritoryDuple).first, taken.second)) {
+                    val territoryDuple = taken as TerritoryDuple
+                    if (freeMove(territoryDuple.first!!, taken.second!!)) {
                         ++i
                     }
                 }

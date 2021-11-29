@@ -39,7 +39,7 @@ class AlienDevastation(private val territoryType: TerritoryType) : AbstractAmoeb
                         }
                     }
                     val territory = gameThread.take() as Territory
-                    board.moveVerifier = board.rules.moveVerifier
+                    board.moveVerifier = board.rules.getMoveVerifier()
                     board.sendMessage("${territory.owner} retreats to ${territory.name}")
                     territory.force.add(invaded.force.mobileForce)
                 }

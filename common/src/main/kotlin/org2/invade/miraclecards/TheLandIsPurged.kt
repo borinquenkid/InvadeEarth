@@ -37,7 +37,7 @@ class TheLandIsPurged(powerUpCost: Int) : WarCard(powerUpCost, "The Land Is Purg
             }
         }
         val territory = gameThread.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         board.sendMessage(territory.name + " is purged")
         if (checkForBlock(board, gameThread)) {
             return

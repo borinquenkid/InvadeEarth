@@ -36,7 +36,7 @@ open class HeroesAreBorn @JvmOverloads constructor(
             }
         }
         val territory = gameThread!!.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         board.sendMessage(territory.name + " received reinforcements")
         if (checkForBlock(board, gameThread)) {
             return

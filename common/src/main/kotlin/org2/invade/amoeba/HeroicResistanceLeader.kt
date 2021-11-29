@@ -51,7 +51,7 @@ class HeroicResistanceLeader(private val unitCost: Int) : AbstractAmoebaCard("He
             }
             val `object` = gameThread.take()
             val unit = if (`object` is SpecialUnit) `object` else units[0]
-            board.moveVerifier = board.rules.moveVerifier
+            board.moveVerifier = board.rules.getMoveVerifier()
             board.sendMessage("A " + unit + " rises up in " + territory.name)
             territory.force.addRegularUnits(-unitCost)
             territory.force.specialUnits.add(unit)
@@ -70,7 +70,7 @@ class HeroicResistanceLeader(private val unitCost: Int) : AbstractAmoebaCard("He
 
     fun getCandidateUnits(board: Board): List<SpecialUnit> {
         val result: MutableList<SpecialUnit> = ArrayList()
-        for (special in board.rules.unitsForPurchase) {
+        for (special in board.rules.getUnitsForPurchase()) {
             if ((special.maxOwnable < 0
                         || board.getUnitCount(board.currentPlayer, special) < special.maxOwnable)
                 && (special.maxTotal < 0

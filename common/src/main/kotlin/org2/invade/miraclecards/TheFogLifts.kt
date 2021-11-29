@@ -36,7 +36,7 @@ class TheFogLifts(powerUpCost: Int, private val strength: Int) : SkyCard(powerUp
             }
         }
         val moveFrom = gameThread.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         board.attackingTerritory = moveFrom
         board.turnMode = TurnMode.COMPLETE_FREE_MOVE
         val force = gameThread.take() as Force

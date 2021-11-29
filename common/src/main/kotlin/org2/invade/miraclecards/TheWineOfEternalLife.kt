@@ -13,7 +13,7 @@ import org2.invade.thread.GameThread
 class TheWineOfEternalLife(private val strength: Int) : MagicCard("The Wine of Eternal Life") {
     @Throws(EndGameException::class)
     override fun doAtTurnStart(board: Board, gameThread: GameThread) {
-        board!!.currentPlayer.reinforcements.addRegularUnits(strength)
+        board!!.currentPlayer.reinforcements!!.addRegularUnits(strength)
     }
 
     override val descriptionString: String

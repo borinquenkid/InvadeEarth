@@ -8,10 +8,7 @@ package org2.invade.rules
 
 import org2.invade.*
 import org2.invade.gui.MapIcon
-import org2.invade.model.Board
-import org2.invade.model.PlayableDeck
-import org2.invade.model.Player
-import org2.invade.model.SpecialUnit
+import org2.invade.model.*
 import java.util.ArrayList
 import javax.swing.Icon
 
@@ -20,32 +17,15 @@ import javax.swing.Icon
  * @author Jonathan Crosmer
  */
 abstract class AbstractRules : Rules {
-    private var maxAttackDice = 3
-    private var maxDefenseDice = 2
-    private var allowLongFreeMoves = false
-    override fun getMaxAttackDice(): Int {
-        return maxAttackDice
-    }
+    override var maxAttackDice = 3
+    override var maxDefenseDice = 2
+    override var allowLongFreeMoves = false
+    override var currencyName:String? = null
+    override var turnName = "Turn"
+    override var devastatedIcon =  MapIcon.DEVASTATION_MARKER
 
-    fun setMaxAttackDice(maxAttackDice: Int) {
-        this.maxAttackDice = maxAttackDice
-    }
 
-    override fun getMaxDefenseDice(): Int {
-        return maxDefenseDice
-    }
 
-    fun setMaxDefenseDice(maxDefenseDice: Int) {
-        this.maxDefenseDice = maxDefenseDice
-    }
-
-    override fun isAllowLongFreeMoves(): Boolean {
-        return allowLongFreeMoves
-    }
-
-    fun setAllowLongFreeMoves(allowLongFreeMoves: Boolean) {
-        this.allowLongFreeMoves = allowLongFreeMoves
-    }
 
     override fun getStartingDecks(board: Board): List<PlayableDeck> {
         return ArrayList()
@@ -60,11 +40,11 @@ abstract class AbstractRules : Rules {
     }
 
     override fun getUnitsUsed(): List<SpecialUnit> {
-        return unitsForPurchase
+        return getUnitsForPurchase()
     }
 
     override fun getUnitWithName(name: String): SpecialUnit {
-        for (unit in unitsUsed) {
+        for (unit in getUnitsUsed()) {
             if (unit.toString() == name) {
                 return unit
             }
@@ -72,19 +52,10 @@ abstract class AbstractRules : Rules {
         return SpecialUnit.UNKNOWN
     }
 
-    override fun getCurrencyName(): String? {
-        return null
-    }
 
-    override fun getTurnName(): String {
-        return "Turn"
-    }
 
     override fun canAcknowledge(board: Board, player: Player): Boolean {
         return true
     }
 
-    override fun getDevastatedIcon(): Icon {
-        return MapIcon.DEVASTATION_MARKER
-    }
 }

@@ -50,7 +50,7 @@ class OnlyAshRemains(powerUpCost: Int) : WarCard(powerUpCost, "Only Ash Remains"
             }
         }
         val card = gameThread.take() as Card
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         board.currentPlayer.cards.clear()
         board.currentPlayer.cards.addAll(myCards)
         board.sendMessage(board.currentPlayer.toString() + " destroys " + card.toString())

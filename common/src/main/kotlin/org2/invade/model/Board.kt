@@ -22,7 +22,7 @@ class Board {
     var rules: Rules = DefaultRules()
         set(rules) {
             field = rules
-            moveVerifier = rules.moveVerifier
+            moveVerifier = rules.getMoveVerifier()!!
         }
     var year = 0
     var turnMode = TurnMode.NONE
@@ -126,7 +126,7 @@ class Board {
             }
         }
         if (player != null) {
-            result += Collections.frequency(player.reinforcements.specialUnits, unitType)
+            result += Collections.frequency(player.reinforcements!!.specialUnits, unitType)
         }
         return result
     }
@@ -152,7 +152,7 @@ class Board {
      * If enough units are available, the result is the transitive closure
      * of the "free move adjacency" relation on the given territory. */
     fun getFreeMoves(from: Territory): Set<Territory> {
-        if (!rules.isAllowLongFreeMoves) {
+        if (!rules.allowLongFreeMoves) {
             return getFreeMoveAdjacent(from)
         }
         val owned = getTerritoriesOwned(from.owner)

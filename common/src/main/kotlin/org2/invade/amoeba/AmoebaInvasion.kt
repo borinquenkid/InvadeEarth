@@ -49,7 +49,7 @@ class AmoebaInvasion(private val territoryType: TerritoryType, private val units
                     }
                     board.moveVerifier = value
                     val territory = gameThread.take() as Territory
-                    board.moveVerifier = board.rules.moveVerifier
+                    board.moveVerifier = board.rules.getMoveVerifier()
                     if (territory != invaded) {
                         board.sendMessage("${territory.owner} retreats to ${territory.name}")
                         territory.force.add(invaded.force.mobileForce)
@@ -74,7 +74,7 @@ class AmoebaInvasion(private val territoryType: TerritoryType, private val units
                 board.attackerDice.clear()
                 for (dieType in board.rules.getAttackDice(
                     attackForce,
-                    board.attackingTerritory, board.defendingTerritory
+                    board.attackingTerritory!!, board.defendingTerritory!!
                 )) {
                     board.attackerDice.add(Die(board.random, DiceType.EIGHT_SIDED))
                 }
@@ -83,9 +83,9 @@ class AmoebaInvasion(private val territoryType: TerritoryType, private val units
                 board.defenderDice.clear()
                 for (dieType in board.rules.getDefenseDice(
                     defenseForce,
-                    board.attackingTerritory, board.defendingTerritory
+                    board.attackingTerritory!!, board.defendingTerritory!!
                 )) {
-                    board.defenderDice.add(Die(board.random, dieType))
+                    board.defenderDice.add(Die(board.random, dieType!!))
                 }
                 Collections.sort(board.defenderDice)
                 Collections.reverse(board.defenderDice)

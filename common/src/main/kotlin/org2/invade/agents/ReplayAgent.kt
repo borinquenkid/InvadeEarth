@@ -9,7 +9,7 @@ package org2.invade.agents
 import org.jdom.Element
 import org2.invade.model.Board
 import org2.invade.model.InvalidXMLException
-import org2.invade.XMLHandler
+import org2.invade.model.XMLHandler
 import java.util.ArrayList
 
 class ReplayAgent : Agent {

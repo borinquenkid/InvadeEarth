@@ -8,7 +8,6 @@ package org2.invade.gui;
 
 import com.retrogui.dualrpc.common.CallException;
 import org.jdom.Document;
-import org2.invade.*;
 import org2.invade.agents.Agent;
 import org2.invade.agents.BetaAgent;
 import org2.invade.agents.LocalHumanAgent;

@@ -40,7 +40,7 @@ class RocketStrike(
             }
         }
         val territory = gameThread!!.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         SoundDriver.play("rocketsdan2.ogg")
         territory.numberToDestroy = Math.min(
             board.random.nextInt(6) + 1,

@@ -38,7 +38,7 @@ class FireRainsDown(powerUpCost: Int) : DeathCard(powerUpCost, "Fire Rains Down"
             }
         }
         val territory = gameThread.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         board.sendMessage("Fire rains down upon " + territory.name)
         if (checkForBlock(board, gameThread)) {
             return

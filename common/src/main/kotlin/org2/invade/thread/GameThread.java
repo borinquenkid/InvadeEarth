@@ -54,7 +54,7 @@ public class GameThread extends Thread {
         }
         synchronized(this) {
             processingEvents = false;
-            notifyAll();
+            this.notifyAll();
         }
     }
     

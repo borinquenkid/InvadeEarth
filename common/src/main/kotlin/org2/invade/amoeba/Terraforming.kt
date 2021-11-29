@@ -32,7 +32,7 @@ class Terraforming : AbstractAmoebaCard("Terraforming") {
             }
         }
         val territory = gameThread.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         board.sendMessage(territory.name + " is restored")
         territory.setDevastated(false, board)
     }

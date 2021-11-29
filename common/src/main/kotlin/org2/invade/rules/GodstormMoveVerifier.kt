@@ -17,12 +17,12 @@ open class GodstormMoveVerifier : DefaultMoveVerifier() {
             val territory = duple!!.territory
             val force = duple.force
             verify(
-                !force.specialUnits.contains(GodstormRules.TEMPLE)
-                        || territory.type == TerritoryType.LAND, TEMPLE_PLACEMENT
+                !force!!.specialUnits.contains(GodstormRules.TEMPLE)
+                        || territory!!.type == TerritoryType.LAND, TEMPLE_PLACEMENT
             )
             verify(
-                territory.type !== TerritoryType.HEAVEN
-                        && territory.type !== TerritoryType.UNDERWORLD,
+                territory!!.type !== TerritoryType.HEAVEN
+                        && territory!!.type !== TerritoryType.UNDERWORLD,
                 NO_UNDERWORLD_REINFORCEMENTS
             )
         } else if (board.turnMode == TurnMode.DECLARE_INVASIONS) {
@@ -30,7 +30,7 @@ open class GodstormMoveVerifier : DefaultMoveVerifier() {
                 val duple = move as TerritoryDuple?
                 val from = duple!!.first
                 val to = duple.second
-                verify(to.type !== TerritoryType.UNDERWORLD, NO_UNDERWORLD_INVASION)
+                verify(to!!.type !== TerritoryType.UNDERWORLD, NO_UNDERWORLD_INVASION)
             }
         }
         super.verifyWithAssumptions(board, move)
@@ -51,7 +51,7 @@ internal class ResurrectionMoveVerifier : GodstormMoveVerifier() {
         if (board!!.turnMode == TurnMode.EVEN_REINFORCEMENTS || board.turnMode == TurnMode.REINFORCEMENTS) {
             val duple = move as ForcePlacement?
             val territory = duple!!.territory
-            verify(territory.force.specialUnits.contains(GodstormRules.TEMPLE), RESURRECT_TO_TEMPLES)
+            verify(territory!!.force.specialUnits.contains(GodstormRules.TEMPLE), RESURRECT_TO_TEMPLES)
         }
         super.verifyWithAssumptions(board, move)
     }
@@ -69,8 +69,8 @@ internal class EmbarkFromHeavenMoveVerifier : DefaultMoveVerifier() {
             val duple = move as ForcePlacement?
             val territory = duple!!.territory
             verify(
-                territory.type === TerritoryType.HEAVEN
-                        || territory.type === TerritoryType.UNDERWORLD, EMBARK_INCORRECT
+                territory!!.type === TerritoryType.HEAVEN
+                        || territory!!.type === TerritoryType.UNDERWORLD, EMBARK_INCORRECT
             )
         }
         super.verifyWithAssumptions(board, move)
@@ -91,15 +91,15 @@ internal class InvadeTheUnderworldMoveVerifier : DefaultMoveVerifier() {
                 val from = duple!!.first
                 val to = duple.second
                 verify(
-                    from.type === TerritoryType.HEAVEN
-                            || from.type === TerritoryType.UNDERWORLD, INVADE_FROM
+                    from!!.type === TerritoryType.HEAVEN
+                            || from!!.type === TerritoryType.UNDERWORLD, INVADE_FROM
                 )
                 verify(
-                    from.type === TerritoryType.UNDERWORLD
-                            || to.force.specialUnits.contains(GodstormRules.GATE),
+                    from!!.type === TerritoryType.UNDERWORLD
+                            || to!!.force.specialUnits.contains(GodstormRules.GATE),
                     INVADE_THROUGH_GATE
                 )
-                verify(to.type === TerritoryType.UNDERWORLD, INVADE_TO)
+                verify(to!!.type === TerritoryType.UNDERWORLD, INVADE_TO)
             }
         }
         super.verifyWithAssumptions(board, move)

@@ -45,7 +45,7 @@ class VisionsBecomeReal(powerUpCost: Int) : WarCard(powerUpCost, "Visions Become
             }
         }
         val target = gameThread.take() as Player
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         val myCards: List<Card> = ArrayList(board.currentPlayer.cards)
         board.currentPlayer.cards.clear()
         board.currentPlayer.cards.addAll(target.cards)
@@ -61,7 +61,7 @@ class VisionsBecomeReal(powerUpCost: Int) : WarCard(powerUpCost, "Visions Become
             }
         }
         val card = gameThread.take() as Card
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         board.currentPlayer.cards.clear()
         board.currentPlayer.cards.addAll(myCards)
         board.sendMessage(

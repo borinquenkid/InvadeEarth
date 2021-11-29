@@ -35,7 +35,7 @@ class Evacuation(requiredCommander: SpecialUnit?, powerUpCost: Int) :
             }
         }
         val territory = gameThread!!.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         val force = board.defendingTerritory!!.force.mobileForce
         territory.force.add(force)
         board.defendingTerritory!!.force.subtract(force)

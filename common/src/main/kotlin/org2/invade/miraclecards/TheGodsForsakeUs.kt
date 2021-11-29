@@ -44,7 +44,7 @@ class TheGodsForsakeUs(powerUpCost: Int) : DeathCard(powerUpCost, "The Gods Fors
             }
         }
         val territory = gameThread.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         board.sendMessage("Plague strikes " + territory.name)
         if (checkForBlock(board, gameThread)) {
             return

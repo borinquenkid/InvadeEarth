@@ -459,7 +459,7 @@ class GodstormRules : DefaultRules() {
                 board!!.sendMessage("Embark from Heaven")
                 board!!.moveVerifier = EmbarkFromHeavenMoveVerifier()
                 CommonBoardEvents.placeReinforcements(board, gameThread)
-                board!!.moveVerifier = moveVerifier
+                board!!.moveVerifier = GodstormMoveVerifier()
             }
         }
 
@@ -468,7 +468,7 @@ class GodstormRules : DefaultRules() {
             board!!.sendMessage("Invade the Underworld")
             board!!.moveVerifier = InvadeTheUnderworldMoveVerifier()
             super.declareInvasions()
-            board!!.moveVerifier = moveVerifier
+            board!!.moveVerifier = GodstormMoveVerifier()
 
             // Return armies (if any) to heaven card
             val player = board!!.currentPlayer
@@ -552,19 +552,11 @@ class GodstormRules : DefaultRules() {
         )
     }
 
-    @SuppressedProperty
-    override fun getCurrencyName(): String? {
-        return "Faith"
-    }
 
-    @SuppressedProperty
-    override fun getTurnName(): String {
-        return "Epoch"
-    }
+    override var currencyName: String? = "Faith"
+    override var turnName: String = "Epoch"
+    override var devastatedIcon = MapIcon.SUNK_MARKER
 
-    override fun getDevastatedIcon(): Icon {
-        return MapIcon.SUNK_MARKER
-    }
 
     companion object {
         @JvmField

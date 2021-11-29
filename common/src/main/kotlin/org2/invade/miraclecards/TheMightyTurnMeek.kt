@@ -40,7 +40,7 @@ class TheMightyTurnMeek(powerUpCost: Int) : YourIdolIsFalse(powerUpCost, "The Mi
             }
         }
         val moveTo = gameThread.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         board.sendMessage(
             force!!.specialUnits[0].toString()
                     + " flees to a temple in " + moveTo.name

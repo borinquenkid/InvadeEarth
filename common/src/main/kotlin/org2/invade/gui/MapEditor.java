@@ -5,7 +5,6 @@
  */
 
 package org2.invade.gui;
-import org2.invade.*;
 import org2.invade.model.*;
 
 import java.awt.Cursor;

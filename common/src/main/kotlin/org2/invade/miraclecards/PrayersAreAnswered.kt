@@ -34,7 +34,7 @@ class PrayersAreAnswered(powerUpCost: Int, private val strength: Int) : WarCard(
             }
         }
         val territory = gameThread.take() as Territory
-        board.moveVerifier = board.rules.moveVerifier
+        board.moveVerifier = board.rules.getMoveVerifier()
         val effect = Math.min(
             board.random.nextInt(strength) + 1,
             territory.force.getRegularUnits()
