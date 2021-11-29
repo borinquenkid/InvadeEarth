@@ -9,14 +9,15 @@ package org.invade.gameserver;
 import com.retrogui.dualrpc.client.DualRpcClient;
 import com.retrogui.dualrpc.client.NotConnectedException;
 import com.retrogui.dualrpc.common.CallException;
+import org.apache.log4j.PropertyConfigurator;
+import org.invade.NetworkMessageListener;
+
 import java.io.IOException;
 import java.net.UnknownHostException;
 import java.security.GeneralSecurityException;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Properties;
-import org.apache.log4j.PropertyConfigurator;
-import org.invade.NetworkMessageListener;
 
 /**
  *
@@ -140,7 +141,7 @@ public class Client {
     }
     
     public Map<Long, String> getAllConnected() throws CallException {
-        return Collections.checkedMap((Map)client.call(Common.SERVER_HANDLER_CLASS_NAME,
+        return Collections.checkedMap((Map) client.call(Common.SERVER_HANDLER_CLASS_NAME,
                 "getAllConnected"), Long.class, String.class);
     }
     

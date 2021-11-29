@@ -108,6 +108,7 @@ object XMLHandler {
         return true
     }
 
+    @JvmStatic
     fun readDocument(file: File?): Document? {
         val `in`: InputStream
         `in` = try {

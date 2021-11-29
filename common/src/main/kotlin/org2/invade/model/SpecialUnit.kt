@@ -30,7 +30,7 @@ class SpecialUnit(
 
     companion object {
         @JvmField
-        val RENDERER: javax.swing.ListCellRenderer<*> = ListCellRenderer()
+        val RENDERER: javax.swing.ListCellRenderer<SpecialUnit> = ListCellRenderer()
         private const val ICON_SIZE = 15
         @JvmField
         val UNKNOWN = SpecialUnit(
