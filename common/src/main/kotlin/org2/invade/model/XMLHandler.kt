@@ -133,6 +133,7 @@ object XMLHandler {
         return document
     }
 
+    @JvmStatic
     fun load(file: File?, board: Board): Boolean {
         return load(readDocument(file), board, null)
     }
@@ -153,6 +154,7 @@ object XMLHandler {
         return true
     }
 
+    @JvmStatic
     fun save(file: File?, board: Board): Boolean {
         return writeDocument(file, createGameDocument(board))
     }
