@@ -7,18 +7,10 @@
 package org2.invade.gui;
 import org2.invade.model.*;
 
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.Point;
+import javax.swing.*;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import javax.swing.JFileChooser;
-import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
-import javax.swing.UIManager;
-import javax.swing.event.MouseInputAdapter;
 
 /**
  *
@@ -26,21 +18,21 @@ import javax.swing.event.MouseInputAdapter;
  */
 public class MapEditor extends javax.swing.JFrame {
     
-    private Point popupLocation = new Point();
+    protected Point popupLocation = new Point();
     private Territory selectedTerritory = null;
-    private boolean definingBoundary = false;
-    private Point dragHandle = new Point();
-    private boolean draggingTerritory = false;
-    private boolean draggingCenter = false;
+    protected boolean definingBoundary = false;
+    protected Point dragHandle = new Point();
+    protected boolean draggingTerritory = false;
+    protected boolean draggingCenter = false;
     private double snapThreshold = 20.0;
     private boolean autosnap = true;
     
-    private EdgeType currentEdgeType = EdgeType.values()[0];
+    protected EdgeType currentEdgeType = EdgeType.values()[0];
     private enum EditMode { TERRITORIES, EDGES };
     private EditMode mode = null;
-    private PopupListener popupListener = new PopupListener();
-    private TerritoryModeClickListener territoryModeClickListener = new TerritoryModeClickListener();
-    private EdgeModeClickListener edgeModeClickListener = new EdgeModeClickListener();
+    private PopupListener popupListener = new PopupListener(this);
+    private TerritoryModeClickListener territoryModeClickListener = new TerritoryModeClickListener(this);
+    private EdgeModeClickListener edgeModeClickListener = new EdgeModeClickListener(this);
     private JFileChooser fileChooser = new JFileChooser();
     
     private String title;
@@ -719,7 +711,7 @@ public class MapEditor extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JMenu Tools;
     private javax.swing.JCheckBoxMenuItem autosnapMenuItem;
-    private javax.swing.JComboBox continentComboBox;
+    protected javax.swing.JComboBox continentComboBox;
     private javax.swing.JMenuItem continents;
     private javax.swing.JLabel defaultContinentLabel;
     private javax.swing.JLabel defaultTypeLabel;
@@ -731,7 +723,7 @@ public class MapEditor extends javax.swing.JFrame {
     private javax.swing.JMenu fileMenu;
     private javax.swing.JMenuItem image;
     private javax.swing.JMenuBar jMenuBar;
-    private javax.swing.JPopupMenu jPopupMenu;
+    protected javax.swing.JPopupMenu jPopupMenu;
     private javax.swing.JScrollPane jScrollPane;
     private javax.swing.JSeparator jSeparator1;
     private javax.swing.JSeparator jSeparator2;
@@ -742,7 +734,7 @@ public class MapEditor extends javax.swing.JFrame {
     private javax.swing.JSeparator jSeparator7;
     private javax.swing.JSeparator jSeparator8;
     private javax.swing.JToolBar jToolBar;
-    private MapCanvas mapCanvas;
+    protected MapCanvas mapCanvas;
     private javax.swing.JPanel mapCanvasPanel;
     private javax.swing.JMenu mapMenu;
     private javax.swing.JMenuItem moveBoth;
@@ -757,181 +749,22 @@ public class MapEditor extends javax.swing.JFrame {
     private javax.swing.JMenuItem saveAsMap;
     private javax.swing.JMenuItem saveMap;
     private javax.swing.JMenu setContinentMenu;
-    private javax.swing.JCheckBoxMenuItem setDevastated;
+    protected javax.swing.JCheckBoxMenuItem setDevastated;
     private javax.swing.JMenuItem setHeight;
-    private javax.swing.JCheckBoxMenuItem setLandingSite;
-    private javax.swing.JCheckBoxMenuItem setPlague;
+    protected javax.swing.JCheckBoxMenuItem setLandingSite;
+    protected javax.swing.JCheckBoxMenuItem setPlague;
     private javax.swing.JMenuItem setSnapThreshold;
     private javax.swing.JMenuItem setWidth;
     private javax.swing.JMenuItem snapPolygon;
     private javax.swing.JMenuItem stretchHeight;
     private javax.swing.JMenuItem stretchWidth;
-    private javax.swing.JRadioButton territoriesRadioButton;
-    private javax.swing.JComboBox territoryTypeComboBox;
+    protected javax.swing.JRadioButton territoriesRadioButton;
+    protected javax.swing.JComboBox territoryTypeComboBox;
     private javax.swing.JMenu territoryTypeMenu;
     private javax.swing.ButtonGroup toolButtonGroup;
     // End of variables declaration//GEN-END:variables
-    
-    
-    class PopupListener extends MouseAdapter {
-        public void mousePressed(MouseEvent e) {
-            maybeShowPopup(e);
-        }
-        public void mouseReleased(MouseEvent e) {
-            maybeShowPopup(e);
-        }
-        private void maybeShowPopup(MouseEvent e) {
-            if (territoriesRadioButton.isSelected() && e.isPopupTrigger()) {
-                Point point = e.getPoint();
-                point = mapCanvas.resolveZoom(point);
-                if( definingBoundary ) {
-                    endBoundaryDefinition();
-                }
-                Territory clicked = mapCanvas.getTerritoryAt(point);
-                if( clicked != null ) {
-                    setSelectedTerritory(clicked);
-                    mapCanvas.repaint();
-                    popupLocation.setLocation(e.getPoint());
-                    setLandingSite.setSelected(getSelectedTerritory().isLandingSite());
-                    setDevastated.setSelected(getSelectedTerritory().isDevastated());
-                    setPlague.setSelected(getSelectedTerritory().isPlague());
-                    jPopupMenu.show(e.getComponent(),
-                            e.getX(), e.getY());
-                } else {
-                    // Right-clicked empty space
-                    setSelectedTerritory(null);
-                    mapCanvas.repaint();
-                }
-            }
-        }
-    }
-    
-    class TerritoryModeClickListener extends MouseInputAdapter {
-        public void mousePressed(MouseEvent e) {
-            if( e.getButton() == MouseEvent.BUTTON1 && mapCanvas.contains(e.getPoint() ) ) {
-                Point point = e.getPoint();
-                point = mapCanvas.resolveZoom(point);
-                Territory clicked = mapCanvas.getTerritoryAt(point);
-                if( !definingBoundary && !draggingCenter && !draggingTerritory ) {
-                    setSelectedTerritory(clicked);
-                    if( clicked != null ) {
-                        draggingCenter = true;
-                        draggingTerritory = ! mapCanvas.getCenterEllipse(clicked).contains(point);
-                        setSelectedTerritory(clicked);
-                        startDrag( point );
-                        mapCanvas.repaint();
-                    }
-                }
-            }
-        }
-        public void mouseReleased(MouseEvent e) {
-            if( e.getButton() == MouseEvent.BUTTON1 && mapCanvas.contains(e.getPoint()) ) {
-                // Double click: redefine boundaries
-                if( (!definingBoundary) &&
-                        getSelectedTerritory() != null && e.getClickCount() > 1 ) {
-                    redefinePolygon();
-                }
-                
-                if( draggingCenter || draggingTerritory ) {
-                    endDrag();
-                } else {
-                    
-                    Point point = e.getPoint();
-                    point = mapCanvas.resolveZoom(point);
-                    Territory clicked = mapCanvas.getTerritoryAt(point);
-                    
-                    if( ! definingBoundary ) {
-                        if( clicked == null ) {
-                            // No territory clicked; add new
-                            setSelectedTerritory(new Territory());
-                            getSelectedTerritory().getCenter().setLocation(point);
-                            getSelectedTerritory().setType((TerritoryType)territoryTypeComboBox.getSelectedItem());
-                            if( continentComboBox.getSelectedItem() instanceof Continent) {
-                                getSelectedTerritory().setContinent((Continent)continentComboBox.getSelectedItem());
-                            }
-                            getBoard().getTerritories().add( getSelectedTerritory());
-                            if( e.getClickCount() == 1 ) {
-                                // Single click:  define polygon
-                                definingBoundary = true;
-                                mapCanvas.setCursor(Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR));
-                            }
-                            mapCanvas.repaint();
-                        }
-                    } else {
-                        if( getSelectedTerritory() != null ) {
-                            if( e.getClickCount() == 1 ) {
-                                // Single click:  add point
-                                getSelectedTerritory().getShape().addPoint(point.x, point.y);
-                            } else if( e.getClickCount() > 1 ) {
-                                // Double click:  end shape
-                                if( getSelectedTerritory().getShape().npoints <= 2 ) {
-                                    getSelectedTerritory().setDefaultShape();
-                                }
-                                mapCanvas.repaint();
-                                endBoundaryDefinition();
-                            }
-                            mapCanvas.repaint();
-                        }
-                    }
-                }
-            }
-        }
-        public void mouseMoved(MouseEvent e) {
-            mouseMovedOrDragged(e);
-        }
-        public void mouseDragged(MouseEvent e) {
-            mouseMovedOrDragged(e);
-        }
-        public void mouseMovedOrDragged(MouseEvent e) {
-            Point point = e.getPoint();
-            point = mapCanvas.resolveZoom(point);
-            if( getSelectedTerritory() != null ) {
-                boolean repaint = false;
-                if( draggingCenter ) {
-                    getSelectedTerritory().getCenter().translate(point.x - dragHandle.x, point.y - dragHandle.y);
-                    repaint = true;
-                }
-                if( draggingTerritory ) {
-                    getSelectedTerritory().getShape().translate(point.x - dragHandle.x, point.y - dragHandle.y);
-                    repaint = true;
-                }
-                dragHandle.setLocation(point);
-                if( repaint ) {
-                    repaint();
-                }
-            }
-        }
-        public void mouseExited(MouseEvent e) {
-            if( draggingCenter || draggingTerritory ) {
-                endDrag();
-            }
-        }
-    }
-    
-    class EdgeModeClickListener extends MouseAdapter {
-        public void mouseClicked(MouseEvent e) {
-            if( mapCanvas.contains(e.getPoint() ) ) {
-                Point point = e.getPoint();
-                point = mapCanvas.resolveZoom(point);
-                Territory clicked = mapCanvas.getTerritoryAt(point);
-                if( e.getButton() == MouseEvent.BUTTON1 ) {
-                    if( clicked != null && getSelectedTerritory() != null ) {
-                        if( getSelectedTerritory().getEdgeType(clicked) == null
-                                || !getSelectedTerritory().getEdgeType(clicked).equals(currentEdgeType) ) {
-                            getSelectedTerritory().setUndirectedEdge(clicked, currentEdgeType);
-                        } else {
-                            getSelectedTerritory().removeUndirectedEdge(clicked);
-                        }
-                    }
-                }
-                if( e.getButton() == MouseEvent.BUTTON3 ) {
-                    setSelectedTerritory(clicked);
-                }
-                mapCanvas.repaint();
-            }
-        }
-    }
-    
+
+
     public void redefinePolygon() {
         if( getSelectedTerritory() != null ) {
             definingBoundary = true;

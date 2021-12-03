@@ -28,8 +28,6 @@ import javax.swing.text.StyleConstants;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 import java.util.*;
@@ -85,7 +83,7 @@ public class InvadeEarth extends javax.swing.JFrame
         
         jMenuBar.add(new ViewMenu(this, mapCanvas));
         jMenuBar.add(new HelpMenu(this));
-        mapCanvas.addMouseListener(new ClickListener());
+        mapCanvas.addMouseListener(new ClickListener(this));
         updateDisplay();
         
         //set a timer to fire to update the updateConnectedPlayerTextPane()
@@ -1519,11 +1517,11 @@ public class InvadeEarth extends javax.swing.JFrame
     private javax.swing.JPanel drawCardPanel;
     private javax.swing.JButton endMoves;
     private javax.swing.JMenuItem exit;
-    private ForcePanel forcePanel;
+    protected ForcePanel forcePanel;
     private javax.swing.JMenu gameMenu;
     private javax.swing.JLabel gameOverLabel;
     private javax.swing.JPanel gameOverPanel;
-    private javax.swing.JPanel gamePanel;
+    protected javax.swing.JPanel gamePanel;
     private javax.swing.JPanel globalPanel;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JMenuBar jMenuBar;
@@ -1537,7 +1535,7 @@ public class InvadeEarth extends javax.swing.JFrame
     private javax.swing.JMenuItem loadGame;
     private javax.swing.JLabel lobbyLabel;
     private javax.swing.JPanel mainPanel;
-    private MapCanvas mapCanvas;
+    protected MapCanvas mapCanvas;
     private javax.swing.JPanel mapCanvasPanel;
     private javax.swing.JPanel messagePanel;
     private javax.swing.JTextField messagePrefixField;
@@ -1559,7 +1557,7 @@ public class InvadeEarth extends javax.swing.JFrame
     private PlayerPanel playerPanel;
     private ForcePanel purchasedForcePanel;
     private javax.swing.JButton refreshConnected;
-    private ForcePanel reinforcementsPanel;
+    protected ForcePanel reinforcementsPanel;
     private javax.swing.JMenuItem replayGame;
     private javax.swing.JMenuItem saveAsGame;
     private javax.swing.JMenuItem saveGame;
@@ -1572,7 +1570,7 @@ public class InvadeEarth extends javax.swing.JFrame
     private javax.swing.JCheckBoxMenuItem skipDiceItem;
     private javax.swing.JCheckBoxMenuItem skipEndConfirmationItem;
     private javax.swing.JCheckBoxMenuItem soundsItem;
-    private javax.swing.JTabbedPane tabbedPane;
+    protected javax.swing.JTabbedPane tabbedPane;
     private javax.swing.JCheckBoxMenuItem useDefaultAttackItem;
     private javax.swing.JCheckBoxMenuItem useDefaultBattleLossesItem;
     private javax.swing.JCheckBoxMenuItem useDefaultDefenseItem;
@@ -1896,94 +1894,7 @@ public class InvadeEarth extends javax.swing.JFrame
     public void showCard(Component card) {
         ((CardLayout)(gamePanel.getLayout())).show(gamePanel, card.getName());
     }
-    
-    class ClickListener extends MouseAdapter {
-        public void mousePressed(MouseEvent e) {
-            //uncomment this if you want to be able to click when the the cards panel is displayed
-            if( (e.getButton() == MouseEvent.BUTTON1)
-            //if( (tabbedPane.getSelectedComponent() == gamePanel)
-            //  && (e.getButton() == MouseEvent.BUTTON1)
-            && mapCanvas.contains(e.getPoint() )
-            && allowGUI() ) {
-                if( tabbedPane.getSelectedComponent() != gamePanel ) {
-                    tabbedPane.setSelectedComponent(gamePanel);
-                }
-                if( getBoard().getTurnMode().equals(TurnMode.BATTLE_RESULTS) ) {
-                    put(SpecialMove.ACKNOWLEDGE);
-                    return;
-                } else if( getBoard().getTurnMode().equals(TurnMode.CHOOSE_DESTROYED)
-                || getBoard().getTurnMode().equals(TurnMode.DECLARE_ATTACK_FORCE)
-                || getBoard().getTurnMode().equals(TurnMode.DECLARE_DEFENSE_FORCE) ) {
-                    put(forcePanel.getSelected());
-                    return;
-                }
-                Point point = e.getPoint();
-                point = mapCanvas.resolveZoom(point);
-                Territory clicked = mapCanvas.getTerritoryAt(point);
-                if( clicked == null ) {
-                    clearSelection();
-                    mapCanvas.repaint();
-                    return;
-                }
-                if( getBoard().getTurnMode().equals(TurnMode.REINFORCEMENTS)
-                || getBoard().getTurnMode().equals(TurnMode.EVEN_REINFORCEMENTS) ) {
-                    setSelectedTerritory(clicked);
-                    mapCanvas.repaint();
-                    put(new ForcePlacement(clicked, reinforcementsPanel.getSelected()));
-                } else if( getBoard().getTurnMode().equals(TurnMode.COMPLETE_FREE_MOVE) ) {
-                    if( clicked == getBoard().getAttackingTerritory() ) {
-                        put(new Force());
-                    } else if( clicked == getBoard().getDefendingTerritory() ) {
-                        put(forcePanel.getSelected());
-                    }
-                } else if( getBoard().getTurnMode().equals(TurnMode.DECLARE_INVASIONS) ) {
-                    if( clicked.getOwner() == getBoard().getCurrentPlayer() ) {
-                        setSelectedTerritory(clicked);
-                        mapCanvas.repaint();
-                    } else {
-                        setSelectedTerritory2(clicked);
-                        mapCanvas.repaint();
-                    }
-                    if( getSelectedTerritory() != null && getSelectedTerritory2() != null ) {
-                        put(new TerritoryDuple(getSelectedTerritory(), getSelectedTerritory2()));
-                    }
-                } else if( getBoard().getTurnMode().equals(TurnMode.DECLARE_FREE_MOVES) ) {
-                    if( clicked.getOwner() == getBoard().getCurrentPlayer() ) {
-                        if( getSelectedTerritory() == null ) {
-                            setSelectedTerritory(clicked);
-                            mapCanvas.repaint();
-                        } else {
-                            setSelectedTerritory2(clicked);
-                            mapCanvas.repaint();
-                        }
-                        if( getSelectedTerritory() != null && getSelectedTerritory2() != null
-                                && getSelectedTerritory() != getSelectedTerritory2() ) {
-                            put(new TerritoryDuple(getSelectedTerritory(), getSelectedTerritory2()));
-                        }
-                    }
-                } else if( getBoard().getTurnMode().equals(TurnMode.CHOOSE_TERRITORY)
-                || getBoard().getTurnMode().equals(TurnMode.CLAIM_TERRITORIES)
-                || getBoard().getTurnMode().equals(TurnMode.DESTROY_A_REGULAR_UNIT ) ) {
-                    if( clicked != null ) {
-                        setSelectedTerritory(clicked);
-                        mapCanvas.repaint();
-                        put(clicked);
-                        
-                        if( clicked.getOwner() == getBoard().getCurrentPlayer() && getBoard().getTurnMode().equals(TurnMode.CLAIM_TERRITORIES)) {
-                            SoundDriver.play("tsshh.wav");
-                        } else if( getBoard().getTurnMode().equals(TurnMode.CLAIM_TERRITORIES) ) {
-                            SoundDriver.play("tss.wav");
-                        }
-                    }
-                } else if( getBoard().getTurnMode().equals(TurnMode.CHOOSE_PLAYER) ) {
-                    if( clicked.getOwner() != null && clicked.getOwner() != Player.NEUTRAL) {
-                        put(clicked.getOwner());
-                    }
-                }
-            }
-        }
-    }
-    
+
     public void put(final Object response) {
         if( gameThread != null && gameThread.isAlive() ) {
             try {

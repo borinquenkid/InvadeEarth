@@ -700,24 +700,3 @@ public class PlayersDialog extends javax.swing.JDialog implements ConnectionList
 }
 
 
-class NetworkPlayerItem {
-    private long sessionID;
-    private String name;
-
-    public NetworkPlayerItem(long sessionID, String name) {
-        this.sessionID = sessionID;
-        this.name = name;
-    }
-
-    public long getSessionID() {
-        return sessionID;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String toString() {
-        return getName();
-    }
-}
