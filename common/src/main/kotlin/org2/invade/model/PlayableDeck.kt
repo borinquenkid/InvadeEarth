@@ -86,7 +86,7 @@ class PlayableDeck : Deck<Card?>() {
         isDeckDisabled = disabled
     }
 
-    private class ListCellRenderer : javax.swing.ListCellRenderer<Any?> {
+    private class ListCellRenderer : javax.swing.ListCellRenderer<Any> {
         override fun getListCellRendererComponent(
             list: JList<*>,
             value: Any?,
@@ -118,7 +118,7 @@ class PlayableDeck : Deck<Card?>() {
 
     companion object {
         @JvmField
-        val RENDERER: javax.swing.ListCellRenderer<*> = ListCellRenderer()
+        val RENDERER: javax.swing.ListCellRenderer<Any> = ListCellRenderer()
     }
 
     init {

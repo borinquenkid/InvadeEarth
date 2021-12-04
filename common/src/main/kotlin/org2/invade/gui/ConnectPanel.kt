@@ -56,10 +56,10 @@ class ConnectPanel : JPanel() {
     @JvmName("setClientHolder1")
     fun setClientHolder(clientHolder: HasClient?) {
         this.clientHolder = clientHolder
-        if (clientHolder != null && clientHolder.client != null) {
-            hostField!!.text = clientHolder.client!!.host
-            portField!!.text = Integer.toString(clientHolder.client!!.port)
-            nameField!!.text = clientHolder.client!!.name
+        if (clientHolder != null && clientHolder.getClient() != null) {
+            hostField!!.text = clientHolder.getClient()!!.host
+            portField!!.text = Integer.toString(clientHolder.getClient()!!.port)
+            nameField!!.text = clientHolder.getClient()!!.name
         }
     }
 
@@ -221,7 +221,7 @@ class ConnectPanel : JPanel() {
                     try {
                         client.connect()
                         client.name = nameField!!.text
-                        clientHolder!!.client = client
+                        clientHolder!!.setClient(client)
                         if (connectionListener != null) {
                             if (serverListDialog != null) {
                                 serverListDialog!!.isVisible = false

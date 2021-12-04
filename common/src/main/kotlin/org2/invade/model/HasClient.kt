@@ -10,5 +10,6 @@ import org2.invade.gameserver.Client
 
 interface HasClient {
     fun confirmDisconnect(): Boolean
-    var client: Client?
+    fun getClient(): Client?
+    fun setClient(client: Client)
 }

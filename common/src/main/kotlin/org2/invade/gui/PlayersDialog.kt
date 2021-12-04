@@ -59,7 +59,7 @@ class PlayersDialog(parent: Frame?) : JDialog(parent), ConnectionListener {
         this.board = board
         this.clientHolder = clientHolder
         this.connectionListener = connectionListener
-        connectPanel!!.clientHolder = clientHolder
+        connectPanel!!.clientHolder= clientHolder
         connectPanel!!.connectionListener = this
         requiredNumber = board.players.size
         title = if (requiredNumber > 0) {
@@ -108,11 +108,11 @@ class PlayersDialog(parent: Frame?) : JDialog(parent), ConnectionListener {
 
     fun updateAgentBox() {
         agentBox!!.removeAllItems()
-        if (clientHolder!!.client != null
-            && clientHolder!!.client!!.isConnected
+        if (clientHolder!!.getClient() != null
+            && clientHolder!!.getClient()!!.isConnected
         ) {
             try {
-                val map: Map<Long, String> = clientHolder!!.client!!.getAllConnected()
+                val map: Map<Long, String> = clientHolder!!.getClient()!!.getAllConnected()
                 for ((key, value) in map) {
                     agentBox!!.addItem(NetworkPlayerItem(key!!, value!!))
                 }
@@ -169,13 +169,13 @@ class PlayersDialog(parent: Frame?) : JDialog(parent), ConnectionListener {
     }
 
     fun bindUnassignedPlayersToLocalAgents() {
-        if (clientHolder!!.client != null
-            && clientHolder!!.client!!.isConnected
+        if (clientHolder!!.getClient() != null
+            && clientHolder!!.getClient()!!.isConnected
         ) {
             for (i in 0 until playersList!!.model.size) {
                 val player = playersList!!.model.getElementAt(i) as Player
                 if (player.sessionID == 0L) {
-                    player.sessionID = clientHolder!!.client!!.connectionID
+                    player.sessionID = clientHolder!!.getClient()!!.connectionID
                 }
             }
         }

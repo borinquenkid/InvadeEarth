@@ -23,7 +23,7 @@ import javax.swing.ToolTipManager
 
 class MapCanvas : JPanel() {
     private var board: Board? = null
-    private val highlighted: MutableList<Territory> = ArrayList()
+    private val highlighted: MutableList<Territory> = mutableListOf()
     private var zoomFactor = 0.62
     var isShowShapes = false
     var isShowNames = false
@@ -352,7 +352,7 @@ class MapCanvas : JPanel() {
         updateSize()
     }
 
-    fun getHighlighted(): List<Territory> {
+    fun getHighlighted(): MutableList<Territory> {
         return highlighted
     }
 

@@ -19,12 +19,12 @@ import javax.swing.*
 class GameHistoryDebugDialog(parent: Frame?, gameThreadHolder: HasGameThread) : JDialog(parent) {
     private val gameThreadHolder: HasGameThread
     fun refresh() {
-        if (gameThreadHolder.gameThread == null) {
+        if (gameThreadHolder.getGameThread() == null) {
             historyList!!.setModel(DefaultListModel<Any?>())
             return
         }
         val model: DefaultListModel<Any> = DefaultListModel<Any>()
-        for (`object` in gameThreadHolder.gameThread!!.log) {
+        for (`object` in gameThreadHolder.getGameThread()!!.log) {
             model.addElement(
                 `object`.javaClass.toString() + ": " +
                         if (`object` is Int) "(hidden)" else `object`.toString()

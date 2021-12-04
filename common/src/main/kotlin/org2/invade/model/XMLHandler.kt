@@ -346,7 +346,7 @@ object XMLHandler {
             if (document.rootElement.getChild(BOARD).also { child = it } != null) {
                 parseBoard(child, board)
                 if (gameThreadHolder != null) {
-                    gameThreadHolder.gameThread = GameThread().start(board)
+                    gameThreadHolder.setGameThread(GameThread().start(board))
                 }
             }
             if (document.rootElement.getChild(PLAYER_LIST).also { child = it } != null
@@ -355,7 +355,7 @@ object XMLHandler {
             }
             if (document.rootElement.getChild(MOVE_LIST).also { child = it } != null
                 && gameThreadHolder != null) {
-                parseMoveList(child, board, gameThreadHolder.gameThread)
+                parseMoveList(child, board, gameThreadHolder.getGameThread())
             }
         } else {
             throw InvalidXMLException("Missing <game> root element")
