@@ -1,6 +1,8 @@
 package org2.invade.gui
 
-internal class NetworkPlayerItem(val sessionID: Long, val name: String) {
+import org2.invade.agents.Agent
+
+internal class NetworkPlayerItem(val sessionID: Long, val name: String): Agent() {
     override fun toString(): String {
         return name
     }
