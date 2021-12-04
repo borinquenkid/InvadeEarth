@@ -24,7 +24,7 @@ class GameHistoryDebugDialog(parent: Frame?, gameThreadHolder: HasGameThread) : 
             return
         }
         val model: DefaultListModel<Any> = DefaultListModel<Any>()
-        for (`object` in gameThreadHolder.getGameThread()!!.log) {
+        for (`object` in gameThreadHolder.getGameThread()!!.getLog()) {
             model.addElement(
                 `object`.javaClass.toString() + ": " +
                         if (`object` is Int) "(hidden)" else `object`.toString()

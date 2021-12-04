@@ -637,7 +637,7 @@ object XMLHandler {
         board: Board,
         gameThread: GameThread
     ): Boolean {
-        val log = gameThread.log
+        val log = gameThread.getLog()
         val document =
             createGameDocument(originalBoardState, board, log, true, null)
         return writeDocument(file, document)
@@ -747,7 +747,7 @@ object XMLHandler {
         }
         for (current in element.children) {
             val move = parseMove(current as Element?, board)
-            gameThread!!.put(move)
+            gameThread!!.put(move!!)
         }
         if (element.children.size > 1) {
             for (territory in board.territories) {

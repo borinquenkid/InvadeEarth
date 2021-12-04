@@ -744,7 +744,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         debugHistoryItem!!.text = "History (Debug)"
         debugHistoryItem!!.addActionListener { evt -> debugHistoryItemActionPerformed(evt) }
         optionsMenu!!.add(debugHistoryItem)
-        showWarningsItem!!.isSelected = GameThread.isShowWarnings()
+        showWarningsItem!!.isSelected = GameThread.isShowWarnings
         showWarningsItem!!.text = "Show Warnings (Debug)"
         showWarningsItem!!.addActionListener { evt -> showWarningsItemActionPerformed(evt) }
         optionsMenu!!.add(showWarningsItem)
@@ -817,7 +817,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     } //GEN-LAST:event_connectedPlayerListBoxMouseClicked
 
     private fun showWarningsItemActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_showWarningsItemActionPerformed
-        GameThread.setShowWarnings(showWarningsItem!!.isSelected)
+        GameThread.isShowWarnings = showWarningsItem!!.isSelected
     } //GEN-LAST:event_showWarningsItemActionPerformed
 
     private fun debugHistoryItemActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_debugHistoryItemActionPerformed
@@ -1491,7 +1491,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         repaint()
     }
 
-    fun autoMove(move: Any?) {
+    fun autoMove(move: Any) {
         if (allowGUI()) {
             put(move)
         }
@@ -1501,7 +1501,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         (gamePanel!!.layout as CardLayout).show(gamePanel, card!!.name)
     }
 
-    fun put(response: Any?) {
+    fun put(response: Any) {
         if (gameThread != null && gameThread!!.isAlive) {
             try {
                 board!!.moveVerifier.verify(board!!, response)
@@ -1549,7 +1549,9 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
                         val agent = board!!.currentPlayer.agent
                         val random: Agent = RandomAgent()
                         board!!.currentPlayer.agent = random
-                        put(random.getMove(board!!))
+                        random.getMove(board!!)?.let{
+                            put(it)
+                        }
                         board!!.currentPlayer.agent = agent
                     }
                 }
@@ -1789,8 +1791,8 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             for (player in board!!.players) {
                 player.agent = agent
             }
-            setGameThread(GameThread().start(board))
-            put(agent.getMove(board!!)) // Initialize random number generator
+            setGameThread(GameThread().start(board!!))
+            put(agent.getMove(board!!)!!) // Initialize random number generator
             loadFile(newGame, replay, customizeRules, document)
         } else {
             try {
@@ -1826,7 +1828,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             if (connected) {
                 board!!.removeBoardMessageListener(this)
             }
-            setGameThread(GameThread().start(board))
+            setGameThread(GameThread().start(board!!))
             val random = Random().nextLong()
             gameThread!!.put(random)
         } else if (!replay && !load(document, board!!, this)) {
@@ -1842,7 +1844,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             val message = toString(
                 createGameDocument(
                     originalBoardState, board!!,
-                    gameThread!!.log, true, loadedDefaultMapPath
+                    gameThread!!.getLog(), true, loadedDefaultMapPath
                 )
             )
             clearGame()
@@ -2227,7 +2229,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
 
     init {
         initComponents()
-        GameThread.setErrorMessageParent(this)
+        GameThread.errorMessageParent = this
         initializeNewGameMenus()
         networkMessageThread = BackgroundEventThread()
         networkMessageThread.start()
