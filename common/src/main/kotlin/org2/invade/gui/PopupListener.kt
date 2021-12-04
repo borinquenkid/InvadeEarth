@@ -14,28 +14,29 @@ internal class PopupListener(private val mapEditor: MapEditor) : MouseAdapter() 
     }
 
     private fun maybeShowPopup(e: MouseEvent) {
-        if (mapEditor.territoriesRadioButton.isSelected && e.isPopupTrigger) {
+        if (mapEditor.territoriesRadioButton!!.isSelected && e.isPopupTrigger) {
             var point = e.point
-            point = mapEditor.mapCanvas.resolveZoom(point)
+            val mapCanvas = mapEditor.mapCanvas!!
+            point = mapCanvas.resolveZoom(point)
             if (mapEditor.definingBoundary) {
                 mapEditor.endBoundaryDefinition()
             }
-            val clicked = mapEditor.mapCanvas.getTerritoryAt(point)
+            val clicked = mapCanvas.getTerritoryAt(point)
             if (clicked != null) {
                 mapEditor.selectedTerritory = clicked
-                mapEditor.mapCanvas.repaint()
+                mapCanvas.repaint()
                 mapEditor.popupLocation.location = e.point
-                mapEditor.setLandingSite.isSelected = mapEditor.selectedTerritory.isLandingSite
-                mapEditor.setDevastated.isSelected = mapEditor.selectedTerritory.isDevastated
-                mapEditor.setPlague.isSelected = mapEditor.selectedTerritory.isPlague
-                mapEditor.jPopupMenu.show(
+                mapEditor.setLandingSite!!.isSelected = mapEditor.selectedTerritory!!.isLandingSite
+                mapEditor.setDevastated!!.isSelected = mapEditor.selectedTerritory!!.isDevastated
+                mapEditor.setPlague!!.isSelected = mapEditor.selectedTerritory!!.isPlague
+                mapEditor.jPopupMenu!!.show(
                     e.component,
                     e.x, e.y
                 )
             } else {
                 // Right-clicked empty space
                 mapEditor.selectedTerritory = null
-                mapEditor.mapCanvas.repaint()
+                mapCanvas.repaint()
             }
         }
     }

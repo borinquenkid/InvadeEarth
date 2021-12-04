@@ -5,25 +5,27 @@ import java.awt.event.MouseEvent
 
 internal class EdgeModeClickListener(private val mapEditor: MapEditor) : MouseAdapter() {
     override fun mouseClicked(e: MouseEvent) {
-        if (mapEditor.mapCanvas.contains(e.point)) {
+        val mapCanvas = mapEditor.mapCanvas!!
+        if (mapCanvas.contains(e.point)) {
             var point = e.point
-            point = mapEditor.mapCanvas.resolveZoom(point)
-            val clicked = mapEditor.mapCanvas.getTerritoryAt(point)
+            point = mapCanvas.resolveZoom(point)
+            val clicked = mapCanvas.getTerritoryAt(point)
             if (e.button == MouseEvent.BUTTON1) {
-                if (clicked != null && mapEditor.selectedTerritory != null) {
-                    if (mapEditor.selectedTerritory.getEdgeType(clicked) == null
-                        || mapEditor.selectedTerritory.getEdgeType(clicked) != mapEditor.currentEdgeType
+                val selectedTerritory = mapEditor.selectedTerritory!!
+                if (clicked != null && selectedTerritory != null) {
+                    if (selectedTerritory.getEdgeType(clicked) == null
+                        || selectedTerritory.getEdgeType(clicked) != mapEditor.currentEdgeType
                     ) {
-                        mapEditor.selectedTerritory.setUndirectedEdge(clicked, mapEditor.currentEdgeType)
+                        selectedTerritory.setUndirectedEdge(clicked, mapEditor.currentEdgeType)
                     } else {
-                        mapEditor.selectedTerritory.removeUndirectedEdge(clicked)
+                        selectedTerritory.removeUndirectedEdge(clicked)
                     }
                 }
             }
             if (e.button == MouseEvent.BUTTON3) {
                 mapEditor.selectedTerritory = clicked
             }
-            mapEditor.mapCanvas.repaint()
+            mapCanvas.repaint()
         }
     }
 }

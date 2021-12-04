@@ -5,38 +5,13 @@
  */
 package org2.invade.gui
 
-import org2.invade.gui.MapCanvas.setBoard
-import org2.invade.model.TerritoryType.toString
-import org2.invade.gui.WindowCenteringUtility.center
-import org2.invade.model.Board.rules
-import org2.invade.model.Board.size
-import org2.invade.model.Board.territories
-import org2.invade.model.Territory.center
-import org2.invade.model.Territory.shape
-import org2.invade.gui.MapCanvas.updateSize
-import org2.invade.model.Board.mapImage
-import org2.invade.gui.MapCanvas.updateImage
-import org2.invade.model.Territory.isPlague
 import org2.invade.gui.CustomizerDialog.Companion.showDialog
-import org2.invade.model.Territory.setDevastated
-import org2.invade.model.Territory.isLandingSite
-import org2.invade.gui.MapCanvas.setHighlighted
-import org2.invade.model.Territory.name
-import org2.invade.model.Board.removeTerritory
-import org2.invade.model.Territory.type
-import org2.invade.model.Territory.continent
-import org2.invade.model.Board.continents
-import org2.invade.model.Continent.toString
+import org2.invade.gui.WindowCenteringUtility.center
+import org2.invade.model.*
 import org2.invade.model.XMLHandler.load
 import org2.invade.model.XMLHandler.save
-import org2.invade.gui.MapCanvas.getBoard
-import org2.invade.model.*
 import java.awt.*
 import java.awt.event.*
-import java.lang.Exception
-import java.lang.NumberFormatException
-import kotlin.jvm.JvmStatic
-import java.lang.Runnable
 import javax.swing.*
 
 /**
@@ -44,19 +19,19 @@ import javax.swing.*
  * @author  jcrosm
  */
 class MapEditor : JFrame() {
-    protected var popupLocation = Point()
+    var popupLocation = Point()
     var selectedTerritory: Territory? = null
         set(selectedTerritory) {
             field = selectedTerritory
             mapCanvas!!.setHighlighted(selectedTerritory)
         }
-    protected var definingBoundary = false
-    protected var dragHandle = Point()
-    protected var draggingTerritory = false
-    protected var draggingCenter = false
+    var definingBoundary = false
+    var dragHandle = Point()
+    var draggingTerritory = false
+    var draggingCenter = false
     private var snapThreshold = 20.0
     private var autosnap = true
-    protected var currentEdgeType = EdgeType.values()[0]
+    var currentEdgeType = EdgeType.values()[0]
 
     enum class EditMode {
         TERRITORIES, EDGES
@@ -67,7 +42,7 @@ class MapEditor : JFrame() {
     private val territoryModeClickListener = TerritoryModeClickListener(this)
     private val edgeModeClickListener = EdgeModeClickListener(this)
     private val fileChooser = JFileChooser()
-    private val title: String
+//    private val title: String
 
     /** This method is called from within the constructor to
      * initialize the form.
@@ -99,11 +74,11 @@ class MapEditor : JFrame() {
         jToolBar = JToolBar()
         territoriesRadioButton = JRadioButton()
         edgesRadioButton = JRadioButton()
-        edgeTypesComboBox = JComboBox<Any?>()
+        edgeTypesComboBox = JComboBox<EdgeType>()
         defaultContinentLabel = JLabel()
-        continentComboBox = JComboBox<Any?>()
+        continentComboBox = JComboBox<String>()
         defaultTypeLabel = JLabel()
-        territoryTypeComboBox = JComboBox<Any?>()
+        territoryTypeComboBox = JComboBox()
         jScrollPane = JScrollPane()
         mapCanvasPanel = JPanel()
         mapCanvas = MapCanvas()
@@ -190,16 +165,16 @@ class MapEditor : JFrame() {
         edgesRadioButton!!.text = "Edges"
         edgesRadioButton!!.addActionListener { evt -> edgesRadioButtonActionPerformed(evt) }
         jToolBar!!.add(edgesRadioButton)
-        edgeTypesComboBox.setMaximumSize(Dimension(128, 24))
-        edgeTypesComboBox.addActionListener(ActionListener { evt -> edgeTypesComboBoxActionPerformed(evt) })
+        edgeTypesComboBox!!.setMaximumSize(Dimension(128, 24))
+        edgeTypesComboBox!!.addActionListener(ActionListener { evt -> edgeTypesComboBoxActionPerformed(evt) })
         jToolBar!!.add(edgeTypesComboBox)
         defaultContinentLabel!!.text = "     Default Continent:  "
         jToolBar!!.add(defaultContinentLabel)
-        continentComboBox.setMaximumSize(Dimension(128, 24))
+        continentComboBox!!.setMaximumSize(Dimension(128, 24))
         jToolBar!!.add(continentComboBox)
         defaultTypeLabel!!.text = "     Default Type:  "
         jToolBar!!.add(defaultTypeLabel)
-        territoryTypeComboBox.setMaximumSize(Dimension(72, 24))
+        territoryTypeComboBox!!.setMaximumSize(Dimension(72, 24))
         jToolBar!!.add(territoryTypeComboBox)
         contentPane.add(jToolBar, BorderLayout.NORTH)
         jScrollPane!!.preferredSize = Dimension(800, 600)
@@ -296,14 +271,14 @@ class MapEditor : JFrame() {
         )
         try {
             if (result != null) {
-                val ratio: Double = result as String?. toInt () as Double / size.height.toDouble()
+                val ratio: Double = result.toString().toDouble() / size.height.toDouble()
                 for (territory in board!!.territories) {
                     territory.center.y = (ratio * territory.center.y).toInt()
                     for (i in 0 until territory.shape.npoints) {
                         territory.shape.ypoints[i] = (ratio * territory.shape.ypoints[i]).toInt()
                     }
                 }
-                size.setSize(size.width, result toInt ())
+                size.setSize(size.width, result.toString().toInt ())
                 mapCanvas!!.updateSize()
             }
         } catch (e: NumberFormatException) {
@@ -318,14 +293,14 @@ class MapEditor : JFrame() {
         )
         try {
             if (result != null) {
-                val ratio: Double = result as String?. toInt () as Double / size.width.toDouble()
+                val ratio: Double = result.toString().toDouble() / size.width.toDouble()
                 for (territory in board!!.territories) {
                     territory.center.x = (ratio * territory.center.x).toInt()
                     for (i in 0 until territory.shape.npoints) {
                         territory.shape.xpoints[i] = (ratio * territory.shape.xpoints[i]).toInt()
                     }
                 }
-                size.setSize(result toInt (), size.height)
+                size.setSize(result.toString().toInt(), size.height)
                 mapCanvas!!.updateSize()
             }
         } catch (e: NumberFormatException) {
@@ -377,7 +352,7 @@ class MapEditor : JFrame() {
         )
         try {
             if (result != null) {
-                snapThreshold = result as String?. toDouble ()
+                snapThreshold = result.toString().toDouble ()
             }
         } catch (e: NumberFormatException) {
         }
@@ -427,7 +402,7 @@ class MapEditor : JFrame() {
         )
         try {
             if (result != null) {
-                size.setSize(size.width, result as String?. toInt ())
+                size.setSize(size.width, result.toString(). toInt ())
                 mapCanvas!!.updateSize()
             }
         } catch (e: NumberFormatException) {
@@ -442,7 +417,7 @@ class MapEditor : JFrame() {
         )
         try {
             if (result != null) {
-                size.setSize(result as String?. toInt (), size.height)
+                size.setSize(result.toString(). toInt (), size.height)
                 mapCanvas!!.updateSize()
             }
         } catch (e: NumberFormatException) {
@@ -508,19 +483,19 @@ class MapEditor : JFrame() {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private var Tools: JMenu? = null
     private var autosnapMenuItem: JCheckBoxMenuItem? = null
-    protected var continentComboBox: JComboBox<*>? = null
+    var continentComboBox: JComboBox<String>? = null
     private var continents: JMenuItem? = null
     private var defaultContinentLabel: JLabel? = null
     private var defaultTypeLabel: JLabel? = null
     private var deleteTerritory: JMenuItem? = null
-    private var edgeTypesComboBox: JComboBox<*>? = null
+    private var edgeTypesComboBox: JComboBox<EdgeType>? = null
     private var edgesRadioButton: JRadioButton? = null
     private var editForce: JMenuItem? = null
     private var exit: JMenuItem? = null
     private var fileMenu: JMenu? = null
     private var image: JMenuItem? = null
-    private var jMenuBar: JMenuBar? = null
-    protected var jPopupMenu: JPopupMenu? = null
+//    private var jMenuBar: JMenuBar? = null
+var jPopupMenu: JPopupMenu? = null
     private var jScrollPane: JScrollPane? = null
     private var jSeparator1: JSeparator? = null
     private var jSeparator2: JSeparator? = null
@@ -531,7 +506,7 @@ class MapEditor : JFrame() {
     private var jSeparator7: JSeparator? = null
     private var jSeparator8: JSeparator? = null
     private var jToolBar: JToolBar? = null
-    protected var mapCanvas: MapCanvas? = null
+    var mapCanvas: MapCanvas? = null
     private var mapCanvasPanel: JPanel? = null
     private var mapMenu: JMenu? = null
     private var moveBoth: JMenuItem? = null
@@ -546,17 +521,17 @@ class MapEditor : JFrame() {
     private var saveAsMap: JMenuItem? = null
     private var saveMap: JMenuItem? = null
     private var setContinentMenu: JMenu? = null
-    protected var setDevastated: JCheckBoxMenuItem? = null
+    var setDevastated: JCheckBoxMenuItem? = null
     private var setHeight: JMenuItem? = null
-    protected var setLandingSite: JCheckBoxMenuItem? = null
-    protected var setPlague: JCheckBoxMenuItem? = null
+    var setLandingSite: JCheckBoxMenuItem? = null
+    var setPlague: JCheckBoxMenuItem? = null
     private var setSnapThreshold: JMenuItem? = null
     private var setWidth: JMenuItem? = null
     private var snapPolygon: JMenuItem? = null
     private var stretchHeight: JMenuItem? = null
     private var stretchWidth: JMenuItem? = null
-    protected var territoriesRadioButton: JRadioButton? = null
-    protected var territoryTypeComboBox: JComboBox<*>? = null
+    var territoriesRadioButton: JRadioButton? = null
+    var territoryTypeComboBox: JComboBox<TerritoryType>? = null
     private var territoryTypeMenu: JMenu? = null
     private var toolButtonGroup: ButtonGroup? = null
 
@@ -666,7 +641,7 @@ class MapEditor : JFrame() {
         item.addActionListener { setContinent(null) }
         setContinentMenu!!.add(item)
         for (continent in board!!.continents) {
-            continentComboBox!!.addItem(continent)
+            continentComboBox!!.addItem(continent.toString())
             item = JMenuItem()
             item.text = continent.toString()
             item.addActionListener { setContinent(continent) }
