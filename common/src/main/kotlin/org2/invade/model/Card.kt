@@ -6,6 +6,8 @@
  */
 package org2.invade.model
 
+
+
 import org2.invade.gui.MapCanvas
 import org2.invade.thread.GameThread
 import java.awt.Frame
@@ -21,9 +23,9 @@ interface Card {
     @Throws(EndGameException::class)
     fun play(board: Board, gameThread: GameThread)
     fun getName(hidden: Boolean, inPlay: Boolean): String
-     var deck: PlayableDeck?
-        get() = deck
-        set(value) {this.deck = value}
+    fun getDeck(): PlayableDeck?
+    fun setDeck(deck: PlayableDeck)
+    fun getPlayer(): Player?
     fun displayCard(parent: Frame, mapCanvas: MapCanvas)
 
     /* Some cards may be "active" for a period of time.  The GameThread should
@@ -37,9 +39,7 @@ interface Card {
      */
     @Throws(EndGameException::class)
     fun checkForAction(board: Board, gameThread: GameThread)
-    var player: Player
-        get() = player
-        set(value) {this.player = value}
+
 
     /* When a card is active, it can be displayed at any time.  This method
      * allows display to be restricted.  Most cards should return true so that

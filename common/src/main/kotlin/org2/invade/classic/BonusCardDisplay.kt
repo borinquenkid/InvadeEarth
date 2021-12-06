@@ -104,14 +104,14 @@ class BonusCardDisplay(
             territoryLabel!!.isVisible = false
             territoryDisplayPanel!!.isVisible = false
         } else {
-            typeLabel!!.text = card.type.toString()
-            territoryLabel!!.text = card.territory!!.name
-            val shape = card.territory!!.shape
+            typeLabel!!.text = card.getType().toString()
+            territoryLabel!!.text = card.getTerritory()!!.name
+            val shape = card.getTerritory()!!.shape
             var continentColor: Color? = null
-            if (card.territory!!.continent != null) {
-                continentColor = card.territory!!.continent!!.color
+            if (card.getTerritory()!!.continent != null) {
+                continentColor = card.getTerritory()!!.continent!!.color
             }
-            val color = if (continentColor == null) Color.GRAY else card.territory!!.continent!!.color
+            val color = if (continentColor == null) Color.GRAY else card.getTerritory()!!.continent!!.color
             val image = mapCanvas.backgroundImage
             territoryDisplayPanel!!.add(object : JPanel() {
                 public override fun paintComponent(g: Graphics) {

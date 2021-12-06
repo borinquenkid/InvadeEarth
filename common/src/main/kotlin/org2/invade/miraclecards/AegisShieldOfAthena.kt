@@ -6,7 +6,7 @@
  */
 package org2.invade.miraclecards
 
-import org2.invade.*
+
 import org2.invade.model.Board
 import org2.invade.model.EndGameException
 import org2.invade.model.SpecialMove
@@ -18,15 +18,15 @@ class AegisShieldOfAthena : MagicCard("Aegis, Shield of Athena"), BlockMiracle {
     @Throws(EndGameException::class)
     override fun checkForBlock(board: Board, gameThread: GameThread): Boolean {
         val current = board.currentPlayer
-        board.currentPlayer = player
+        board.currentPlayer = getPlayer()!!
         board.sendMessage("Use Aegis, Shield of Athena (block miracle effects)?")
         board.turnMode = TurnMode.CHOOSE_YES_NO
         val choice = gameThread.take() as SpecialMove
         board.currentPlayer = current
         if (choice == SpecialMove.YES) {
-            board.sendMessage(player.toString() + " activates Aegis, Shield of Athena")
+            board.sendMessage(getPlayer().toString() + " activates Aegis, Shield of Athena")
             board.cardsInPlay.remove(this)
-            deck!!.discard(this)
+            getDeck()!!.discard(this)
             return true
         }
         return false

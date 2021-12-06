@@ -6,11 +6,9 @@
  */
 package org2.invade.miraclecards
 
+
 import org2.invade.gui.MapCanvas
-import org2.invade.model.Board
-import org2.invade.model.Card
-import org2.invade.model.EndGameException
-import org2.invade.model.PlayableDeck
+import org2.invade.model.*
 import org2.invade.thread.GameThread
 import java.awt.Frame
 
@@ -24,9 +22,19 @@ abstract class RuleCard : Card {
     }
 
     override fun displayCard(parent: Frame, mapCanvas: MapCanvas) {}
-    override var deck: PlayableDeck?
-        get() = null
-        set(deck) {}
+
+
+    override fun getDeck(): PlayableDeck? {
+       return null
+    }
+
+    override fun setDeck(deck: PlayableDeck) {
+
+    }
+
+    override fun getPlayer(): Player? {
+        return Player.NEUTRAL
+    }
 
     @Throws(EndGameException::class)
     override fun play(board: Board, gameThread: GameThread) {

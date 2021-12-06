@@ -32,10 +32,10 @@ class RelicTerritoryBonus : RuleCard() {
                     val relic = card
                     for (key in territoryMap.keys) {
                         if (relic.name.startsWith(key)) {
-                            for (territory in board.getTerritoriesOwned(relic.player)) {
+                            for (territory in board.getTerritoriesOwned(relic.getPlayer()!!)) {
                                 if (territory.name == territoryMap[key]) {
-                                    relic.player!!.bonusPoints = (
-                                            relic.player!!.bonusPoints
+                                    relic.getPlayer()!!.bonusPoints = (
+                                            relic.getPlayer()!!.bonusPoints
                                                     + bonusMap[key]!!)
                                 }
                             }

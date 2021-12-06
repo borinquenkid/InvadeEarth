@@ -741,9 +741,9 @@ object XMLHandler {
         element: Element?, board: Board,
         gameThread: GameThread?
     ) {
-        val sound = SoundDriver.isSoundEnabled()
+        val sound = SoundDriver.isSoundEnabled
         if (element!!.children.size > 1) {
-            SoundDriver.setSoundEnabled(false)
+            SoundDriver.isSoundEnabled = false
         }
         for (current in element.children) {
             val move = parseMove(current as Element?, board)
@@ -754,7 +754,7 @@ object XMLHandler {
                 territory.territoryStatus = Territory.Status.NONE
             }
         }
-        SoundDriver.setSoundEnabled(sound)
+        SoundDriver.isSoundEnabled = sound
     }
 
     @Throws(InvalidXMLException::class)

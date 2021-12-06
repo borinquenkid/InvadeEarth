@@ -62,7 +62,7 @@ object CommonBoardMethods {
     fun isFrequencyJamAgainst(board: Board, player: Player): Boolean {
         for (card in board.cardsInPlay) {
             if (card is BlockCards
-                && card.player === player
+                && card.getPlayer() === player
             ) {
                 return true
             }

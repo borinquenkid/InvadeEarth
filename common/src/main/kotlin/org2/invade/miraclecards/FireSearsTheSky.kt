@@ -17,7 +17,7 @@ class FireSearsTheSky(powerUpCost: Int, private val strength: Int) : SkyCard(pow
         if (checkForBlock(board, gameThread)) {
             return
         }
-        player = board.currentPlayer
+        setPlayer(board.currentPlayer)
         board.cardsInPlay.add(this)
     }
 
@@ -29,7 +29,7 @@ class FireSearsTheSky(powerUpCost: Int, private val strength: Int) : SkyCard(pow
     }
 
     override fun getGodswarBonusValue(player: Player): Int {
-        return if (player !== this.player) {
+        return if (player !== this.getPlayer()) {
             0
         } else strength
     }

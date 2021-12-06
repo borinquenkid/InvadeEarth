@@ -22,9 +22,9 @@ class PandorasBox(private val drawType: PlayableDeck) : MagicCard("Pandora's Box
                 ?: // should never happen
                 return
             val playableCard = card
-            player!!.cards.add(playableCard)
+            getPlayer()!!.cards.add(playableCard)
             val cost = playableCard.getPowerUpCost(board!!)
-            player!!.addEnergy(cost)
+            getPlayer()!!.addEnergy(cost)
             val required = playableCard.requiredCommander
             playableCard.requiredCommander = null
             val mode = board.turnMode
@@ -37,8 +37,8 @@ class PandorasBox(private val drawType: PlayableDeck) : MagicCard("Pandora's Box
                 playableCard.play(board, gameThread!!)
             } else {
                 // don't let them keep the energy if they don't play the card
-                player!!.addEnergy(-cost)
-                player!!.cards.remove(playableCard)
+                getPlayer()!!.addEnergy(-cost)
+                getPlayer()!!.cards.remove(playableCard)
                 drawType.discard(playableCard)
             }
         }

@@ -23,7 +23,8 @@ class FrequencyJam(requiredCommander: SpecialUnit, powerUpCost: Int) :
     @Throws(EndGameException::class)
     override fun doAction(board: Board, gameThread: GameThread) {
         board!!.turnMode = TurnMode.CHOOSE_PLAYER
-        player = gameThread!!.take() as Player
+        val player = gameThread!!.take() as Player
+        setPlayer(player)
         board.sendMessage(player!!.name + " experiences a communications failure")
         board.cardsInPlay.add(this)
         SoundDriver.play("interference.wav")
@@ -38,7 +39,7 @@ class FrequencyJam(requiredCommander: SpecialUnit, powerUpCost: Int) :
 
     override fun getName(hidden: Boolean, inPlay: Boolean): String {
         return if (inPlay) {
-            getName(false, false) + " (on " + player + ")"
+            getName(false, false) + " (on " + getPlayer() + ")"
         } else super.getName(hidden, inPlay)
     }
 

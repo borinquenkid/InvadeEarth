@@ -27,7 +27,7 @@ class CropsWither(powerUpCost: Int) : DeathCard(powerUpCost, "Crops Wither") {
         for (card in ArrayList(player.cards)) {
             if (card !is MagicCard) {
                 player.cards.remove(card)
-                card.deck!!.discard(card)
+                card.getDeck()!!.discard(card)
             }
         }
     }

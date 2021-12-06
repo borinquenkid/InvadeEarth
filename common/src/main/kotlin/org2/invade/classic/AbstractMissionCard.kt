@@ -7,9 +7,7 @@
 package org2.invade.classic
 
 import org2.invade.gui.MapCanvas
-import org2.invade.model.Board
-import org2.invade.model.Card
-import org2.invade.model.EndGameException
+import org2.invade.model.*
 import org2.invade.thread.GameThread
 import java.awt.Frame
 
@@ -17,12 +15,28 @@ import java.awt.Frame
  *
  * @author Jonathan Crosmer
  */
-abstract class AbstractMissionCard(protected var name: String, private val missionPoints: Int) : Card {
+abstract class AbstractMissionCard(
+    protected var name: String,
+    private val missionPoints: Int,
+    private var deck: PlayableDeck? = null,
+    private var player: Player? = null
+) : Card {
+
+    override fun getDeck(): PlayableDeck? {
+        return deck
+    }
+
+    override fun setDeck(deck: PlayableDeck) {
+        this.deck = deck
+    }
 
     override fun canPlay(board: Board): Boolean {
         return true
     }
 
+    override fun getPlayer(): Player? {
+       return player
+    }
     /* Play and doAction should only be called by a GameThread. */
     @Throws(EndGameException::class)
     override fun play(board: Board, gameThread: GameThread) {
@@ -45,7 +59,7 @@ $descriptionString"""
     abstract fun isComplete(board: Board): Boolean
     override fun getName(hidden: Boolean, inPlay: Boolean): String {
         return if (hidden) {
-            if (deck == null) DEFAULT_DECK_NAME else deck.toString()
+            if (getDeck() == null) DEFAULT_DECK_NAME else deck.toString()
         } else name
     }
 

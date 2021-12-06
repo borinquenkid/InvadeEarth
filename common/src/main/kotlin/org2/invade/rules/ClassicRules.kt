@@ -53,7 +53,7 @@ open class ClassicRules : AbstractRules() {
         var index = 0
         for (territory in board.territories) {
             if (territory.type == TerritoryType.LAND) {
-                deck.add(BonusCard(types[index], territory))
+                deck.add(BonusCard(type= types[index], territory = territory))
                 index++
                 index %= types.size
             }
@@ -493,9 +493,9 @@ open class ClassicRules : AbstractRules() {
                 afterCardSurrender()
                 // Remove cards that target this player
                 for (card in board!!.cardsInPlay) {
-                    if (card.player === player) {
-                        if (card.deck != null) {
-                            card.deck!!.discard(card)
+                    if (card.getPlayer() === player) {
+                        if (card.getDeck() != null) {
+                            card.getDeck()!!.discard(card)
                         }
                     }
                 }
@@ -513,7 +513,7 @@ open class ClassicRules : AbstractRules() {
 
         open fun surrenderCard(card: Card) {
             if (board!!.currentPlayer == null) {
-                card.deck!!.discard(card)
+                card.getDeck()!!.discard(card)
             } else {
                 board!!.currentPlayer.cards.add(card)
             }
@@ -557,7 +557,7 @@ open class ClassicRules : AbstractRules() {
                 receiveBonus(cardSet)
                 for (card in cardSet) {
                     board!!.cardsInPlay.remove(card)
-                    card.deck!!.discard(card)
+                    card.getDeck()!!.discard(card)
                 }
             }
         }
@@ -565,11 +565,11 @@ open class ClassicRules : AbstractRules() {
         @Throws(EndGameException::class)
         fun receiveBonus(cardSet: List<BonusCard>) {
             for (bonusCard in cardSet) {
-                if (bonusCard.territory != null
-                    && bonusCard.territory!!.owner
+                if (bonusCard.getTerritory() != null
+                    && bonusCard.getTerritory()!!.owner
                     === board!!.currentPlayer
                 ) {
-                    bonusCard.territory!!.force.addRegularUnits(ownTerritoryCardBonus)
+                    bonusCard.getTerritory()!!.force.addRegularUnits(ownTerritoryCardBonus)
                     if (isOnlyOneOwnTerritoryBonus) {
                         break
                     }

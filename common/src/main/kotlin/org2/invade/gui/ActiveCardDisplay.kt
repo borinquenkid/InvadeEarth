@@ -105,7 +105,7 @@ class ActiveCardDisplay(private val parent: Frame, private val board: Board, pri
         val current = board.currentPlayer
         val model = DefaultListModel<String>()
         for (card in activeCards) {
-            val name = card.getName(current !== card.player, true)
+            val name = card.getName(current !== card.getPlayer(), true)
             model.addElement(name)
         }
         activeCardList!!.model = model

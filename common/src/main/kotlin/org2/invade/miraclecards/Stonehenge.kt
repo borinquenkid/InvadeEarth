@@ -11,7 +11,7 @@ import org2.invade.model.EconomicCard
 
 class Stonehenge : MagicCard("Stonehenge"), EconomicCard {
     override fun getCardPriceChange(board: Board): Int {
-        return if (board.currentPlayer === player) -1 else 0
+        return if (board.currentPlayer === getPlayer()) -1 else 0
     }
 
     override fun getCardPowerUpChange(board: Board): Int {

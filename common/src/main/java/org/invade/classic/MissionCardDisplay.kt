@@ -83,7 +83,7 @@ class MissionCardDisplay(parent: Frame?, card: AbstractMissionCard) : JDialog(pa
         initComponents()
         nameLabel!!.text = card.getName(false, false)
         descriptionText!!.text = card.descriptionString
-        title = card.getName(true, false) + " (" + card.player.name + ")"
+        title = card.getName(true, false) + " (" + card.getPlayer().name + ")"
         WindowCenteringUtility.center(this)
     }
 }

@@ -22,7 +22,7 @@ class HiddenEnergy(requiredCommander: SpecialUnit?, powerUpCost: Int, private va
 
     @Throws(EndGameException::class)
     override fun doAction(board: Board, gameThread: GameThread) {
-        player = board!!.currentPlayer
+        setPlayer(board!!.currentPlayer)
         territory = board.getTerritoryDeck(territoryType).draw()
         if (territory != null) {
             board.sendMessage(territory!!.name + " contains hidden energy")
@@ -34,8 +34,8 @@ class HiddenEnergy(requiredCommander: SpecialUnit?, powerUpCost: Int, private va
     @Throws(EndGameException::class)
     override fun checkForAction(board: Board, gameThread: GameThread) {
         board!!.getTerritoryDeck(territoryType).discard(territory)
-        if (territory!!.owner === player) {
-            player!!.addEnergy(4)
+        if (territory!!.owner === getPlayer()) {
+            getPlayer()!!.addEnergy(4)
             board.sendMessage("Hidden energy sources were harvested")
             board.cardsInPlay.remove(this)
         } else if (board.turnMode == TurnMode.DECLARE_FREE_MOVES) {

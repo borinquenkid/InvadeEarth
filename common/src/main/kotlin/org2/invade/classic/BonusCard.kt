@@ -13,7 +13,12 @@ import org2.invade.thread.GameThread
 import java.awt.Frame
 import java.util.*
 
-class BonusCard : AutomaticCard {
+class BonusCard(
+    private var type: Type? = null,
+    private var territory: Territory? = null,
+    private var player: Player? = null,
+    private var deck: PlayableDeck? = null,
+) : AutomaticCard {
     enum class Type(var typeName: String) {
         INFANTRY("Infantry"), CAVALRY("Cavalry"), ARTILLERY("Artillery");
 
@@ -22,23 +27,14 @@ class BonusCard : AutomaticCard {
         }
     }
 
-    var type: Type?
-        private set
-    var territory: Territory?
-        private set
-    override var deck: PlayableDeck? = null
-
-
-    constructor() {
-        // Create a wild card
-        type = null
-        territory = null
+    fun getTerritory() : Territory? {
+        return territory
     }
 
-    constructor(type: Type?, territory: Territory?) {
-        this.type = type
-        this.territory = territory
+    fun getType(): Type? {
+        return type
     }
+
 
     override fun canPlay(board: Board): Boolean {
         if (!(board!!.isBeforeFirstInvasion
@@ -70,9 +66,21 @@ class BonusCard : AutomaticCard {
         } else type.toString() + " (" + territory!!.name + ")"
     }
 
+    override fun getDeck(): PlayableDeck? {
+        return deck
+    }
+
+    override fun setDeck(deck: PlayableDeck) {
+        this.deck = deck
+    }
+
+    override fun getPlayer(): Player? {
+        return player
+    }
+
     @Throws(EndGameException::class)
     override fun play(board: Board, gameThread: GameThread) {
-        val current = board!!.currentPlayer
+        val current: Player = board!!.currentPlayer
         board.sendMessage(current.name + " plays " + getName(false, true))
         current.cards.remove(this)
         player = current
@@ -95,6 +103,7 @@ class BonusCard : AutomaticCard {
         val SET_SIZE = Type.values().size
         const val WILD_NAME = "Wild"
         const val DEFAULT_DECK_NAME = "Bonus Card"
+
         @JvmStatic
         fun getBonusCards(cards: List<Card>): List<BonusCard> {
             val result: MutableList<BonusCard> = ArrayList()

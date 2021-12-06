@@ -86,9 +86,10 @@ class PlayersDialog(parent: Frame?) : JDialog(parent), ConnectionListener {
     }
 
     fun updateDisplay() {
-        val player = playersList!!.selectedValue as Player
+
         removeButton!!.isEnabled = model!!.size() > 2
-        if (player != null) {
+        if (playersList.selectedValue != null) {
+            val player = playersList.selectedValue as Player
             playerLabel!!.text = player.name
             playersList!!.repaint() //since a players name has changed, make sure the playersList also displays the change
             playerLabel!!.foreground = player.color
@@ -218,7 +219,6 @@ class PlayersDialog(parent: Frame?) : JDialog(parent), ConnectionListener {
         jButton1 = JButton()
         playersPanel = JPanel()
         jScrollPane1 = JScrollPane()
-        playersList = JList<Player>()
         addButton = JButton()
         removeButton = JButton()
         moveUpButton = JButton()
@@ -441,8 +441,9 @@ class PlayersDialog(parent: Frame?) : JDialog(parent), ConnectionListener {
 
     private fun agentBoxItemStateChanged(evt: ItemEvent) { //GEN-FIRST:event_agentBoxItemStateChanged
         val index = playersList!!.selectedIndex
-        val player = playersList!!.selectedValue as Player
-        if (player != null) {
+
+        if (playersList!!.selectedValue != null) {
+            val player = playersList!!.selectedValue as Player
             val selected = agentBox!!.selectedItem
             if (selected != null) {
                 if (selected is Agent) {
@@ -587,7 +588,7 @@ class PlayersDialog(parent: Frame?) : JDialog(parent), ConnectionListener {
     private var moveUpButton: JButton? = null
     private var networkPanel: JPanel? = null
     private var playerLabel: JLabel? = null
-    private var playersList: JList<Player>? = null
+    private val playersList = JList<Player>()
     private var playersPanel: JPanel? = null
     private var refreshButton: JButton? = null
     private var removeButton: JButton? = null

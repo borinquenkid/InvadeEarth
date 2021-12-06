@@ -20,7 +20,7 @@ abstract class MagicCard(name: String?) : AbstractMiracleCard(GodstormRules.MAGI
     @Throws(EndGameException::class)
     override fun doAction(board: Board, gameThread: GameThread) {
         if (!board.cardsInPlay.contains(this)) {
-            player = board.currentPlayer
+            setPlayer(board.currentPlayer)
             board.cardsInPlay.add(this)
         }
     }
@@ -28,7 +28,7 @@ abstract class MagicCard(name: String?) : AbstractMiracleCard(GodstormRules.MAGI
     @Throws(EndGameException::class)
     override fun checkForAction(board: Board, gameThread: GameThread) {
         super.checkForAction(board, gameThread)
-        if (board.turnMode == TurnMode.TURN_START && currentTurn != board.year && player === board.currentPlayer) {
+        if (board.turnMode == TurnMode.TURN_START && currentTurn != board.year && getPlayer() === board.currentPlayer) {
             currentTurn = board.year
             doAtTurnStart(board, gameThread)
             board.turnMode = TurnMode.TURN_START
@@ -46,6 +46,6 @@ abstract class MagicCard(name: String?) : AbstractMiracleCard(GodstormRules.MAGI
     override val name: String
         get() {
             val result = super.name
-            return "$result ($player)"
+            return "$result (${getPlayer()})"
         }
 }

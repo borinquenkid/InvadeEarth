@@ -7,12 +7,7 @@
 
 package org.invade.miraclecards;
 
-import org.invade.Board;
-import org.invade.EndGameException;
-import org.invade.GameThread;
-import org.invade.Player;
-import org.invade.SpecialMove;
-import org.invade.TurnMode;
+import org.invade.*;
 
 public class AegisShieldOfAthena extends MagicCard implements BlockMiracle {
     
@@ -30,7 +25,8 @@ public class AegisShieldOfAthena extends MagicCard implements BlockMiracle {
         if( choice == SpecialMove.YES ) {
             board.sendMessage(getPlayer() + " activates Aegis, Shield of Athena");
             board.getCardsInPlay().remove(this);
-            getDeck().discard(this);
+            final PlayableDeck deck = getDeck();
+            deck.discard(this);
             return true;
         }
         return false;

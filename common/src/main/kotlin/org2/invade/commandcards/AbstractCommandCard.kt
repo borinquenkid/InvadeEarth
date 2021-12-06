@@ -6,7 +6,8 @@
  */
 package org2.invade.commandcards
 
-import org2.invade.*
+
+
 import org2.invade.gui.MapCanvas
 import org2.invade.model.*
 import org2.invade.thread.GameThread
@@ -18,8 +19,26 @@ import java.awt.Frame
 abstract class AbstractCommandCard(
     open var requiredCommander: SpecialUnit?, // Ignore any board state
     val powerUpCost: Int, // Ignore any board state
-    open val name: String
+    open val name: String,
+    private var deck: PlayableDeck? = null,
+    private var player: Player? = null
 ) : Card {
+
+    override fun getPlayer(): Player? {
+        return player
+    }
+
+    open fun setPlayer(player: Player) {
+        this.player = player
+    }
+
+    override fun getDeck(): PlayableDeck? {
+        return deck
+    }
+
+    override fun setDeck(deck: PlayableDeck) {
+        this.deck = deck
+    }
 
     override fun canPlay(board: Board): Boolean {
         return ((board!!.getUnitCount(board.currentPlayer, requiredCommander) > 0

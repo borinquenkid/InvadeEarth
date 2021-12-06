@@ -16,18 +16,18 @@ import org2.invade.thread.GameThread
 class TheTreeOfLife : MagicCard("The Tree of Life") {
     @Throws(EndGameException::class)
     override fun checkForAction(board: Board, gameThread: GameThread) {
-        while (board.turnMode == TurnMode.BATTLE_RESULTS && player === board.defendingTerritory!!.owner && board.defendingTerritory!!.numberToDestroy > 0 && player!!.energy > 0) {
+        while (board.turnMode == TurnMode.BATTLE_RESULTS && getPlayer() === board.defendingTerritory!!.owner && board.defendingTerritory!!.numberToDestroy > 0 && getPlayer()!!.energy > 0) {
             val current = board.currentPlayer
-            board.currentPlayer = player
+            board.currentPlayer = getPlayer()!!
             board.sendMessage("Use The Tree of Life (-1 faith instead of losing a defending army)?")
             board.turnMode = TurnMode.CHOOSE_YES_NO
             val choice = gameThread.take() as SpecialMove
             board.currentPlayer = current
             board.turnMode = TurnMode.BATTLE_RESULTS
             if (choice == SpecialMove.YES) {
-                board.sendMessage(player.toString() + " activates The Tree of Life")
+                board.sendMessage(getPlayer().toString() + " activates The Tree of Life")
                 board.defendingTerritory!!.numberToDestroy = board.defendingTerritory!!.numberToDestroy - 1
-                player!!.addEnergy(-1)
+                getPlayer()!!.addEnergy(-1)
             } else {
                 break
             }

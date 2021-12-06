@@ -19,7 +19,7 @@ class TheTabletsOfDestiny : MagicCard("The Tablets of Destiny"), EconomicCard {
     }
 
     override fun getBidChange(board: Board): Int {
-        return if (board.currentPlayer === player) 3 else 0
+        return if (board.currentPlayer === getPlayer()) 3 else 0
     }
 
     override val descriptionString: String

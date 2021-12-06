@@ -19,7 +19,7 @@ class OnlyAshRemains(powerUpCost: Int) : WarCard(powerUpCost, "Only Ash Remains"
         }
         for (card in board.cardsInPlay) {
             if (card is MagicCard
-                && card.player !== board.currentPlayer
+                && card.getPlayer() !== board.currentPlayer
             ) {
                 return true
             }
@@ -33,7 +33,7 @@ class OnlyAshRemains(powerUpCost: Int) : WarCard(powerUpCost, "Only Ash Remains"
         board.currentPlayer.cards.clear()
         for (card in board.cardsInPlay) {
             if (card is MagicCard
-                && card.player !== board.currentPlayer
+                && card.getPlayer() !== board.currentPlayer
             ) {
                 board.currentPlayer.cards.add(card)
             }
@@ -58,7 +58,7 @@ class OnlyAshRemains(powerUpCost: Int) : WarCard(powerUpCost, "Only Ash Remains"
             return
         }
         board.cardsInPlay.remove(card)
-        card.deck!!.discard(card)
+        card.getDeck()!!.discard(card)
     }
 
     override val descriptionString: String

@@ -53,9 +53,9 @@ class PlayableDeck : Deck<Card?>() {
         }
 
     override fun add(vararg moreCards: Card?) {
-        for (card in moreCards) {
+        for (card: Card? in moreCards) {
             cards.add(card)
-            card!!.deck = this
+            card!!.setDeck(this)
         }
     }
 

@@ -23,7 +23,7 @@ class CeaseFire(requiredCommander: SpecialUnit?, powerUpCost: Int) :
 
     @Throws(EndGameException::class)
     override fun doAction(board: Board, gameThread: GameThread) {
-        player = board!!.currentPlayer
+        setPlayer(board!!.currentPlayer)
         attacker = board.attackingTerritory!!.owner
         board.cardsInPlay.add(this)
     }
@@ -37,7 +37,7 @@ class CeaseFire(requiredCommander: SpecialUnit?, powerUpCost: Int) :
 
     override fun getName(hidden: Boolean, inPlay: Boolean): String {
         return if (inPlay) {
-            getName(false, false) + " (" + attacker + " and " + player + ")"
+            getName(false, false) + " (" + attacker + " and " + getPlayer() + ")"
         } else super.getName(hidden, inPlay)
     }
 
@@ -48,6 +48,6 @@ class CeaseFire(requiredCommander: SpecialUnit?, powerUpCost: Int) :
                 "of your territories for the rest of his/her turn."
 
     override fun blocks(from: Territory, to: Territory): Boolean {
-        return from.owner === attacker && to.owner === player
+        return from.owner === attacker && to.owner === getPlayer()
     }
 }

@@ -524,7 +524,7 @@ class GodstormRules : DefaultRules() {
 
         fun hasCardInPlay(player: Player, clazz: Class<out Card?>): Boolean {
             for (card in board!!.cardsInPlay) {
-                if (clazz.isInstance(card) && card.player === player) {
+                if (clazz.isInstance(card) && card.getPlayer() === player) {
                     return true
                 }
             }

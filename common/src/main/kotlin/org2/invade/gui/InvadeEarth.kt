@@ -892,7 +892,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     } //GEN-LAST:event_decksListKeyPressed
 
     private fun soundsItemActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_soundsItemActionPerformed
-        SoundDriver.setSoundEnabled(soundsItem!!.isSelected)
+        SoundDriver.isSoundEnabled = soundsItem!!.isSelected
     } //GEN-LAST:event_soundsItemActionPerformed
 
     private fun assumeCurrentActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_assumeCurrentActionPerformed
@@ -1674,10 +1674,10 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             val cardCount: MutableMap<PlayableDeck?, Int?> = HashMap()
             for (card in player.cards) {
                 var previous = 0
-                if (cardCount[card.deck] != null) {
-                    previous = cardCount[card.deck]!!
+                if (cardCount[card.getDeck()] != null) {
+                    previous = cardCount[card.getDeck()]!!
                 }
-                cardCount[card.deck] = previous + 1
+                cardCount[card.getDeck()] = previous + 1
             }
             for (deck in cardCount.keys) {
                 textPane.insertIcon(deck!!.icon)
@@ -1737,7 +1737,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             if (!board!!.currentPlayer.cards.isEmpty()) {
                 //select last type of card player bought, I think
                 decksList!!.setSelectedValue(
-                    board!!.currentPlayer.cards[board!!.currentPlayer.cards.size - 1].deck,
+                    board!!.currentPlayer.cards[board!!.currentPlayer.cards.size - 1].getDeck(),
                     true
                 )
             }
@@ -2191,19 +2191,21 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     ): JMenuItem {
         val result = JMenuItem(string)
         result.addActionListener {
-            if (mapCanvas!!.getBoard() == null
-                || JOptionPane.showConfirmDialog(
-                    this@InvadeEarth, "Clear game?",
-                    "Confirm", JOptionPane.YES_NO_OPTION,
-                    JOptionPane.QUESTION_MESSAGE
-                ) == JOptionPane.YES_OPTION
+            val confirm = (mapCanvas!!.getBoard() == null
+                    || JOptionPane.showConfirmDialog(
+                this@InvadeEarth, "Clear game?",
+                "Confirm", JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+            ) == JOptionPane.YES_OPTION)
+            if (confirm
             ) {
                 loadedDefaultMapPath = resource
+                val document: Document? = if (resource == null) null else readDocument(
+                    ResourceAnchor::class.java.getResourceAsStream(resource)
+                )
                 openFile(
                     true, customRules, false,
-                    if (resource == null) null else readDocument(
-                        ResourceAnchor::class.java.getResourceAsStream(resource)
-                    )
+                    document
                 )
             }
         }

@@ -20,7 +20,7 @@ class AShrineIsPlundered(powerUpCost: Int) : WarCard(powerUpCost, "A Shrine is P
         }
         for (card in board!!.cardsInPlay) {
             if (card is MagicCard
-                && card.player !== board.currentPlayer
+                && card.getPlayer() !== board.currentPlayer
             ) {
                 return true
             }
@@ -34,7 +34,7 @@ class AShrineIsPlundered(powerUpCost: Int) : WarCard(powerUpCost, "A Shrine is P
         board.currentPlayer.cards.clear()
         for (card in board.cardsInPlay) {
             if (card is MagicCard
-                && card.player !== board.currentPlayer
+                && card.getPlayer() !== board.currentPlayer
             ) {
                 board.currentPlayer.cards.add(card)
             }
@@ -58,7 +58,7 @@ class AShrineIsPlundered(powerUpCost: Int) : WarCard(powerUpCost, "A Shrine is P
         if (checkForBlock(board, gameThread)) {
             return
         }
-        (card as MagicCard).player = board.currentPlayer
+        (card as MagicCard).setPlayer(board.currentPlayer)
     }
 
     override val descriptionString: String

@@ -325,7 +325,7 @@ open class DefaultRules : ClassicRules() {
             var modifier = 0
             for (card in board.cardsInPlay) {
                 if (card is EconomicCard
-                    && card.player === board.currentPlayer
+                    && card.getPlayer() === board.currentPlayer
                 ) {
                     modifier += (card as EconomicCard).getBidChange(board)
                 }
@@ -419,7 +419,7 @@ open class DefaultRules : ClassicRules() {
         }
 
         override fun surrenderCard(card: Card) {
-            card.deck!!.discard(card)
+            card.getDeck()!!.discard(card)
         }
 
         override fun afterCardSurrender() {}

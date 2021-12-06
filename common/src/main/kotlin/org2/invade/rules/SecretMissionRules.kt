@@ -74,9 +74,9 @@ class SecretMissionRules : ClassicRules() {
     }
 
     internal inner class TerritoriesWithTwoMission :
-        AbstractMissionCard("Occupy $territoriesMission, two armies each", missionPoints) {
+        AbstractMissionCard("Occupy $territoriesMission, two armies each", missionPoints = missionPoints) {
         override fun isComplete(board: Board): Boolean {
-            return board!!.getTerritoriesOwned(player).size >= territoriesMission
+            return board!!.getTerritoriesOwned(getPlayer()!!).size >= territoriesMission
         }
 
         override val descriptionString: String
@@ -86,7 +86,7 @@ class SecretMissionRules : ClassicRules() {
 
     internal inner class TerritoriesMission : AbstractMissionCard("Occupy $territoriesMission", missionPoints) {
         override fun isComplete(board: Board): Boolean {
-            return board!!.getTerritoriesOwned(player).size >= territoriesMission
+            return board!!.getTerritoriesOwned(getPlayer()!!).size >= territoriesMission
         }
 
         override val descriptionString: String
@@ -96,8 +96,8 @@ class SecretMissionRules : ClassicRules() {
     internal inner class KillPlayerMission(var target: Player) :
         AbstractMissionCard("Eliminate " + target.name, missionPoints) {
         override fun isComplete(board: Board): Boolean {
-            return if (player === target) {
-                board!!.getTerritoriesOwned(player).size >= territoriesMission
+            return if (getPlayer() === target) {
+                board!!.getTerritoriesOwned(getPlayer()!!).size >= territoriesMission
             } else !target.isAlive
         }
 
@@ -137,7 +137,7 @@ class SecretMissionRules : ClassicRules() {
                     val continent = board.continents[continentIndex]
                     for (territory in board.territories) {
                         if (territory.continent == continent
-                            && territory.owner !== player
+                            && territory.owner !== getPlayer()
                         ) {
                             return false
                         }
@@ -153,7 +153,7 @@ class SecretMissionRules : ClassicRules() {
             for (continent in board!!.continents) {
                 var own = true
                 for (territory in board.getContinent(continent)) {
-                    if (territory.owner !== player) {
+                    if (territory.owner !== getPlayer()) {
                         own = false
                     }
                 }

@@ -17,16 +17,29 @@ import java.awt.Frame
  * @author Jonathan Crosmer
  */
 class Heaven : Card, AllowInvasion {
-    override var deck: PlayableDeck? = null
+    private var deck: PlayableDeck? = null
+    private var player: Player? = null
     var units = 0
+
+    override fun getPlayer(): Player? {
+        return player
+    }
     override fun canPlay(board: Board): Boolean {
         return true
+    }
+
+    override fun getDeck(): PlayableDeck? {
+        return deck
+    }
+
+    override fun setDeck(deck: PlayableDeck) {
+        this.deck = deck
     }
 
     /* Play and doAction should only be called by a GameThread. */
     @Throws(EndGameException::class)
     override fun play(board: Board, gameThread: GameThread) {
-        player = board.currentPlayer
+        this.player = board.currentPlayer
         board.cardsInPlay.add(this)
     }
 
@@ -66,7 +79,7 @@ class Heaven : Card, AllowInvasion {
         fun getHeaven(board: Board, player: Player): Heaven {
             for (card in board.cardsInPlay) {
                 if (card is Heaven
-                    && card.player === player
+                    && card.getPlayer() === player
                 ) {
                     return card
                 }

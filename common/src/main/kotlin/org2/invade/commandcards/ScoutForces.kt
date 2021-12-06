@@ -23,7 +23,7 @@ class ScoutForces(requiredCommander: SpecialUnit?, powerUpCost: Int, private val
 
     @Throws(EndGameException::class)
     override fun doAction(board: Board, gameThread: GameThread) {
-        player = board!!.currentPlayer
+        setPlayer(board!!.currentPlayer)
         territory = board.getTerritoryDeck(territoryType).draw()
         if (territory != null) {
             board.cardsInPlay.add(this)
@@ -33,8 +33,8 @@ class ScoutForces(requiredCommander: SpecialUnit?, powerUpCost: Int, private val
 
     @Throws(EndGameException::class)
     override fun checkForAction(board: Board, gameThread: GameThread) {
-        if (territory!!.owner === player) {
-            board!!.sendMessage(player!!.name + " recovers scouts in " + territory!!.name)
+        if (territory!!.owner === getPlayer()) {
+            board!!.sendMessage(getPlayer()!!.name + " recovers scouts in " + territory!!.name)
             territory!!.territoryStatus = Territory.Status.REINFORCED
             SoundDriver.play("armymarch.ogg")
             territory!!.force.addRegularUnits(5)
@@ -47,7 +47,7 @@ class ScoutForces(requiredCommander: SpecialUnit?, powerUpCost: Int, private val
         if (inPlay && !hidden) {
             return getName(false, false) + " (" + territory!!.name + ")"
         } else if (inPlay) {
-            return getName(false, false) + " (" + player!!.name + ")"
+            return getName(false, false) + " (" + getPlayer()!!.name + ")"
         }
         return super.getName(hidden, inPlay)
     }
