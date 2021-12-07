@@ -181,6 +181,11 @@ public class Board {
     public TurnMode getTurnMode() {
         return turnMode;
     }
+
+
+    public boolean equalsTurnMode(String turnMode) {
+        return this.turnMode.name().equals(turnMode);
+    }
     
     public void setTurnMode(TurnMode turnMode) {
         this.turnMode = turnMode;

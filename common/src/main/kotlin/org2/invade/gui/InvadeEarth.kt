@@ -5,51 +5,33 @@
  */
 package org2.invade.gui
 
-import com.retrogui.dualrpc.client.NotConnectedException
+import javax.swing.event.ListSelectionListener
+import javax.swing.event.ListSelectionEvent
 import com.retrogui.dualrpc.common.CallException
+import org.invade.agents.LocalHumanAgent
+import java.lang.NumberFormatException
+import java.lang.Runnable
+import org.invade.agents.RandomAgent
+import java.lang.Thread
+import javax.swing.text.StyleConstants
+import org.invade.agents.ReplayAgent
+import java.lang.InterruptedException
+import java.lang.reflect.InvocationTargetException
+import com.retrogui.dualrpc.client.NotConnectedException
+import org.invade.*
+import org.invade.gameserver.Client
+import kotlin.jvm.Synchronized
+import org.invade.resources.ResourceAnchor
 import org.jdom.Document
-import org2.invade.agents.Agent
-import org2.invade.agents.LocalHumanAgent
-import org2.invade.agents.RandomAgent
-import org2.invade.agents.ReplayAgent
-import org2.invade.gameserver.Client
-import org2.invade.gameserver.NetworkMessageListener
-import org2.invade.gui.AgentDelayDialog.Companion.showDialog
-import org2.invade.gui.CustomizerDialog.Companion.showDialog
-import org2.invade.model.*
-import org2.invade.model.CommonBoardMethods.getContinentBonuses
-import org2.invade.model.CommonBoardMethods.getMobileUnitCount
-import org2.invade.model.XMLHandler.createElement
-import org2.invade.model.XMLHandler.createGameDocument
-import org2.invade.model.XMLHandler.createMessageDocument
-import org2.invade.model.XMLHandler.createMoveListDocument
-import org2.invade.model.XMLHandler.getMoveList
-import org2.invade.model.XMLHandler.isGame
-import org2.invade.model.XMLHandler.isMessage
-import org2.invade.model.XMLHandler.isMoveList
-import org2.invade.model.XMLHandler.isNetworkDirective
-import org2.invade.model.XMLHandler.load
-import org2.invade.model.XMLHandler.parseDocument
-import org2.invade.model.XMLHandler.parseGameDocument
-import org2.invade.model.XMLHandler.parseMessage
-import org2.invade.model.XMLHandler.parseMoveList
-import org2.invade.model.XMLHandler.parseOnlyPlayerList
-import org2.invade.model.XMLHandler.readDocument
-import org2.invade.model.XMLHandler.save
-import org2.invade.model.XMLHandler.toString
-import org2.invade.resources.ResourceAnchor
-import org2.invade.rules.BoardMessageListener
-import org2.invade.thread.BackgroundEventThread
-import org2.invade.thread.GameThread
 import java.awt.*
 import java.awt.event.*
-import java.lang.reflect.InvocationTargetException
+import kotlin.jvm.JvmStatic
+import java.lang.Exception
 import java.util.*
 import javax.swing.*
 import javax.swing.Timer
-import javax.swing.event.ListSelectionEvent
-import javax.swing.event.ListSelectionListener
-import javax.swing.text.StyleConstants
+import org2.invade.model.SpecialMove
+import org2.invade.model.TurnMode
 
 /**
  *
@@ -79,7 +61,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     @set:Synchronized
     var isNetworkMovePlaced = false
     private val movebuffer: List<String> = ArrayList<String>()
-    private val privateChatDialogs: MutableList<PrivateChatDialog> = mutableListOf<PrivateChatDialog>()
+    private val privateChatDialogs: MutableList<PrivateChatDialog> = ArrayList<PrivateChatDialog>()
     private val debugDialog = GameHistoryDebugDialog(this, this)
 
     // If we load a default map, we shouldn't have to send it over the
@@ -94,123 +76,6 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     // <editor-fold defaultstate="collapsed" desc=" Generated Code ">//GEN-BEGIN:initComponents
     private fun initComponents() {
         var gridBagConstraints: GridBagConstraints
-        jSplitPane1 = JSplitPane()
-        mainPanel = JPanel()
-        jSplitPane2 = JSplitPane()
-        jScrollPane = JScrollPane()
-        mapCanvasPanel = JPanel()
-        mapCanvas = MapCanvas()
-        messagePanel = JPanel()
-        messageScrollPane = JScrollPane()
-        messageTextArea = JTextArea()
-        messagePrefixField = JTextField()
-        messageTextField = JTextField()
-        sendMessageButton = JButton()
-        clearTextAreaButton = JButton()
-        refreshConnected = JButton()
-        connectedPlayerListBoxPane = JScrollPane()
-        connectedPlayerListBox = JList<String>()
-        lobbyLabel = JLabel()
-        multiPanel = JPanel()
-        globalPanel = JPanel()
-        yearLabel = JLabel()
-        playerPanel = PlayerPanel()
-        tabbedPane = JTabbedPane()
-        gamePanel = JPanel()
-        bidTurnOrderPanel = JPanel()
-        bidLabel = JLabel()
-        bidScrollPane = JScrollPane()
-        bidPlayerList = JList<String>()
-        bidField = JPasswordField()
-        acceptBidButton = JButton()
-        chooseTurnOrderPanel = JPanel()
-        chooseTurnLabel = JLabel()
-        chooseTurnScrollPane = JScrollPane()
-        chooseTurnPlayerList = JList<String>()
-        acceptTurnChoiceButton = JButton()
-        chooseTurnComboBox = JComboBox<Int>()
-        placeReinforcementsPanel = JPanel()
-        reinforcementsPanel = ForcePanel()
-        declareMovesPanel = JPanel()
-        endMoves = JButton()
-        acknowledgePanel = JPanel()
-        acknowledgeButton = JButton()
-        chooseForcePanel = JPanel()
-        forcePanel = ForcePanel()
-        acceptForceButton = JButton()
-        battleResultsPanel = JPanel()
-        attackerPanel = JPanel()
-        attackerDicePanel = DicePanel()
-        defenderPanel = JPanel()
-        defenderDicePanel = DicePanel()
-        dismissButton = JButton()
-        buyUnitsPanel = JPanel()
-        buyUnitComboBox = JComboBox<SpecialUnit>()
-        buyUnitButton = JButton()
-        doneBuyingUnitsButton = JButton()
-        purchasedForcePanel = ForcePanel()
-        blankPanel = JPanel()
-        drawCardPanel = JPanel()
-        drawCardButton = JButton()
-        doneDrawingCardsButton = JButton()
-        jScrollPane1 = JScrollPane()
-        decksList = JList<Any>()
-        jLabel1 = JLabel()
-        choosePlayerPanel = JPanel()
-        choosePlayerComboBox = JComboBox<Player>()
-        acceptPlayerButton = JButton()
-        gameOverPanel = JPanel()
-        gameOverLabel = JLabel()
-        viewResultsButton = JButton()
-        waitingPanel = JPanel()
-        waitingLabel = JLabel()
-        yesNoPanel = JPanel()
-        yesButton = JButton()
-        noButton = JButton()
-        cardsPanel = JPanel()
-        playerCardsComboBox = JComboBox<Player>()
-        cardsScrollPane = JScrollPane()
-        cardsList = JList<Any>()
-        playCardButton = JButton()
-        viewActiveCardsButton = JButton()
-        decksButton = JButton()
-        viewCardButton = JButton()
-        playerInfoPanel = JPanel()
-        playerInfoScrollPane = JScrollPane()
-        playerInfoTextPane = JTextPane()
-        jMenuBar = JMenuBar()
-        gameMenu = JMenu()
-        newMenu = JMenu()
-        newCustomMenu = JMenu()
-        loadGame = JMenuItem()
-        replayGame = JMenuItem()
-        saveGame = JMenuItem()
-        saveAsGame = JMenuItem()
-        jSeparator1 = JSeparator()
-        connectItem = JMenuItem()
-        disconnectItem = JMenuItem()
-        jSeparator2 = JSeparator()
-        exit = JMenuItem()
-        agentMenu = JMenu()
-        pauseItem = JCheckBoxMenuItem()
-        setDelay = JMenuItem()
-        setBattleResultsDelay = JMenuItem()
-        jSeparator3 = JSeparator()
-        assumeAI = JMenuItem()
-        assumeCurrent = JMenuItem()
-        optionsMenu = JMenu()
-        soundsItem = JCheckBoxMenuItem()
-        debugHistoryItem = JMenuItem()
-        showWarningsItem = JCheckBoxMenuItem()
-        automateMenu = JMenu()
-        useDefaultAttackItem = JCheckBoxMenuItem()
-        useDefaultDefenseItem = JCheckBoxMenuItem()
-        skipDiceItem = JCheckBoxMenuItem()
-        skipAcknowledgeInvasionSelfItem = JCheckBoxMenuItem()
-        skipAcknowledgeInvasionEnemyItem = JCheckBoxMenuItem()
-        skipEndConfirmationItem = JCheckBoxMenuItem()
-        useDefaultBattleLossesItem = JCheckBoxMenuItem()
-        autoEndGameItem = JCheckBoxMenuItem()
         contentPane.layout = BoxLayout(contentPane, BoxLayout.X_AXIS)
         defaultCloseOperation = DO_NOTHING_ON_CLOSE
         title = "Invade Earth"
@@ -295,13 +160,13 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         gridBagConstraints.gridy = 2
         messagePanel!!.add(refreshConnected, gridBagConstraints)
         connectedPlayerListBoxPane!!.preferredSize = Dimension(150, 92)
-        connectedPlayerListBox!!.setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
-        connectedPlayerListBox!!.addKeyListener(object : KeyAdapter() {
+        connectedPlayerListBox.setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
+        connectedPlayerListBox.addKeyListener(object : KeyAdapter() {
             override fun keyPressed(evt: KeyEvent) {
                 connectedPlayerListBoxKeyPressed(evt)
             }
         })
-        connectedPlayerListBox!!.addMouseListener(object : MouseAdapter() {
+        connectedPlayerListBox.addMouseListener(object : MouseAdapter() {
             override fun mouseClicked(evt: MouseEvent) {
                 connectedPlayerListBoxMouseClicked(evt)
             }
@@ -346,7 +211,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         bidTurnOrderPanel!!.add(bidLabel, gridBagConstraints)
         bidScrollPane!!.minimumSize = Dimension(160, 160)
         bidScrollPane!!.preferredSize = Dimension(160, 160)
-        bidPlayerList!!.setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
+        bidPlayerList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
         bidScrollPane!!.setViewportView(bidPlayerList)
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
@@ -380,7 +245,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         chooseTurnOrderPanel!!.add(chooseTurnLabel, gridBagConstraints)
         chooseTurnScrollPane!!.minimumSize = Dimension(160, 160)
         chooseTurnScrollPane!!.preferredSize = Dimension(160, 160)
-        chooseTurnPlayerList!!.setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
+        chooseTurnPlayerList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
         chooseTurnScrollPane!!.setViewportView(chooseTurnPlayerList)
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
@@ -395,7 +260,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         gridBagConstraints.gridy = 4
         gridBagConstraints.insets = Insets(4, 4, 4, 4)
         chooseTurnOrderPanel!!.add(acceptTurnChoiceButton, gridBagConstraints)
-        chooseTurnComboBox!!.setPreferredSize(Dimension(36, 22))
+        chooseTurnComboBox.setPreferredSize(Dimension(36, 22))
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 3
@@ -465,8 +330,8 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         gamePanel!!.add(battleResultsPanel, "battleResultsPanel")
         buyUnitsPanel!!.layout = GridBagLayout()
         buyUnitsPanel!!.name = "buyUnitsPanel"
-        buyUnitComboBox!!.setPreferredSize(Dimension(160, 22))
-        buyUnitComboBox!!.setRenderer(SpecialUnit.RENDERER)
+        buyUnitComboBox.setPreferredSize(Dimension(160, 22))
+        buyUnitComboBox.setRenderer(SpecialUnit.RENDERER)
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 0
@@ -522,20 +387,20 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         jScrollPane1!!.inheritsPopupMenu = true
         jScrollPane1!!.minimumSize = Dimension(180, 70)
         jScrollPane1!!.preferredSize = Dimension(180, 128)
-        decksList!!.setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
-        decksList!!.setCellRenderer(PlayableDeck.RENDERER)
-        decksList!!.setMaximumSize(Dimension(999999999, 999999999))
-        decksList!!.setMinimumSize(Dimension(180, 20))
-        decksList!!.setPreferredSize(Dimension(180, 120))
-        decksList!!.setVerifyInputWhenFocusTarget(false)
-        decksList!!.setVisibleRowCount(6)
-        decksList!!.addKeyListener(object : KeyAdapter() {
+        decksList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
+        decksList.setCellRenderer(PlayableDeck.RENDERER)
+        decksList.setMaximumSize(Dimension(999999999, 999999999))
+        decksList.setMinimumSize(Dimension(180, 20))
+        decksList.setPreferredSize(Dimension(180, 120))
+        decksList.setVerifyInputWhenFocusTarget(false)
+        decksList.setVisibleRowCount(6)
+        decksList.addKeyListener(object : KeyAdapter() {
             override fun keyPressed(evt: KeyEvent) {
                 decksListKeyPressed(evt)
             }
         })
-        decksList!!.addListSelectionListener(ListSelectionListener { evt -> decksListValueChanged(evt) })
-        decksList!!.addMouseListener(object : MouseAdapter() {
+        decksList.addListSelectionListener(ListSelectionListener { evt -> decksListValueChanged(evt) })
+        decksList.addMouseListener(object : MouseAdapter() {
             override fun mouseClicked(evt: MouseEvent) {
                 decksListMouseClicked(evt)
             }
@@ -557,7 +422,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         gamePanel!!.add(drawCardPanel, "drawCardPanel")
         choosePlayerPanel!!.layout = GridBagLayout()
         choosePlayerPanel!!.name = "choosePlayerPanel"
-        choosePlayerComboBox!!.setPreferredSize(Dimension(160, 22))
+        choosePlayerComboBox.setPreferredSize(Dimension(160, 22))
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 0
@@ -611,9 +476,9 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         tabbedPane!!.addTab("Game", gamePanel)
         cardsPanel!!.layout = GridBagLayout()
         cardsPanel!!.name = "cardsPanel"
-        playerCardsComboBox!!.setMinimumSize(Dimension(160, 22))
-        playerCardsComboBox!!.setPreferredSize(Dimension(160, 22))
-        playerCardsComboBox!!.addItemListener(ItemListener { evt -> playerCardsComboBoxItemStateChanged(evt) })
+        playerCardsComboBox.setMinimumSize(Dimension(160, 22))
+        playerCardsComboBox.setPreferredSize(Dimension(160, 22))
+        playerCardsComboBox.addItemListener(ItemListener { evt -> playerCardsComboBoxItemStateChanged(evt) })
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 1
@@ -622,8 +487,8 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         cardsPanel!!.add(playerCardsComboBox, gridBagConstraints)
         cardsScrollPane!!.minimumSize = Dimension(160, 160)
         cardsScrollPane!!.preferredSize = Dimension(160, 160)
-        cardsList!!.setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
-        cardsList!!.addListSelectionListener(ListSelectionListener { evt -> cardsListValueChanged(evt) })
+        cardsList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
+        cardsList.addListSelectionListener(ListSelectionListener { evt -> cardsListValueChanged(evt) })
         cardsScrollPane!!.setViewportView(cardsList)
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
@@ -715,7 +580,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         exit!!.text = "Exit"
         exit!!.addActionListener { evt -> exitActionPerformed(evt) }
         gameMenu!!.add(exit)
-        jMenuBar!!.add(gameMenu)
+        fMenuBar!!.add(gameMenu)
         agentMenu!!.text = "Agents"
         pauseItem!!.accelerator = KeyStroke.getKeyStroke(KeyEvent.VK_P, InputEvent.CTRL_MASK)
         pauseItem!!.text = "Pause"
@@ -734,7 +599,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         assumeCurrent!!.text = "Assume Current Player"
         assumeCurrent!!.addActionListener { evt -> assumeCurrentActionPerformed(evt) }
         agentMenu!!.add(assumeCurrent)
-        jMenuBar!!.add(agentMenu)
+        fMenuBar!!.add(agentMenu)
         optionsMenu!!.text = "Options"
         soundsItem!!.isSelected = true
         soundsItem!!.text = "Play Sounds"
@@ -744,11 +609,11 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         debugHistoryItem!!.text = "History (Debug)"
         debugHistoryItem!!.addActionListener { evt -> debugHistoryItemActionPerformed(evt) }
         optionsMenu!!.add(debugHistoryItem)
-        showWarningsItem!!.isSelected = GameThread.isShowWarnings
+        showWarningsItem!!.isSelected = GameThread.isShowWarnings()
         showWarningsItem!!.text = "Show Warnings (Debug)"
         showWarningsItem!!.addActionListener { evt -> showWarningsItemActionPerformed(evt) }
         optionsMenu!!.add(showWarningsItem)
-        jMenuBar!!.add(optionsMenu)
+        fMenuBar!!.add(optionsMenu)
         automateMenu!!.text = "Automate"
         useDefaultAttackItem!!.accelerator = KeyStroke.getKeyStroke(KeyEvent.VK_F5, InputEvent.CTRL_MASK)
         useDefaultAttackItem!!.text = "Use Default Attack Force"
@@ -778,13 +643,14 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         autoEndGameItem!!.isSelected = true
         autoEndGameItem!!.text = "Play All Cards at Game End"
         automateMenu!!.add(autoEndGameItem)
-        jMenuBar!!.add(automateMenu)
-        setJMenuBar(jMenuBar)
+        fMenuBar!!.add(automateMenu)
+        setJMenuBar(fMenuBar)
         pack()
     } // </editor-fold>//GEN-END:initComponents
 
     private fun noButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_noButtonActionPerformed
-        put(SpecialMove.NO)
+        val response: SpecialMove = SpecialMove.NO
+        put(response)
     } //GEN-LAST:event_noButtonActionPerformed
 
     private fun yesButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_yesButtonActionPerformed
@@ -817,7 +683,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     } //GEN-LAST:event_connectedPlayerListBoxMouseClicked
 
     private fun showWarningsItemActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_showWarningsItemActionPerformed
-        GameThread.isShowWarnings = showWarningsItem!!.isSelected
+        GameThread.setShowWarnings(showWarningsItem!!.isSelected)
     } //GEN-LAST:event_showWarningsItemActionPerformed
 
     private fun debugHistoryItemActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_debugHistoryItemActionPerformed
@@ -844,7 +710,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             messageTextField!!.text = ""
             try {
                 client!!.name = messagePrefixField!!.text
-                client!!.sendAsynchronizedMessage(toString(createMessageDocument(message)))
+                client!!.sendAsynchronizedMessage(XMLHandler.toString(XMLHandler.createMessageDocument(message)))
             } catch (ex: CallException) {
                 ex.printStackTrace()
             }
@@ -892,11 +758,12 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     } //GEN-LAST:event_decksListKeyPressed
 
     private fun soundsItemActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_soundsItemActionPerformed
-        SoundDriver.isSoundEnabled = soundsItem!!.isSelected
+        SoundDriver.setSoundEnabled(soundsItem!!.isSelected)
     } //GEN-LAST:event_soundsItemActionPerformed
 
     private fun assumeCurrentActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_assumeCurrentActionPerformed
-        if (board != null && board!!.currentPlayer != null && board!!.currentPlayer.agent.isAI) {
+        if (board != null && board!!.currentPlayer != null && board!!.currentPlayer.agent.isAI
+        ) {
             board!!.currentPlayer.agent = LocalHumanAgent()
             updateDisplay()
         }
@@ -920,7 +787,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
                         + "network not supported; please disconnect", "Sorry!",
                 JOptionPane.ERROR_MESSAGE
             )
-        } else if (mapCanvas!!.getBoard() == null
+        } else if (mapCanvas!!.board == null
             || JOptionPane.showConfirmDialog(
                 this@InvadeEarth, "Clear game?",
                 "Confirm", JOptionPane.YES_NO_OPTION,
@@ -932,11 +799,11 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     } //GEN-LAST:event_replayGameActionPerformed
 
     private fun setBattleResultsDelayActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_setBattleResultsDelayActionPerformed
-        battleResultsDelay = showDialog(this, battleResultsDelay)
+        battleResultsDelay = AgentDelayDialog.showDialog(this, battleResultsDelay)
     } //GEN-LAST:event_setBattleResultsDelayActionPerformed
 
     private fun setDelayActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_setDelayActionPerformed
-        delay = showDialog(this, delay)
+        delay = AgentDelayDialog.showDialog(this, delay)
     } //GEN-LAST:event_setDelayActionPerformed
 
     private fun pauseItemActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_pauseItemActionPerformed
@@ -953,7 +820,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             === board!!.currentPlayer
         ) {
             val card = cardsList!!.selectedValue as Card
-            card.displayCard(this, mapCanvas!!)
+            card.displayCard(this, mapCanvas)
         }
     } //GEN-LAST:event_viewCardButtonActionPerformed
 
@@ -993,7 +860,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     } //GEN-LAST:event_decksButtonActionPerformed
 
     private fun viewResultsButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_viewResultsButtonActionPerformed
-        GameOverDialog(this, board!!).isVisible = true
+        GameOverDialog(this, board).isVisible = true
     } //GEN-LAST:event_viewResultsButtonActionPerformed
 
     private fun acceptPlayerButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_acceptPlayerButtonActionPerformed
@@ -1001,11 +868,11 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     } //GEN-LAST:event_acceptPlayerButtonActionPerformed
 
     private fun viewActiveCardsButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_viewActiveCardsButtonActionPerformed
-        ActiveCardDisplay(this, board!!, mapCanvas!!).isVisible = true
+        ActiveCardDisplay(this, board, mapCanvas).isVisible = true
     } //GEN-LAST:event_viewActiveCardsButtonActionPerformed
 
     private fun loadGameActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_loadGameActionPerformed
-        if (mapCanvas!!.getBoard() == null
+        if (mapCanvas!!.board == null
             || JOptionPane.showConfirmDialog(
                 this@InvadeEarth, "Clear game?",
                 "Confirm", JOptionPane.YES_NO_OPTION,
@@ -1062,7 +929,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
 
     private fun buyUnitButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_buyUnitButtonActionPerformed
         val special = buyUnitComboBox!!.selectedItem as SpecialUnit
-        if (board!!.moveVerifier.isLegal(board!!, special)) {
+        if (board!!.moveVerifier.isLegal(board, special)) {
             SoundDriver.play("buyitem.wav")
         }
         put(special)
@@ -1111,123 +978,144 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     } //GEN-LAST:event_acceptBidButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private var acceptBidButton: JButton? = null
-    private var acceptForceButton: JButton? = null
-    private var acceptPlayerButton: JButton? = null
-    private var acceptTurnChoiceButton: JButton? = null
-    private var acknowledgeButton: JButton? = null
-    private var acknowledgePanel: JPanel? = null
-    private var agentMenu: JMenu? = null
-    private var assumeAI: JMenuItem? = null
-    private var assumeCurrent: JMenuItem? = null
-    private var attackerDicePanel: DicePanel? = null
-    private var attackerPanel: JPanel? = null
-    private var autoEndGameItem: JCheckBoxMenuItem? = null
-    private var automateMenu: JMenu? = null
-    private var battleResultsPanel: JPanel? = null
-    private var bidField: JPasswordField? = null
-    private var bidLabel: JLabel? = null
-    private var bidPlayerList: JList<String>? = null
-    private var bidScrollPane: JScrollPane? = null
-    private var bidTurnOrderPanel: JPanel? = null
-    private var blankPanel: JPanel? = null
-    private var buyUnitButton: JButton? = null
-    private var buyUnitComboBox: JComboBox<SpecialUnit>? = null
-    private var buyUnitsPanel: JPanel? = null
-    private var cardsList: JList<Any>? = null
-    private var cardsPanel: JPanel? = null
-    private var cardsScrollPane: JScrollPane? = null
-    private var chooseForcePanel: JPanel? = null
-    private var choosePlayerComboBox: JComboBox<Player>? = null
-    private var choosePlayerPanel: JPanel? = null
-    private var chooseTurnComboBox: JComboBox<Int>? = null
-    private var chooseTurnLabel: JLabel? = null
-    private var chooseTurnOrderPanel: JPanel? = null
-    private var chooseTurnPlayerList: JList<String>? = null
-    private var chooseTurnScrollPane: JScrollPane? = null
-    private var clearTextAreaButton: JButton? = null
-    private var connectItem: JMenuItem? = null
-    private var connectedPlayerListBox: JList<String>? = null
-    private var connectedPlayerListBoxPane: JScrollPane? = null
-    private var debugHistoryItem: JMenuItem? = null
-    private var decksButton: JButton? = null
-    private var decksList: JList<Any>? = null
-    private var declareMovesPanel: JPanel? = null
-    private var defenderDicePanel: DicePanel? = null
-    private var defenderPanel: JPanel? = null
-    private var disconnectItem: JMenuItem? = null
-    private var dismissButton: JButton? = null
-    private var doneBuyingUnitsButton: JButton? = null
-    private var doneDrawingCardsButton: JButton? = null
-    private var drawCardButton: JButton? = null
-    private var drawCardPanel: JPanel? = null
-    private var endMoves: JButton? = null
-    private var exit: JMenuItem? = null
-    var forcePanel: ForcePanel? = null
-    private var gameMenu: JMenu? = null
-    private var gameOverLabel: JLabel? = null
-    private var gameOverPanel: JPanel? = null
-    var gamePanel: JPanel? = null
-    private var globalPanel: JPanel? = null
-    private var jLabel1: JLabel? = null
-//    private var jMenuBar: JMenuBar? = null
-    private var jScrollPane: JScrollPane? = null
-    private var jScrollPane1: JScrollPane? = null
-    private var jSeparator1: JSeparator? = null
-    private var jSeparator2: JSeparator? = null
-    private var jSeparator3: JSeparator? = null
-    private var jSplitPane1: JSplitPane? = null
-    private var jSplitPane2: JSplitPane? = null
-    private var loadGame: JMenuItem? = null
-    private var lobbyLabel: JLabel? = null
-    private var mainPanel: JPanel? = null
-    var mapCanvas: MapCanvas? = null
-    private var mapCanvasPanel: JPanel? = null
-    private var messagePanel: JPanel? = null
-    private var messagePrefixField: JTextField? = null
-    private var messageScrollPane: JScrollPane? = null
-    private var messageTextArea: JTextArea? = null
-    private var messageTextField: JTextField? = null
-    private var multiPanel: JPanel? = null
-    private var newCustomMenu: JMenu? = null
-    private var newMenu: JMenu? = null
-    private var noButton: JButton? = null
-    private var optionsMenu: JMenu? = null
-    private var pauseItem: JCheckBoxMenuItem? = null
-    private var placeReinforcementsPanel: JPanel? = null
-    private var playCardButton: JButton? = null
-    private var playerCardsComboBox: JComboBox<Player>? = null
-    private var playerInfoPanel: JPanel? = null
-    private var playerInfoScrollPane: JScrollPane? = null
-    private var playerInfoTextPane: JTextPane? = null
-    private var playerPanel: PlayerPanel? = null
-    private var purchasedForcePanel: ForcePanel? = null
-    private var refreshConnected: JButton? = null
-    var reinforcementsPanel: ForcePanel? = null
-    private var replayGame: JMenuItem? = null
-    private var saveAsGame: JMenuItem? = null
-    private var saveGame: JMenuItem? = null
-    private var sendMessageButton: JButton? = null
-    private var setBattleResultsDelay: JMenuItem? = null
-    private var setDelay: JMenuItem? = null
-    private var showWarningsItem: JCheckBoxMenuItem? = null
-    private var skipAcknowledgeInvasionEnemyItem: JCheckBoxMenuItem? = null
-    private var skipAcknowledgeInvasionSelfItem: JCheckBoxMenuItem? = null
-    private var skipDiceItem: JCheckBoxMenuItem? = null
-    private var skipEndConfirmationItem: JCheckBoxMenuItem? = null
-    private var soundsItem: JCheckBoxMenuItem? = null
-    var tabbedPane: JTabbedPane? = null
-    private var useDefaultAttackItem: JCheckBoxMenuItem? = null
-    private var useDefaultBattleLossesItem: JCheckBoxMenuItem? = null
-    private var useDefaultDefenseItem: JCheckBoxMenuItem? = null
-    private var viewActiveCardsButton: JButton? = null
-    private var viewCardButton: JButton? = null
-    private var viewResultsButton: JButton? = null
-    private var waitingLabel: JLabel? = null
-    private var waitingPanel: JPanel? = null
-    private var yearLabel: JLabel? = null
-    private var yesButton: JButton? = null
-    private var yesNoPanel: JPanel? = null
+    private val acceptBidButton: JButton = JButton()
+    private val acceptForceButton: JButton = JButton()
+    private val acceptPlayerButton: JButton = JButton()
+    private val acceptTurnChoiceButton: JButton = JButton()
+    private val acknowledgeButton: JButton = JButton()
+    private val acknowledgePanel: JPanel = JPanel()
+    private val agentMenu: JMenu = JMenu()
+    private val assumeAI: JMenuItem = JMenuItem()
+    private val assumeCurrent: JMenuItem = JMenuItem()
+    private val attackerDicePanel: DicePanel = DicePanel()
+    private val attackerPanel: JPanel = JPanel()
+    private val autoEndGameItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
+    private val automateMenu: JMenu = JMenu()
+    private val battleResultsPanel: JPanel = JPanel()
+    private val bidField: JPasswordField = JPasswordField()
+    private val bidLabel: JLabel = JLabel()
+    private val bidPlayerList: JList<String> = JList<String>()
+    private val bidScrollPane: JScrollPane = JScrollPane()
+    private val bidTurnOrderPanel: JPanel = JPanel()
+    private val blankPanel: JPanel = JPanel()
+    private val buyUnitButton: JButton = JButton()
+    private val buyUnitComboBox: JComboBox<SpecialUnit> = JComboBox<SpecialUnit>()
+    private val buyUnitsPanel: JPanel = JPanel()
+    private val cardsList: JList<Any> = JList<Any>()
+    private val cardsPanel: JPanel = JPanel()
+    private val cardsScrollPane: JScrollPane = JScrollPane()
+    private val chooseForcePanel: JPanel = JPanel()
+    private val choosePlayerComboBox: JComboBox<Player> = JComboBox()
+    private val choosePlayerPanel: JPanel = JPanel()
+    private val chooseTurnComboBox: JComboBox<Int> = JComboBox<Int>()
+    private val chooseTurnLabel: JLabel = JLabel()
+    private val chooseTurnOrderPanel: JPanel = JPanel()
+    private val chooseTurnPlayerList: JList<String> = JList<String>()
+    private val chooseTurnScrollPane: JScrollPane = JScrollPane()
+    private val clearTextAreaButton: JButton = JButton()
+    private val connectItem: JMenuItem = JMenuItem()
+    private val connectedPlayerListBox: JList<String> = JList<String>()
+    private val connectedPlayerListBoxPane: JScrollPane = JScrollPane()
+    private val debugHistoryItem: JMenuItem = JMenuItem()
+    private val decksButton: JButton = JButton()
+    private val decksList: JList<PlayableDeck> = JList<PlayableDeck>()
+    private val declareMovesPanel: JPanel = JPanel()
+    private val defenderDicePanel: DicePanel = DicePanel()
+    private val defenderPanel: JPanel = JPanel()
+    private val disconnectItem: JMenuItem = JMenuItem()
+    private val dismissButton: JButton = JButton()
+    private val doneBuyingUnitsButton: JButton = JButton()
+    private val doneDrawingCardsButton: JButton = JButton()
+    private val drawCardButton: JButton = JButton()
+    private val drawCardPanel: JPanel = JPanel()
+    private val endMoves: JButton = JButton()
+    private val exit: JMenuItem = JMenuItem()
+    private val forcePanel: ForcePanel = ForcePanel()
+    private val gameMenu: JMenu = JMenu()
+    private val gameOverLabel: JLabel = JLabel()
+    private val gameOverPanel: JPanel = JPanel()
+    private val gamePanel: JPanel = JPanel()
+    private val globalPanel: JPanel = JPanel()
+    private val jLabel1: JLabel = JLabel()
+    private val fMenuBar: JMenuBar = JMenuBar()
+    private val jScrollPane: JScrollPane = JScrollPane()
+    private val jScrollPane1: JScrollPane = JScrollPane()
+    private val jSeparator1: JSeparator = JSeparator()
+    private val jSeparator2: JSeparator = JSeparator()
+    private val jSeparator3: JSeparator = JSeparator()
+    private val jSplitPane1: JSplitPane = JSplitPane()
+    private val jSplitPane2: JSplitPane = JSplitPane()
+    private val loadGame: JMenuItem = JMenuItem()
+    private val lobbyLabel: JLabel = JLabel()
+    private val mainPanel: JPanel = JPanel()
+    private val mapCanvas: MapCanvas = MapCanvas()
+    private val mapCanvasPanel: JPanel = JPanel()
+    private val messagePanel: JPanel = JPanel()
+    private val messagePrefixField: JTextField = JTextField()
+    private val messageScrollPane: JScrollPane = JScrollPane()
+    private val messageTextArea: JTextArea = JTextArea()
+    private val messageTextField: JTextField = JTextField()
+    private val multiPanel: JPanel = JPanel()
+    private val newCustomMenu: JMenu = JMenu()
+    private val newMenu: JMenu = JMenu()
+    private val noButton: JButton = JButton()
+    private val optionsMenu: JMenu = JMenu()
+    private val pauseItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
+    private val placeReinforcementsPanel: JPanel = JPanel()
+    private val playCardButton: JButton = JButton()
+    private val playerCardsComboBox: JComboBox<Player> = JComboBox()
+    private val playerInfoPanel: JPanel = JPanel()
+    private val playerInfoScrollPane: JScrollPane = JScrollPane()
+    private val playerInfoTextPane: JTextPane = JTextPane()
+    private val playerPanel: PlayerPanel = PlayerPanel()
+    private val purchasedForcePanel: ForcePanel = ForcePanel()
+    private val refreshConnected: JButton = JButton()
+    private val reinforcementsPanel: ForcePanel = ForcePanel()
+    private val replayGame: JMenuItem = JMenuItem()
+    private val saveAsGame: JMenuItem = JMenuItem()
+    private val saveGame: JMenuItem = JMenuItem()
+    private val sendMessageButton: JButton = JButton()
+    private val setBattleResultsDelay: JMenuItem = JMenuItem()
+    private val setDelay: JMenuItem = JMenuItem()
+    private val showWarningsItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
+    private val skipAcknowledgeInvasionEnemyItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
+    private val skipAcknowledgeInvasionSelfItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
+    private val skipDiceItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
+    private val skipEndConfirmationItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
+    private val soundsItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
+    private val tabbedPane: JTabbedPane = JTabbedPane()
+    private val useDefaultAttackItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
+    private val useDefaultBattleLossesItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
+    private val useDefaultDefenseItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
+    private val viewActiveCardsButton: JButton = JButton()
+    private val viewCardButton: JButton = JButton()
+    private val viewResultsButton: JButton = JButton()
+    private val waitingLabel: JLabel = JLabel()
+    private val waitingPanel: JPanel = JPanel()
+    private val yearLabel: JLabel = JLabel()
+    private val yesButton: JButton = JButton()
+    private val yesNoPanel: JPanel = JPanel()
+
+    init {
+        initComponents()
+        GameThread.setErrorMessageParent(this)
+        initializeNewGameMenus()
+        networkMessageThread = BackgroundEventThread()
+        networkMessageThread.start()
+        initializeAgentTimer()
+        fMenuBar!!.add(ViewMenu(this, mapCanvas))
+        fMenuBar!!.add(HelpMenu(this))
+        mapCanvas!!.addMouseListener(ClickListener())
+        updateDisplay()
+
+        //set a timer to fire to update the updateConnectedPlayerTextPane()
+        connectedPlayerTimer = Timer(15000) {
+            if (isConnected) {
+                updateConnectedPlayerListBox()
+            }
+        }
+        connectedPlayerTimer.start()
+    }
 
     // End of variables declaration//GEN-END:variables
     fun initializeDisplay() {
@@ -1272,11 +1160,16 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         //update the playerInfoPanel
         updatePlayerInfoTextPane(playerInfoTextPane)
         cardsPanel!!.isEnabled = (allowGUI()
-                && board!!.turnMode != TurnMode.BUY_CARDS)
+                && !board!!.equalsTurnMode(TurnMode.BUY_CARDS.name))
         checkForAgentMove()
 
         // Highlight invasion, in case it was not declared by local GUI
-        if (board!!.turnMode == TurnMode.DECLARE_ATTACK_FORCE || board!!.turnMode == TurnMode.DECLARE_DEFENSE_FORCE || board!!.turnMode == TurnMode.BATTLE_RESULTS || board!!.turnMode == TurnMode.COMPLETE_FREE_MOVE || board!!.turnMode == TurnMode.ACKNOWLEDGE_INVASION) {
+        if (
+            board!!.equalsTurnMode(TurnMode.DECLARE_ATTACK_FORCE.name)
+            || board!!.equalsTurnMode( TurnMode.DECLARE_DEFENSE_FORCE.name)
+            || board!!.equalsTurnMode( TurnMode.BATTLE_RESULTS.name)
+            || board!!.equalsTurnMode( TurnMode.COMPLETE_FREE_MOVE.name)
+            || board!!.equalsTurnMode( TurnMode.ACKNOWLEDGE_INVASION.name)) {
             setSelectedTerritory(board!!.attackingTerritory)
             setSelectedTerritory2(board!!.defendingTerritory)
         }
@@ -1284,32 +1177,34 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             tabbedPane!!.remove(cardsPanel)
             tabbedPane!!.selectedComponent = gamePanel
         }
-        if (!allowGUI() && !(board!!.turnMode == TurnMode.GAME_OVER || board!!.turnMode == TurnMode.BATTLE_RESULTS)) {
+        if (!allowGUI() && !(board!!.equalsTurnMode( TurnMode.GAME_OVER.name)
+                    || board!!.equalsTurnMode( TurnMode.BATTLE_RESULTS.name)
+                    )) {
             showCard(waitingPanel)
         } else if (tabbedPane!!.selectedComponent === cardsPanel) {
             updateCardsDisplay()
         } else {
-            if (board!!.turnMode == TurnMode.BID) {
+            if (board!!.equalsTurnMode( TurnMode.BID.name)) {
                 showCard(bidTurnOrderPanel)
                 clearSelection()
                 val player = board!!.currentPlayer
                 populatePlayerList(bidPlayerList, true)
                 bidField!!.text = ""
-            } else if (board!!.turnMode == TurnMode.CHOOSE_ORDER) {
+            } else if (board!!.equalsTurnMode( TurnMode.CHOOSE_ORDER.name)) {
                 showCard(chooseTurnOrderPanel)
                 clearSelection()
                 val player = board!!.currentPlayer
                 populatePlayerList(chooseTurnPlayerList, true)
                 populateChooseTurnComboBox()
-            } else if (board!!.turnMode == TurnMode.BUY_UNITS) {
+            } else if (board!!.equalsTurnMode( TurnMode.BUY_UNITS.name)) {
                 showCard(buyUnitsPanel)
-                purchasedForcePanel!!.setAvailable(board!!.currentPlayer.reinforcements!!)
+                purchasedForcePanel!!.available = board!!.currentPlayer.reinforcements
                 purchasedForcePanel!!.isEnabled = false
                 populateBuyUnitComboBox()
                 if (buyUnitComboBox!!.itemCount == 0) {
                     autoMove(SpecialMove.END_MOVE)
                 }
-            } else if (board!!.turnMode == TurnMode.BUY_CARDS) {
+            } else if (board!!.equalsTurnMode( TurnMode.BUY_CARDS.name)) {
                 showCard(drawCardPanel)
                 tabbedPane!!.remove(cardsPanel)
                 doneDrawingCardsButton!!.isVisible = true
@@ -1319,7 +1214,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
                 } else {
                     decksList!!.requestFocusInWindow()
                 }
-            } else if (board!!.turnMode == TurnMode.DRAW_CARD) {
+            } else if (board!!.equalsTurnMode( TurnMode.DRAW_CARD.name)) {
                 showCard(drawCardPanel)
                 doneDrawingCardsButton!!.isVisible = false
                 populateDrawCardList()
@@ -1328,24 +1223,24 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
                 } else {
                     decksList!!.requestFocusInWindow()
                 }
-            } else if (board!!.turnMode == TurnMode.REINFORCEMENTS) {
+            } else if (board!!.equalsTurnMode( TurnMode.REINFORCEMENTS.name)) {
                 reinforcementsPanel!!.title = "Reinforcements"
                 showCard(placeReinforcementsPanel)
                 clearSelection()
                 val player = board!!.currentPlayer
-                reinforcementsPanel!!.setAvailable(player.reinforcements!!)
-            } else if (board!!.turnMode == TurnMode.EVEN_REINFORCEMENTS) {
+                reinforcementsPanel!!.available = player.reinforcements
+            } else if (board!!.equalsTurnMode( TurnMode.EVEN_REINFORCEMENTS.name)) {
                 val player = board!!.currentPlayer
-                reinforcementsPanel!!.setAvailable(player.reinforcements!!)
-                reinforcementsPanel!!.selected = player.reinforcements!!.getDefaultPlace(board!!.numberToPlace)
-                reinforcementsPanel!!.title = "Place " + Math.min(board!!.numberToPlace, player.reinforcements!!.size)
+                reinforcementsPanel!!.available = player.reinforcements
+                reinforcementsPanel!!.selected = player.reinforcements.getDefaultPlace(board!!.numberToPlace)
+                reinforcementsPanel!!.title = "Place " + Math.min(board!!.numberToPlace, player.reinforcements.size)
                 showCard(placeReinforcementsPanel)
                 clearSelection()
-            } else if (board!!.turnMode == TurnMode.DECLARE_INVASIONS) {
+            } else if (board!!.equalsTurnMode( TurnMode.DECLARE_INVASIONS.name)) {
                 showCard(declareMovesPanel)
                 endMoves!!.text = "End Invasions"
                 if (board!!.attackingTerritory != null
-                    && board!!.attackingTerritory!!.owner !== board!!.currentPlayer
+                    && board!!.attackingTerritory.owner !== board!!.currentPlayer
                 ) {
                     board!!.attackingTerritory = null
                 }
@@ -1357,10 +1252,12 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
                     setSelectedTerritory(getSelectedTerritory2())
                     setSelectedTerritory2(null)
                 }
-            } else if (board!!.turnMode == TurnMode.ACKNOWLEDGE_INVASION || board!!.turnMode == TurnMode.ACKNOWLEDGE_GAME_OVER || board!!.turnMode == TurnMode.ACKNOWLEDGE_EACH_PLAYER) {
+            } else if (board!!.equalsTurnMode( TurnMode.ACKNOWLEDGE_INVASION.name)
+                        || board!!.equalsTurnMode( TurnMode.ACKNOWLEDGE_GAME_OVER.name)
+                        || board!!.equalsTurnMode( TurnMode.ACKNOWLEDGE_EACH_PLAYER.name)) {
                 showCard(acknowledgePanel)
-                if (board!!.turnMode == TurnMode.ACKNOWLEDGE_INVASION) {
-                    if (board!!.defendingTerritory!!.owner
+                if (board!!.equalsTurnMode( TurnMode.ACKNOWLEDGE_INVASION.name)) {
+                    if (board!!.defendingTerritory.owner
                         === board!!.currentPlayer
                     ) {
                         if (skipAcknowledgeInvasionSelfItem!!.isSelected) {
@@ -1371,10 +1268,10 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
                             autoMove(SpecialMove.ACKNOWLEDGE)
                         }
                     }
-                } else if (board!!.turnMode == TurnMode.ACKNOWLEDGE_GAME_OVER && autoEndGameItem!!.isSelected) {
+                } else if (board!!.equalsTurnMode( TurnMode.ACKNOWLEDGE_GAME_OVER.name) && autoEndGameItem!!.isSelected) {
                     var use: Card? = null
                     for (card in board!!.currentPlayer.cards) {
-                        if (card.canPlay(board!!)) {
+                        if (card.canPlay(board)) {
                             use = card
                         }
                     }
@@ -1384,29 +1281,29 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
                         autoMove(SpecialMove.ACKNOWLEDGE)
                     }
                 }
-            } else if (board!!.turnMode == TurnMode.DECLARE_ATTACK_FORCE) {
+            } else if (board!!.equalsTurnMode( TurnMode.DECLARE_ATTACK_FORCE.name)) {
                 forcePanel!!.title = "Attack Force"
                 showCard(chooseForcePanel)
                 val player = board!!.currentPlayer
-                forcePanel!!.setAvailable(board!!.attackingTerritory!!.force)
-                forcePanel!!.selected = board!!.attackingTerritory!!.force.getDefaultAttack(board!!.rules)
+                forcePanel!!.available = board!!.attackingTerritory.force
+                forcePanel!!.selected = board!!.attackingTerritory.force.getDefaultAttack(board!!.rules)
                 if (useDefaultAttackItem!!.isSelected) {
                     autoMove(forcePanel!!.selected)
                 }
-            } else if (board!!.turnMode == TurnMode.DECLARE_DEFENSE_FORCE) {
-                if (board!!.defendingTerritory!!.force.mobileIndependentSize == 0) {
-                    autoMove(board!!.defendingTerritory!!.force)
+            } else if (board!!.equalsTurnMode( TurnMode.DECLARE_DEFENSE_FORCE.name)) {
+                if (board!!.defendingTerritory.force.mobileIndependentSize == 0) {
+                    autoMove(board!!.defendingTerritory.force)
                 } else {
                     forcePanel!!.title = "Defense Force"
                     showCard(chooseForcePanel)
                     val player = board!!.currentPlayer
-                    forcePanel!!.setAvailable(board!!.defendingTerritory!!.force)
-                    forcePanel!!.selected = board!!.defendingTerritory!!.force.getDefaultDefense(board!!.rules)
+                    forcePanel!!.available = board!!.defendingTerritory.force
+                    forcePanel!!.selected = board!!.defendingTerritory.force.getDefaultDefense(board!!.rules)
                     if (useDefaultDefenseItem!!.isSelected) {
                         autoMove(forcePanel!!.selected)
                     }
                 }
-            } else if (board!!.turnMode == TurnMode.BATTLE_RESULTS) {
+            } else if (board!!.equalsTurnMode( TurnMode.BATTLE_RESULTS.name)) {
                 showCard(battleResultsPanel)
                 attackerDicePanel!!.dice = board!!.attackerDice
                 defenderDicePanel!!.dice = board!!.defenderDice
@@ -1414,7 +1311,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
                 if (skipDiceItem!!.isSelected) {
                     autoMove(SpecialMove.ACKNOWLEDGE)
                 }
-            } else if (board!!.turnMode == TurnMode.CHOOSE_DESTROYED) {
+            } else if (board!!.equalsTurnMode( TurnMode.CHOOSE_DESTROYED.name)) {
                 val removeFrom = board!!.damagedTerritory
                 if (removeFrom != null) {
                     val available = removeFrom.force.mobileIndependentForce
@@ -1425,14 +1322,14 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
                         /* Only regular units; automatically kill them
                      * to save the user the trouble of clicking "Accept" */
                         val destroy = Force()
-                        destroy.setRegularUnits(removeFrom.numberToDestroy)
+                        destroy.regularUnits = removeFrom.numberToDestroy
                         autoMove(destroy)
                     } else {
                         clearSelection()
                         setSelectedTerritory(removeFrom)
                         forcePanel!!.title = "Destroy " + removeFrom.numberToDestroy
                         showCard(chooseForcePanel)
-                        forcePanel!!.setAvailable(available)
+                        forcePanel!!.available = available
                         val defaultForce = removeFrom.force.getDefaultDestroyed(removeFrom.numberToDestroy)
                         forcePanel!!.selected = defaultForce
                         if (useDefaultBattleLossesItem!!.isSelected && defaultForce.specialUnits.isEmpty()) {
@@ -1443,55 +1340,57 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
                     // Nothing to destroy!
                     autoMove(Force())
                 }
-            } else if (board!!.turnMode == TurnMode.DECLARE_FREE_MOVES) {
+            } else if (board!!.equalsTurnMode( TurnMode.DECLARE_FREE_MOVES.name)) {
                 showCard(declareMovesPanel)
                 clearSelection()
                 endMoves!!.text = "End Turn"
-            } else if (board!!.turnMode == TurnMode.COMPLETE_FREE_MOVE) {
+            } else if (board!!.equalsTurnMode( TurnMode.COMPLETE_FREE_MOVE.name)) {
                 forcePanel!!.title = "Free Move"
                 showCard(chooseForcePanel)
                 val player = board!!.currentPlayer
-                forcePanel!!.setAvailable(board!!.attackingTerritory!!.force.mobileForce)
-                forcePanel!!.selected = board!!.attackingTerritory!!.force.defaultFreeMove
-            } else if (board!!.turnMode == TurnMode.CHOOSE_TERRITORY || board!!.turnMode == TurnMode.DESTROY_A_REGULAR_UNIT || board!!.turnMode == TurnMode.CLAIM_TERRITORIES) {
+                forcePanel!!.available = board!!.attackingTerritory.force.mobileForce
+                forcePanel!!.selected = board!!.attackingTerritory.force.defaultFreeMove
+            } else if (board!!.equalsTurnMode( TurnMode.CHOOSE_TERRITORY.name)
+                || board!!.equalsTurnMode( TurnMode.DESTROY_A_REGULAR_UNIT.name)
+                || board!!.equalsTurnMode( TurnMode.CLAIM_TERRITORIES.name)) {
                 showCard(blankPanel)
 
                 //Dan Goggins commented this out.....personally, i dont think a territory should be unhighlighted
                 //in this section of the game
                 //clearSelection();
-            } else if (board!!.turnMode == TurnMode.CHOOSE_COMMANDER) {
+            } else if (board!!.equalsTurnMode( TurnMode.CHOOSE_COMMANDER.name)) {
                 setSelectedTerritory(board!!.defendingTerritory)
                 forcePanel!!.title = "Select a unit"
                 showCard(chooseForcePanel)
-                forcePanel!!.setAvailable(getSelectedTerritory()!!.force)
+                forcePanel!!.available = getSelectedTerritory()!!.force
                 forcePanel!!.selected = Force()
-            } else if (board!!.turnMode == TurnMode.CHOOSE_PLAYER) {
+            } else if (board!!.equalsTurnMode( TurnMode.CHOOSE_PLAYER.name)) {
                 showCard(choosePlayerPanel)
                 clearSelection()
-            } else if (board!!.turnMode == TurnMode.CHOOSE_YES_NO) {
+            } else if (board!!.equalsTurnMode( TurnMode.CHOOSE_YES_NO.name)) {
                 showCard(yesNoPanel)
                 clearSelection()
-            } else if (board!!.turnMode == TurnMode.GAME_OVER) {
+            } else if (board!!.equalsTurnMode( TurnMode.GAME_OVER.name)) {
                 showCard(gameOverPanel)
                 clearSelection()
-            } else if (board!!.turnMode == TurnMode.FORCE_PLAY_CARD) {
+            } else if (board!!.equalsTurnMode( TurnMode.FORCE_PLAY_CARD.name)) {
                 tabbedPane!!.remove(gamePanel)
                 tabbedPane!!.selectedComponent = cardsPanel
             }
         }
-        if (mapCanvas!!.isScrollToHighlighted && !mapCanvas!!.getHighlighted().isEmpty()) {
-            val rectangle = mapCanvas!!.getHighlighted()[mapCanvas!!.getHighlighted().size - 1]
+        if (mapCanvas!!.isScrollToHighlighted && !mapCanvas!!.highlighted.isEmpty()) {
+            val rectangle = mapCanvas!!.highlighted[mapCanvas!!.highlighted.size - 1]
                 .shape.bounds
-            rectangle.x *= mapCanvas!!.getZoomFactor().toInt()
-            rectangle.y *= mapCanvas!!.getZoomFactor().toInt()
-            rectangle.width *= mapCanvas!!.getZoomFactor().toInt()
-            rectangle.height *= mapCanvas!!.getZoomFactor().toInt()
+            rectangle.x *= mapCanvas!!.zoomFactor.toInt()
+            rectangle.y *= mapCanvas!!.zoomFactor.toInt()
+            rectangle.width *= mapCanvas!!.zoomFactor.toInt()
+            rectangle.height *= mapCanvas!!.zoomFactor.toInt()
             mapCanvas!!.scrollRectToVisible(rectangle)
         }
         repaint()
     }
 
-    fun autoMove(move: Any) {
+    fun autoMove(move: Any?) {
         if (allowGUI()) {
             put(move)
         }
@@ -1501,17 +1400,103 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         (gamePanel!!.layout as CardLayout).show(gamePanel, card!!.name)
     }
 
-    fun put(response: Any) {
+    internal inner class ClickListener : MouseAdapter() {
+        override fun mousePressed(e: MouseEvent) {
+            //uncomment this if you want to be able to click when the the cards panel is displayed
+            if (e.button == MouseEvent.BUTTON1 //if( (tabbedPane.getSelectedComponent() == gamePanel)
+                //  && (e.getButton() == MouseEvent.BUTTON1)
+                && mapCanvas!!.contains(e.point)
+                && allowGUI()
+            ) {
+                if (tabbedPane!!.selectedComponent !== gamePanel) {
+                    tabbedPane!!.selectedComponent = gamePanel
+                }
+                if (board!!.equalsTurnMode( TurnMode.BATTLE_RESULTS.name)) {
+                    put(SpecialMove.ACKNOWLEDGE)
+                    return
+                } else if (board!!.equalsTurnMode( TurnMode.CHOOSE_DESTROYED.name)
+                    || board!!.equalsTurnMode( TurnMode.DECLARE_ATTACK_FORCE.name)
+                    || board!!.equalsTurnMode( TurnMode.DECLARE_DEFENSE_FORCE.name)) {
+                    put(forcePanel!!.selected)
+                    return
+                }
+                var point = e.point
+                point = mapCanvas!!.resolveZoom(point)
+                val clicked = mapCanvas!!.getTerritoryAt(point)
+                if (clicked == null) {
+                    clearSelection()
+                    mapCanvas!!.repaint()
+                    return
+                }
+                if (board!!.equalsTurnMode( TurnMode.REINFORCEMENTS.name)
+                    || board!!.equalsTurnMode( TurnMode.EVEN_REINFORCEMENTS.name)) {
+                    setSelectedTerritory(clicked)
+                    mapCanvas!!.repaint()
+                    put(ForcePlacement(clicked, reinforcementsPanel!!.selected))
+                } else if (board!!.equalsTurnMode( TurnMode.COMPLETE_FREE_MOVE.name)) {
+                    if (clicked === board!!.attackingTerritory) {
+                        put(Force())
+                    } else if (clicked === board!!.defendingTerritory) {
+                        put(forcePanel!!.selected)
+                    }
+                } else if (board!!.equalsTurnMode( TurnMode.DECLARE_INVASIONS.name)) {
+                    if (clicked.owner === board!!.currentPlayer) {
+                        setSelectedTerritory(clicked)
+                        mapCanvas!!.repaint()
+                    } else {
+                        setSelectedTerritory2(clicked)
+                        mapCanvas!!.repaint()
+                    }
+                    if (getSelectedTerritory() != null && getSelectedTerritory2() != null) {
+                        put(TerritoryDuple(getSelectedTerritory(), getSelectedTerritory2()))
+                    }
+                } else if (board!!.equalsTurnMode( TurnMode.DECLARE_FREE_MOVES.name)) {
+                    if (clicked.owner === board!!.currentPlayer) {
+                        if (getSelectedTerritory() == null) {
+                            setSelectedTerritory(clicked)
+                            mapCanvas!!.repaint()
+                        } else {
+                            setSelectedTerritory2(clicked)
+                            mapCanvas!!.repaint()
+                        }
+                        if (getSelectedTerritory() != null && getSelectedTerritory2() != null && getSelectedTerritory() !== getSelectedTerritory2()) {
+                            put(TerritoryDuple(getSelectedTerritory(), getSelectedTerritory2()))
+                        }
+                    }
+                } else if (board!!.equalsTurnMode( TurnMode.CHOOSE_TERRITORY.name)
+                    || board!!.equalsTurnMode( TurnMode.CLAIM_TERRITORIES.name)
+                    || board!!.equalsTurnMode( TurnMode.DESTROY_A_REGULAR_UNIT.name)) {
+                    if (clicked != null) {
+                        setSelectedTerritory(clicked)
+                        mapCanvas!!.repaint()
+                        put(clicked)
+                        if (clicked.owner === board!!.currentPlayer
+                            && board!!.equalsTurnMode( TurnMode.CLAIM_TERRITORIES.name)) {
+                            SoundDriver.play("tsshh.wav")
+                        } else if (board!!.equalsTurnMode( TurnMode.CLAIM_TERRITORIES.name)) {
+                            SoundDriver.play("tss.wav")
+                        }
+                    }
+                } else if (board!!.equalsTurnMode( TurnMode.CHOOSE_PLAYER.name)) {
+                    if (clicked.owner != null && clicked.owner !== Player.NEUTRAL) {
+                        put(clicked.owner)
+                    }
+                }
+            }
+        }
+    }
+
+    fun put(response: Any?) {
         if (gameThread != null && gameThread!!.isAlive) {
             try {
-                board!!.moveVerifier.verify(board!!, response)
+                board!!.moveVerifier.verify(board, response)
                 if (isConnected) {
                     synchronized(this) {
                         if (!isNetworkMovePlaced) {
                             isNetworkMovePlaced = true
                             networkMessageThread.invokeLater {
-                                val move = toString(
-                                    createMoveListDocument(board!!, listOf(response))
+                                val move = XMLHandler.toString(
+                                    XMLHandler.createMoveListDocument(board, listOf(response))
                                 )
                                 try {
                                     client!!.sendMove(move)
@@ -1549,9 +1534,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
                         val agent = board!!.currentPlayer.agent
                         val random: Agent = RandomAgent()
                         board!!.currentPlayer.agent = random
-                        random.getMove(board!!)?.let{
-                            put(it)
-                        }
+                        put(random.getMove(board))
                         board!!.currentPlayer.agent = agent
                     }
                 }
@@ -1566,7 +1549,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         } else board!!.currentPlayer.agent.allowGUI()
     }
 
-    fun populatePlayerList(list: JList<String>?, addEnergy: Boolean) {
+    fun populatePlayerList(list: JList<String>, addEnergy: Boolean) {
         val model: DefaultListModel<String> = DefaultListModel<String>()
         for (player in board!!.livingPlayers) {
             var string = player.toString()
@@ -1587,8 +1570,8 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
 
     fun populateBuyUnitComboBox() {
         buyUnitComboBox!!.removeAllItems()
-        for (special in board!!.rules.getUnitsForPurchase()) {
-            if (board!!.moveVerifier.isLegal(board!!, special)) {
+        for (special in board!!.rules.unitsForPurchase) {
+            if (board!!.moveVerifier.isLegal(board, special)) {
                 buyUnitComboBox!!.addItem(special)
             }
         }
@@ -1615,13 +1598,13 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     fun clearSelection() {
         selectedTerritory = null
         selectedTerritory2 = null
-        mapCanvas!!.getHighlighted().clear()
+        mapCanvas!!.highlighted.clear()
     }
 
     val board: Board?
-        get() = mapCanvas!!.getBoard()
+        get() = mapCanvas!!.board
 
-    fun populatePlayerComboBox(comboBox: JComboBox<Player>?) {
+    fun populatePlayerComboBox(comboBox: JComboBox<Player>) {
         comboBox!!.removeAllItems()
         for (player in board!!.livingPlayers) {
             comboBox.addItem(player)
@@ -1635,12 +1618,12 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
                 override fun run() {
                     val playerList: MutableList<String> = ArrayList()
                     try {
-                        val connected: Map<Long, String> = client!!.getAllConnected()
+                        val connected = client!!.allConnected
                         for (name in connected.values) {
                             playerList.add(name)
                         }
                         val jList = connectedPlayerListBox
-                        EventQueue.invokeLater { jList!!.setListData(playerList.toTypedArray()) }
+                        EventQueue.invokeLater { jList.setListData(playerList.toTypedArray()) }
                     } catch (ex: CallException) {
                         ex.printStackTrace()
                     }
@@ -1659,28 +1642,28 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             StyleConstants.setForeground(style, player.color)
             textPane.setCharacterAttributes(style, true)
             textPane.replaceSelection(player.name)
-            textPane.replaceSelection(if (board!!.rules.currencyName != null) " " + board!!.rules.currencyName!![0] + ": " + player.energy + " " else " ")
+            textPane.replaceSelection(if (board!!.rules.currencyName != null) " " + board!!.rules.currencyName[0] + ": " + player.energy + " " else " ")
 
             //show the current player points
             val territories = board!!.getTerritoriesOwned(player).size
-            val continents = getContinentBonuses(board!!, player)
+            val continents = CommonBoardMethods.getContinentBonuses(board, player)
             val bonus = player.bonusPoints
             val totalPoints = territories + continents + bonus
-            val units = getMobileUnitCount(board!!, player)
+            val units = CommonBoardMethods.getMobileUnitCount(board, player)
             textPane.replaceSelection("S: $totalPoints ")
             textPane.replaceSelection("A: $units  ")
 
             // Count cards of each type
-            val cardCount: MutableMap<PlayableDeck?, Int?> = HashMap()
+            val cardCount: MutableMap<PlayableDeck, Int?> = HashMap()
             for (card in player.cards) {
                 var previous = 0
-                if (cardCount[card.getDeck()] != null) {
-                    previous = cardCount[card.getDeck()]!!
+                if (cardCount[card.deck] != null) {
+                    previous = cardCount[card.deck]!!
                 }
-                cardCount[card.getDeck()] = previous + 1
+                cardCount[card.deck] = previous + 1
             }
             for (deck in cardCount.keys) {
-                textPane.insertIcon(deck!!.icon)
+                textPane.insertIcon(deck.icon)
                 textPane.replaceSelection(" " + cardCount[deck] + "  ")
             }
             textPane.replaceSelection("\n")
@@ -1689,11 +1672,10 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     }
 
     fun updateCardsDisplay() {
-        val player = playerCardsComboBox!!.selectedItem as Player
         val model: DefaultListModel<Any> = DefaultListModel<Any>()
-        if (player != null) {
-            for (card in player.cards) {
-                if (player === board!!.currentPlayer) {
+        if (playerCardsComboBox!!.selectedItem  != null) {
+            for (card in (playerCardsComboBox!!.selectedItem as Player).cards) {
+                if (playerCardsComboBox!!.selectedItem as Player === board!!.currentPlayer) {
                     model.addElement(card)
                 } else {
                     model.addElement(card.getName(true, false))
@@ -1706,12 +1688,11 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     }
 
     fun updateCardButtonState() {
-        if (playerCardsComboBox!!.selectedItem as Player
+        if (playerCardsComboBox!!.selectedItem
             === board!!.currentPlayer
         ) {
-            val card = cardsList!!.selectedValue as Card
-            playCardButton!!.isEnabled = (card != null
-                    && board!!.moveVerifier.isLegal(board!!, card))
+            playCardButton!!.isEnabled = (cardsList!!.selectedValue != null
+                    && board!!.moveVerifier.isLegal(board, cardsList!!.selectedValue as Card))
             viewCardButton!!.isEnabled = cardsList!!.selectedValue != null
         } else {
             playCardButton!!.isEnabled = false
@@ -1723,8 +1704,8 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         decksList!!.removeAll()
         val decks: MutableList<PlayableDeck> = ArrayList()
         for (deck in board!!.decks) {
-            if (board!!.turnMode == TurnMode.BUY_CARDS && deck.canBuy(board!!)
-                || board!!.turnMode == TurnMode.DRAW_CARD && deck.canDraw(board!!)
+            if (board!!.equalsTurnMode( TurnMode.BUY_CARDS.name) && deck.canBuy(board)
+                || board!!.equalsTurnMode( TurnMode.DRAW_CARD.name) && deck.canDraw(board)
             ) {
                 deck.setDisabled(false)
             } else {
@@ -1733,11 +1714,11 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             decks.add(deck)
         }
         if (decks.size > 0) {
-            decksList!!.setListData(decks.toTypedArray())
+            decksList.setListData(decks.toTypedArray())
             if (!board!!.currentPlayer.cards.isEmpty()) {
                 //select last type of card player bought, I think
                 decksList!!.setSelectedValue(
-                    board!!.currentPlayer.cards[board!!.currentPlayer.cards.size - 1].getDeck(),
+                    board!!.currentPlayer.cards[board!!.currentPlayer.cards.size - 1].deck,
                     true
                 )
             }
@@ -1754,7 +1735,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         }
         if (document == null) {
             document = if (fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-                readDocument(fileChooser.selectedFile)
+                XMLHandler.readDocument(fileChooser.selectedFile)
             } else {
                 return
             }
@@ -1769,7 +1750,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         }
         resetGame()
         originalBoardState = document.clone() as Document
-        val error = !load(document, board!!, null)
+        val error = !XMLHandler.load(document, board, null)
         if (error) {
             JOptionPane.showMessageDialog(
                 this, "Board data is invalid",
@@ -1782,27 +1763,27 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         mapCanvas!!.updateSize()
         if (replay) {
             try {
-                parseOnlyPlayerList(document, board!!)
+                XMLHandler.parseOnlyPlayerList(document, board)
             } catch (ex: InvalidXMLException) {
                 // Who cares?  Replay agent anyway
                 ex.printStackTrace()
             }
-            val agent: Agent = ReplayAgent(getMoveList(document)!!)
+            val agent: Agent = ReplayAgent(XMLHandler.getMoveList(document))
             for (player in board!!.players) {
                 player.agent = agent
             }
-            setGameThread(GameThread().start(board!!))
-            put(agent.getMove(board!!)!!) // Initialize random number generator
+            setGameThread(GameThread().start(board))
+            put(agent.getMove(board)) // Initialize random number generator
             loadFile(newGame, replay, customizeRules, document)
         } else {
             try {
-                parseOnlyPlayerList(document, board!!)
+                XMLHandler.parseOnlyPlayerList(document, board)
             } catch (ex: InvalidXMLException) {
                 // Who cares?  User can set up players himself
                 ex.printStackTrace()
             }
             playersDialog.showDialog(
-                board!!, this, this, newGame,
+                board, this, this, newGame,
                 replay, customizeRules, document, this
             )
         }
@@ -1810,15 +1791,15 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
 
     override fun loadFile(
         newGame: Boolean, replay: Boolean,
-        customizeRules: Boolean, document: Document?
+        customizeRules: Boolean, document: Document
     ) {
         if (newGame) {
             if (customizeRules) {
-                board!!.rules = (showDialog(this, board!!.rules, IncludedResources.RULES) as Rules)
+                board!!.rules = CustomizerDialog.showDialog(this, board!!.rules, IncludedResources.RULES) as Rules
             }
         }
         originalBoardState!!.rootElement.removeChild(XMLHandler.PLAYER_LIST)
-        originalBoardState!!.rootElement.addContent(createElement(board!!.players, false))
+        originalBoardState!!.rootElement.addContent(XMLHandler.createElement(board!!.players, false))
         val connected = isConnected
         if (newGame) {
             // If we are connected, this will start a game and then
@@ -1828,10 +1809,10 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             if (connected) {
                 board!!.removeBoardMessageListener(this)
             }
-            setGameThread(GameThread().start(board!!))
+            setGameThread(GameThread().start(board))
             val random = Random().nextLong()
             gameThread!!.put(random)
-        } else if (!replay && !load(document, board!!, this)) {
+        } else if (!replay && !XMLHandler.load(document, board, this)) {
             JOptionPane.showMessageDialog(
                 this, "Could not load game" +
                         " state",
@@ -1841,10 +1822,10 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             return
         }
         if (connected) {
-            val message = toString(
-                createGameDocument(
-                    originalBoardState, board!!,
-                    gameThread!!.getLog(), true, loadedDefaultMapPath
+            val message = XMLHandler.toString(
+                XMLHandler.createGameDocument(
+                    originalBoardState, board,
+                    gameThread!!.log, true, loadedDefaultMapPath
                 )
             )
             clearGame()
@@ -1862,9 +1843,9 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
 
     fun save() {
         if (fileChooser.selectedFile != null) {
-            val saved = save(
+            val saved = XMLHandler.save(
                 fileChooser.selectedFile,
-                originalBoardState, board!!, gameThread!!
+                originalBoardState, board, gameThread
             )
             if (!saved) {
                 JOptionPane.showMessageDialog(
@@ -1959,23 +1940,23 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         }
     }
 
-    override fun sendPrivateMessage(message: String?) {
+    override fun sendPrivateMessage(message: String) {
         var message = message
         if (isConnected) {
             //prepend the sender here
             message = client!!.name + message
             try {
-                client!!.sendAsynchronizedMessage(toString(createMessageDocument(message)))
+                client!!.sendAsynchronizedMessage(XMLHandler.toString(XMLHandler.createMessageDocument(message)))
             } catch (ex: CallException) {
                 ex.printStackTrace()
             }
         }
     }
 
-    override fun receiveNetworkMessage(message: String?) {
-        val document = parseDocument(message)
-        if (isMessage(document!!)) {
-            receiveBoardMessage(parseMessage(document))
+    override fun receiveNetworkMessage(message: String) {
+        val document = XMLHandler.parseDocument(message)
+        if (XMLHandler.isMessage(document)) {
+            receiveBoardMessage(XMLHandler.parseMessage(document))
         } else {
 
             // Wait for network event thread to finish
@@ -1985,25 +1966,25 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
                     EventQueue.invokeAndWait(object : Runnable {
                         override fun run() {
                             try {
-                                if (isGame(document)) {
+                                if (XMLHandler.isGame(document)) {
                                     resetGame()
                                     originalBoardState = document.clone() as Document
-                                    parseGameDocument(
-                                        document, board!!, this@InvadeEarth,
+                                    XMLHandler.parseGameDocument(
+                                        document, board, this@InvadeEarth,
                                         client!!.connectionID
                                     )
                                     isAgentMovePlaced = false
                                     isNetworkMovePlaced = false
                                     mapCanvas!!.updateImage()
                                     beginGame()
-                                } else if (isMoveList(document)) {
+                                } else if (XMLHandler.isMoveList(document)) {
                                     if (gameThread != null) {
-                                        parseMoveList(document.rootElement, board!!, gameThread)
+                                        XMLHandler.parseMoveList(document.rootElement, board, gameThread)
                                         isAgentMovePlaced = false
                                         isNetworkMovePlaced = false
                                         updateDisplay()
                                     }
-                                } else if (isNetworkDirective(document)) {
+                                } else if (XMLHandler.isNetworkDirective(document)) {
                                     println("Obsolete: Network directives no longer needed/n$document")
                                 }
                             } catch (e: InvalidXMLException) {
@@ -2072,7 +2053,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
 
     fun resetGame() {
         killGameThread()
-        mapCanvas!!.setBoard(Board())
+        mapCanvas!!.board = Board()
         board!!.addBoardMessageListener(this)
     }
 
@@ -2084,7 +2065,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     override fun clearGame() {
         killGameThread()
         loadedDefaultMapPath = null
-        mapCanvas!!.setBoard(null)
+        mapCanvas!!.board = null
         updateDisplay()
     }
 
@@ -2104,7 +2085,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             override fun actionPerformed(e: ActionEvent) {
                 if (board != null && board!!.currentPlayer != null && !isAgentMovePlaced
                 ) {
-                    val move = board!!.currentPlayer.agent.getMove(board!!)
+                    val move = board!!.currentPlayer.agent.getMove(board)
                     if (move != null) {
                         isAgentMovePlaced = true
                         put(move)
@@ -2120,17 +2101,17 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     }
 
     fun checkForAgentMove() {
-        if (board!!.turnMode != TurnMode.GAME_OVER && !pauseAgents
+        if (!board!!.equalsTurnMode( TurnMode.GAME_OVER.name) && !pauseAgents
             && board!!.currentPlayer.agent.isAI
         ) {
-            agentTimer!!.delay = if (board!!.turnMode == TurnMode.BATTLE_RESULTS) battleResultsDelay else delay
+            agentTimer!!.delay = if (board!!.equalsTurnMode( TurnMode.BATTLE_RESULTS.name)) battleResultsDelay else delay
             agentTimer!!.initialDelay = agentTimer!!.delay
             agentTimer!!.restart()
         }
     }
 
     fun confirmExit() {
-        if (mapCanvas!!.getBoard() == null
+        if (mapCanvas!!.board == null
             || JOptionPane.showConfirmDialog(
                 this, "Exit program?",
                 "Exit", JOptionPane.YES_NO_OPTION,
@@ -2155,7 +2136,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     }
 
     fun initializeNewGameMenus() {
-        for (i in 0 until IncludedResources.MAPS.size) {
+        for (i in IncludedResources.MAPS.indices) {
             newMenu!!.add(
                 createNewGameMenuItem(
                     IncludedResources.MAP_NAMES[i],
@@ -2169,7 +2150,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         val newFromFile = createNewGameMenuItem("From File...", null, false)
         newFromFile.accelerator = KeyStroke.getKeyStroke("control N")
         newMenu!!.add(newFromFile)
-        for (i in 0 until IncludedResources.MAPS.size) {
+        for (i in IncludedResources.MAPS.indices) {
             newCustomMenu!!.add(
                 createNewGameMenuItem(
                     IncludedResources.MAP_NAMES[i],
@@ -2191,21 +2172,19 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     ): JMenuItem {
         val result = JMenuItem(string)
         result.addActionListener {
-            val confirm = (mapCanvas!!.getBoard() == null
-                    || JOptionPane.showConfirmDialog(
-                this@InvadeEarth, "Clear game?",
-                "Confirm", JOptionPane.YES_NO_OPTION,
-                JOptionPane.QUESTION_MESSAGE
-            ) == JOptionPane.YES_OPTION)
-            if (confirm
+            if (mapCanvas!!.board == null
+                || JOptionPane.showConfirmDialog(
+                    this@InvadeEarth, "Clear game?",
+                    "Confirm", JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+                ) == JOptionPane.YES_OPTION
             ) {
                 loadedDefaultMapPath = resource
-                val document: Document? = if (resource == null) null else readDocument(
-                    ResourceAnchor::class.java.getResourceAsStream(resource)
-                )
                 openFile(
                     true, customRules, false,
-                    document
+                    if (resource == null) null else XMLHandler.readDocument(
+                        ResourceAnchor::class.java.getResourceAsStream(resource)
+                    )
                 )
             }
         }
@@ -2227,26 +2206,5 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             }
             EventQueue.invokeLater { InvadeEarth().isVisible = true }
         }
-    }
-
-    init {
-        initComponents()
-        GameThread.errorMessageParent = this
-        initializeNewGameMenus()
-        networkMessageThread = BackgroundEventThread()
-        networkMessageThread.start()
-        initializeAgentTimer()
-        jMenuBar!!.add(ViewMenu(this, mapCanvas!!))
-        jMenuBar!!.add(HelpMenu(this))
-        mapCanvas!!.addMouseListener(ClickListener(this))
-        updateDisplay()
-
-        //set a timer to fire to update the updateConnectedPlayerTextPane()
-        connectedPlayerTimer = Timer(15000) {
-            if (isConnected) {
-                updateConnectedPlayerListBox()
-            }
-        }
-        connectedPlayerTimer.start()
     }
 }

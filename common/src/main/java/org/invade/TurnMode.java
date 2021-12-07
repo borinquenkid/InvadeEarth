@@ -37,4 +37,5 @@ public enum TurnMode {
      */
     CHOOSE_TERRITORY, CHOOSE_PLAYER, CHOOSE_COMMANDER
 
+
 }
