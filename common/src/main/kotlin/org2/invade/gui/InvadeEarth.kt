@@ -32,7 +32,6 @@ import javax.swing.*
 import javax.swing.Timer
 import org2.invade.model.SpecialMove
 import org2.invade.model.TurnMode
-import org2.invade.gui.PlayersDialog
 
 /**
  *
@@ -86,7 +85,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
                 formWindowClosing(evt)
             }
         })
-        
+
         jSplitPane1.resizeWeight = 1.0
         jSplitPane1.preferredSize = Dimension(1000, 640)
         mainPanel.layout = BoxLayout(mainPanel, BoxLayout.X_AXIS)
@@ -102,7 +101,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             }
         })
         mapCanvas.layout = BoxLayout(mapCanvas, BoxLayout.X_AXIS)
-        mapCanvasPanel.add(mapCanvas,  GridBagConstraints().apply {
+        mapCanvasPanel.add(mapCanvas, GridBagConstraints().apply {
             gridx = 0
             gridy = 0
             anchor = GridBagConstraints.NORTHWEST
@@ -193,7 +192,6 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         multiPanel.maximumSize = Dimension(194, 2147483647)
         multiPanel.minimumSize = Dimension(196, 451)
         multiPanel.preferredSize = Dimension(194, 638)
-        yearLabel.text = "Year"
         globalPanel.add(yearLabel)
         multiPanel.add(globalPanel)
         playerPanel.border = BorderFactory.createEmptyBorder(6, 6, 6, 6)
@@ -445,23 +443,18 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.insets = Insets(4, 4, 4, 4)
         gameOverPanel.add(gameOverLabel, gridBagConstraints)
-        viewResultsButton.text = "View Results"
-        viewResultsButton.addActionListener { evt -> viewResultsButtonActionPerformed(evt) }
+
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 1
         gridBagConstraints.insets = Insets(4, 4, 4, 4)
         gameOverPanel.add(viewResultsButton, gridBagConstraints)
         gamePanel.add(gameOverPanel, "gameOverPanel")
-        waitingPanel.name = "waitingPanel"
-        waitingLabel.text = "Waiting for move . . ."
-        waitingLabel.alignmentX = 0.5f
+
+
         waitingPanel.add(waitingLabel)
         gamePanel.add(waitingPanel, "waitingPanel")
-        yesNoPanel.layout = GridBagLayout()
-        yesNoPanel.name = "yesNoPanel"
-        yesButton.text = "Yes"
-        yesButton.addActionListener { evt -> yesButtonActionPerformed(evt) }
+
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 0
@@ -654,10 +647,6 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         val response: SpecialMove = SpecialMove.NO
         put(response)
     } //GEN-LAST:event_noButtonActionPerformed
-
-    private fun yesButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_yesButtonActionPerformed
-        put(SpecialMove.YES)
-    } //GEN-LAST:event_yesButtonActionPerformed
 
     private fun connectedPlayerListBoxKeyPressed(evt: KeyEvent) { //GEN-FIRST:event_connectedPlayerListBoxKeyPressed
         if (evt.keyCode == KeyEvent.VK_ENTER) {
@@ -860,10 +849,6 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             "Decks", JOptionPane.INFORMATION_MESSAGE
         )
     } //GEN-LAST:event_decksButtonActionPerformed
-
-    private fun viewResultsButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_viewResultsButtonActionPerformed
-        GameOverDialog(this, board).isVisible = true
-    } //GEN-LAST:event_viewResultsButtonActionPerformed
 
     private fun acceptPlayerButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_acceptPlayerButtonActionPerformed
         put(choosePlayerComboBox.selectedItem as Player)
@@ -1091,12 +1076,12 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     private val useDefaultDefenseItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
     private val viewActiveCardsButton: JButton = JButton()
     private val viewCardButton: JButton = JButton()
-    private val viewResultsButton: JButton = JButton()
-    private val waitingLabel: JLabel = JLabel()
-    private val waitingPanel: JPanel = JPanel()
-    private val yearLabel: JLabel = JLabel()
-    private val yesButton: JButton = JButton()
-    private val yesNoPanel: JPanel = JPanel()
+    private val viewResultsButton: JButton = ViewResultsButton(this)
+    private val waitingLabel: JLabel = WaitingLabel()
+    private val waitingPanel: JPanel = WaitingPanel()
+    private val yearLabel: JLabel = YearLabel()
+    private val yesButton: JButton = YesButton(this)
+    private val yesNoPanel: JPanel = YesNoPanel()
 
     init {
         initComponents()
@@ -1128,7 +1113,268 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         if (debugDialog.isVisible) {
             debugDialog.refresh()
         }
-        if (board == null || board!!.currentPlayer == null) {
+        board?.let { safeBoard ->
+            safeBoard.currentPlayer?.let { currentPlayer ->
+                globalPanel.isVisible = true
+                playerPanel.isVisible = true
+                tabbedPane.isVisible = true
+                if (tabbedPane.tabCount < 2) {
+                    tabbedPane.removeAll()
+                    tabbedPane.insertTab("Game", null, gamePanel, null, 0)
+                    tabbedPane.insertTab("Cards", null, cardsPanel, null, 1)
+                }
+                playerInfoPanel.isVisible = true
+                playerPanel.setPlayer(
+                    safeBoard.rules.currencyName,
+                    currentPlayer
+                )
+                if (safeBoard.year == 0) {
+                    yearLabel.text = "Prologue"
+                } else {
+                    yearLabel.text = (safeBoard.rules.turnName
+                            + " " + safeBoard.year)
+                }
+                populatePlayerComboBox(playerCardsComboBox)
+                populatePlayerComboBox(choosePlayerComboBox)
+
+                //update the playerInfoPanel
+                updatePlayerInfoTextPane(playerInfoTextPane)
+                cardsPanel.isEnabled = (allowGUI()
+                        && !safeBoard.equalsTurnMode(TurnMode.BUY_CARDS.name))
+                checkForAgentMove()
+
+                // Highlight invasion, in case it was not declared by local GUI
+                if (
+                    safeBoard.equalsTurnMode(TurnMode.DECLARE_ATTACK_FORCE.name)
+                    || safeBoard.equalsTurnMode(TurnMode.DECLARE_DEFENSE_FORCE.name)
+                    || safeBoard.equalsTurnMode(TurnMode.BATTLE_RESULTS.name)
+                    || safeBoard.equalsTurnMode(TurnMode.COMPLETE_FREE_MOVE.name)
+                    || safeBoard.equalsTurnMode(TurnMode.ACKNOWLEDGE_INVASION.name)
+                ) {
+                    setSelectedTerritory(safeBoard.attackingTerritory)
+                    setSelectedTerritory2(safeBoard.defendingTerritory)
+                }
+                if (!allowGUI()) {
+                    tabbedPane.remove(cardsPanel)
+                    tabbedPane.selectedComponent = gamePanel
+                }
+                if (!allowGUI() && !(safeBoard.equalsTurnMode(TurnMode.GAME_OVER.name)
+                            || safeBoard.equalsTurnMode(TurnMode.BATTLE_RESULTS.name)
+                            )
+                ) {
+                    showCard(waitingPanel)
+                } else if (tabbedPane.selectedComponent === cardsPanel) {
+                    updateCardsDisplay()
+                } else {
+                    if (safeBoard.equalsTurnMode(TurnMode.BID.name)) {
+                        showCard(bidTurnOrderPanel)
+                        clearSelection()
+                        val player = currentPlayer
+                        populatePlayerList(bidPlayerList, true)
+                        bidField.text = ""
+                    } else if (safeBoard.equalsTurnMode(TurnMode.CHOOSE_ORDER.name)) {
+                        showCard(chooseTurnOrderPanel)
+                        clearSelection()
+                        val player = currentPlayer
+                        populatePlayerList(chooseTurnPlayerList, true)
+                        populateChooseTurnComboBox()
+                    } else if (safeBoard.equalsTurnMode(TurnMode.BUY_UNITS.name)) {
+                        showCard(buyUnitsPanel)
+                        purchasedForcePanel.available = currentPlayer.reinforcements
+                        purchasedForcePanel.isEnabled = false
+                        populateBuyUnitComboBox()
+                        if (buyUnitComboBox.itemCount == 0) {
+                            autoMove(SpecialMove.END_MOVE)
+                        }
+                    } else if (safeBoard.equalsTurnMode(TurnMode.BUY_CARDS.name)) {
+                        showCard(drawCardPanel)
+                        tabbedPane.remove(cardsPanel)
+                        doneDrawingCardsButton.isVisible = true
+                        populateDrawCardList()
+                        if (decksList.model.size <= 0) {
+                            autoMove(SpecialMove.END_MOVE)
+                        } else {
+                            decksList.requestFocusInWindow()
+                        }
+                    } else if (safeBoard.equalsTurnMode(TurnMode.DRAW_CARD.name)) {
+                        showCard(drawCardPanel)
+                        doneDrawingCardsButton.isVisible = false
+                        populateDrawCardList()
+                        if (decksList.model.size <= 0) {
+                            autoMove(SpecialMove.END_MOVE)
+                        } else {
+                            decksList.requestFocusInWindow()
+                        }
+                    } else if (safeBoard.equalsTurnMode(TurnMode.REINFORCEMENTS.name)) {
+                        reinforcementsPanel.title = "Reinforcements"
+                        showCard(placeReinforcementsPanel)
+                        clearSelection()
+                        val player = currentPlayer
+                        reinforcementsPanel.available = player.reinforcements
+                    } else if (safeBoard.equalsTurnMode(TurnMode.EVEN_REINFORCEMENTS.name)) {
+                        val player = currentPlayer
+                        reinforcementsPanel.available = player.reinforcements
+                        reinforcementsPanel.selected = player.reinforcements.getDefaultPlace(safeBoard.numberToPlace)
+                        reinforcementsPanel.title =
+                            "Place " + Math.min(safeBoard.numberToPlace, player.reinforcements.size)
+                        showCard(placeReinforcementsPanel)
+                        clearSelection()
+                    } else if (safeBoard.equalsTurnMode(TurnMode.DECLARE_INVASIONS.name)) {
+                        showCard(declareMovesPanel)
+                        endMoves.text = "End Invasions"
+                        if (safeBoard.attackingTerritory != null
+                            && safeBoard.attackingTerritory.owner !== currentPlayer
+                        ) {
+                            safeBoard.attackingTerritory = null
+                        }
+                        setSelectedTerritory(safeBoard.attackingTerritory)
+                        setSelectedTerritory2(safeBoard.defendingTerritory)
+                        if (getSelectedTerritory2() != null
+                            && getSelectedTerritory2()!!.owner === currentPlayer
+                        ) {
+                            setSelectedTerritory(getSelectedTerritory2())
+                            setSelectedTerritory2(null)
+                        }
+                    } else if (safeBoard.equalsTurnMode(TurnMode.ACKNOWLEDGE_INVASION.name)
+                        || safeBoard.equalsTurnMode(TurnMode.ACKNOWLEDGE_GAME_OVER.name)
+                        || safeBoard.equalsTurnMode(TurnMode.ACKNOWLEDGE_EACH_PLAYER.name)
+                    ) {
+                        showCard(acknowledgePanel)
+                        if (safeBoard.equalsTurnMode(TurnMode.ACKNOWLEDGE_INVASION.name)) {
+                            if (safeBoard.defendingTerritory.owner
+                                === currentPlayer
+                            ) {
+                                if (skipAcknowledgeInvasionSelfItem.isSelected) {
+                                    autoMove(SpecialMove.ACKNOWLEDGE)
+                                }
+                            } else {
+                                if (skipAcknowledgeInvasionEnemyItem.isSelected) {
+                                    autoMove(SpecialMove.ACKNOWLEDGE)
+                                }
+                            }
+                        } else if (safeBoard.equalsTurnMode(TurnMode.ACKNOWLEDGE_GAME_OVER.name) && autoEndGameItem.isSelected) {
+                            var use: Card? = null
+                            for (card in currentPlayer.cards) {
+                                if (card.canPlay(board)) {
+                                    use = card
+                                }
+                            }
+                            if (use != null) {
+                                autoMove(use)
+                            } else {
+                                autoMove(SpecialMove.ACKNOWLEDGE)
+                            }
+                        }
+                    } else if (safeBoard.equalsTurnMode(TurnMode.DECLARE_ATTACK_FORCE.name)) {
+                        forcePanel.title = "Attack Force"
+                        showCard(chooseForcePanel)
+                        val player = currentPlayer
+                        forcePanel.available = safeBoard.attackingTerritory.force
+                        forcePanel.selected = safeBoard.attackingTerritory.force.getDefaultAttack(safeBoard.rules)
+                        if (useDefaultAttackItem.isSelected) {
+                            autoMove(forcePanel.selected)
+                        }
+                    } else if (safeBoard.equalsTurnMode(TurnMode.DECLARE_DEFENSE_FORCE.name)) {
+                        if (safeBoard.defendingTerritory.force.mobileIndependentSize == 0) {
+                            autoMove(safeBoard.defendingTerritory.force)
+                        } else {
+                            forcePanel.title = "Defense Force"
+                            showCard(chooseForcePanel)
+                            val player = currentPlayer
+                            forcePanel.available = safeBoard.defendingTerritory.force
+                            forcePanel.selected = safeBoard.defendingTerritory.force.getDefaultDefense(safeBoard.rules)
+                            if (useDefaultDefenseItem.isSelected) {
+                                autoMove(forcePanel.selected)
+                            }
+                        }
+                    } else if (safeBoard.equalsTurnMode(TurnMode.BATTLE_RESULTS.name)) {
+                        showCard(battleResultsPanel)
+                        attackerDicePanel.dice = safeBoard.attackerDice
+                        defenderDicePanel.dice = safeBoard.defenderDice
+                        dismissButton.isEnabled = allowGUI()
+                        if (skipDiceItem.isSelected) {
+                            autoMove(SpecialMove.ACKNOWLEDGE)
+                        }
+                    } else if (safeBoard.equalsTurnMode(TurnMode.CHOOSE_DESTROYED.name)) {
+                        val removeFrom = safeBoard.damagedTerritory
+                        if (removeFrom != null) {
+                            val available = removeFrom.force.mobileIndependentForce
+                            if (removeFrom.force.mobileIndependentSize <= removeFrom.numberToDestroy) {
+                                // All units must be killed; do it automatically
+                                autoMove(available.mobileIndependentForce)
+                            } else if (available.specialUnits.size == 0) {
+                                /* Only regular units; automatically kill them
+                             * to save the user the trouble of clicking "Accept" */
+                                val destroy = Force()
+                                destroy.regularUnits = removeFrom.numberToDestroy
+                                autoMove(destroy)
+                            } else {
+                                clearSelection()
+                                setSelectedTerritory(removeFrom)
+                                forcePanel.title = "Destroy " + removeFrom.numberToDestroy
+                                showCard(chooseForcePanel)
+                                forcePanel.available = available
+                                val defaultForce = removeFrom.force.getDefaultDestroyed(removeFrom.numberToDestroy)
+                                forcePanel.selected = defaultForce
+                                if (useDefaultBattleLossesItem.isSelected && defaultForce.specialUnits.isEmpty()) {
+                                    autoMove(defaultForce)
+                                }
+                            }
+                        } else {
+                            // Nothing to destroy!
+                            autoMove(Force())
+                        }
+                    } else if (safeBoard.equalsTurnMode(TurnMode.DECLARE_FREE_MOVES.name)) {
+                        showCard(declareMovesPanel)
+                        clearSelection()
+                        endMoves.text = "End Turn"
+                    } else if (safeBoard.equalsTurnMode(TurnMode.COMPLETE_FREE_MOVE.name)) {
+                        forcePanel.title = "Free Move"
+                        showCard(chooseForcePanel)
+                        val player = currentPlayer
+                        forcePanel.available = safeBoard.attackingTerritory.force.mobileForce
+                        forcePanel.selected = safeBoard.attackingTerritory.force.defaultFreeMove
+                    } else if (safeBoard.equalsTurnMode(TurnMode.CHOOSE_TERRITORY.name)
+                        || safeBoard.equalsTurnMode(TurnMode.DESTROY_A_REGULAR_UNIT.name)
+                        || safeBoard.equalsTurnMode(TurnMode.CLAIM_TERRITORIES.name)
+                    ) {
+                        showCard(blankPanel)
+
+                        //Dan Goggins commented this out.....personally, i dont think a territory should be unhighlighted
+                        //in this section of the game
+                        //clearSelection();
+                    } else if (safeBoard.equalsTurnMode(TurnMode.CHOOSE_COMMANDER.name)) {
+                        setSelectedTerritory(safeBoard.defendingTerritory)
+                        forcePanel.title = "Select a unit"
+                        showCard(chooseForcePanel)
+                        forcePanel.available = getSelectedTerritory()!!.force
+                        forcePanel.selected = Force()
+                    } else if (safeBoard.equalsTurnMode(TurnMode.CHOOSE_PLAYER.name)) {
+                        showCard(choosePlayerPanel)
+                        clearSelection()
+                    } else if (safeBoard.equalsTurnMode(TurnMode.CHOOSE_YES_NO.name)) {
+                        showCard(yesNoPanel)
+                        clearSelection()
+                    } else if (safeBoard.equalsTurnMode(TurnMode.GAME_OVER.name)) {
+                        showCard(gameOverPanel)
+                        clearSelection()
+                    } else if (safeBoard.equalsTurnMode(TurnMode.FORCE_PLAY_CARD.name)) {
+                        tabbedPane.remove(gamePanel)
+                        tabbedPane.selectedComponent = cardsPanel
+                    }
+                }
+                if (mapCanvas.isScrollToHighlighted && !mapCanvas.highlighted.isEmpty()) {
+                    val rectangle = mapCanvas.highlighted[mapCanvas.highlighted.size - 1]
+                        .shape.bounds
+                    rectangle.x *= mapCanvas.zoomFactor.toInt()
+                    rectangle.y *= mapCanvas.zoomFactor.toInt()
+                    rectangle.width *= mapCanvas.zoomFactor.toInt()
+                    rectangle.height *= mapCanvas.zoomFactor.toInt()
+                    mapCanvas.scrollRectToVisible(rectangle)
+                }
+                repaint()
+            }
+        } ?: run {
             mapCanvas.repaint()
             globalPanel.isVisible = false
             playerPanel.isVisible = false
@@ -1137,263 +1383,6 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             showCard(blankPanel)
             return
         }
-        globalPanel.isVisible = true
-        playerPanel.isVisible = true
-        tabbedPane.isVisible = true
-        if (tabbedPane.tabCount < 2) {
-            tabbedPane.removeAll()
-            tabbedPane.insertTab("Game", null, gamePanel, null, 0)
-            tabbedPane.insertTab("Cards", null, cardsPanel, null, 1)
-        }
-        playerInfoPanel.isVisible = true
-        playerPanel.setPlayer(
-            board!!.rules.currencyName,
-            board!!.currentPlayer
-        )
-        if (board!!.year == 0) {
-            yearLabel.text = "Prologue"
-        } else {
-            yearLabel.text = (board!!.rules.turnName
-                    + " " + board!!.year)
-        }
-        populatePlayerComboBox(playerCardsComboBox)
-        populatePlayerComboBox(choosePlayerComboBox)
-
-        //update the playerInfoPanel
-        updatePlayerInfoTextPane(playerInfoTextPane)
-        cardsPanel.isEnabled = (allowGUI()
-                && !board!!.equalsTurnMode(TurnMode.BUY_CARDS.name))
-        checkForAgentMove()
-
-        // Highlight invasion, in case it was not declared by local GUI
-        if (
-            board!!.equalsTurnMode(TurnMode.DECLARE_ATTACK_FORCE.name)
-            || board!!.equalsTurnMode(TurnMode.DECLARE_DEFENSE_FORCE.name)
-            || board!!.equalsTurnMode(TurnMode.BATTLE_RESULTS.name)
-            || board!!.equalsTurnMode(TurnMode.COMPLETE_FREE_MOVE.name)
-            || board!!.equalsTurnMode(TurnMode.ACKNOWLEDGE_INVASION.name)
-        ) {
-            setSelectedTerritory(board!!.attackingTerritory)
-            setSelectedTerritory2(board!!.defendingTerritory)
-        }
-        if (!allowGUI()) {
-            tabbedPane.remove(cardsPanel)
-            tabbedPane.selectedComponent = gamePanel
-        }
-        if (!allowGUI() && !(board!!.equalsTurnMode(TurnMode.GAME_OVER.name)
-                    || board!!.equalsTurnMode(TurnMode.BATTLE_RESULTS.name)
-                    )
-        ) {
-            showCard(waitingPanel)
-        } else if (tabbedPane.selectedComponent === cardsPanel) {
-            updateCardsDisplay()
-        } else {
-            if (board!!.equalsTurnMode(TurnMode.BID.name)) {
-                showCard(bidTurnOrderPanel)
-                clearSelection()
-                val player = board!!.currentPlayer
-                populatePlayerList(bidPlayerList, true)
-                bidField.text = ""
-            } else if (board!!.equalsTurnMode(TurnMode.CHOOSE_ORDER.name)) {
-                showCard(chooseTurnOrderPanel)
-                clearSelection()
-                val player = board!!.currentPlayer
-                populatePlayerList(chooseTurnPlayerList, true)
-                populateChooseTurnComboBox()
-            } else if (board!!.equalsTurnMode(TurnMode.BUY_UNITS.name)) {
-                showCard(buyUnitsPanel)
-                purchasedForcePanel.available = board!!.currentPlayer.reinforcements
-                purchasedForcePanel.isEnabled = false
-                populateBuyUnitComboBox()
-                if (buyUnitComboBox.itemCount == 0) {
-                    autoMove(SpecialMove.END_MOVE)
-                }
-            } else if (board!!.equalsTurnMode(TurnMode.BUY_CARDS.name)) {
-                showCard(drawCardPanel)
-                tabbedPane.remove(cardsPanel)
-                doneDrawingCardsButton.isVisible = true
-                populateDrawCardList()
-                if (decksList.model.size <= 0) {
-                    autoMove(SpecialMove.END_MOVE)
-                } else {
-                    decksList.requestFocusInWindow()
-                }
-            } else if (board!!.equalsTurnMode(TurnMode.DRAW_CARD.name)) {
-                showCard(drawCardPanel)
-                doneDrawingCardsButton.isVisible = false
-                populateDrawCardList()
-                if (decksList.model.size <= 0) {
-                    autoMove(SpecialMove.END_MOVE)
-                } else {
-                    decksList.requestFocusInWindow()
-                }
-            } else if (board!!.equalsTurnMode(TurnMode.REINFORCEMENTS.name)) {
-                reinforcementsPanel.title = "Reinforcements"
-                showCard(placeReinforcementsPanel)
-                clearSelection()
-                val player = board!!.currentPlayer
-                reinforcementsPanel.available = player.reinforcements
-            } else if (board!!.equalsTurnMode(TurnMode.EVEN_REINFORCEMENTS.name)) {
-                val player = board!!.currentPlayer
-                reinforcementsPanel.available = player.reinforcements
-                reinforcementsPanel.selected = player.reinforcements.getDefaultPlace(board!!.numberToPlace)
-                reinforcementsPanel.title = "Place " + Math.min(board!!.numberToPlace, player.reinforcements.size)
-                showCard(placeReinforcementsPanel)
-                clearSelection()
-            } else if (board!!.equalsTurnMode(TurnMode.DECLARE_INVASIONS.name)) {
-                showCard(declareMovesPanel)
-                endMoves.text = "End Invasions"
-                if (board!!.attackingTerritory != null
-                    && board!!.attackingTerritory.owner !== board!!.currentPlayer
-                ) {
-                    board!!.attackingTerritory = null
-                }
-                setSelectedTerritory(board!!.attackingTerritory)
-                setSelectedTerritory2(board!!.defendingTerritory)
-                if (getSelectedTerritory2() != null
-                    && getSelectedTerritory2()!!.owner === board!!.currentPlayer
-                ) {
-                    setSelectedTerritory(getSelectedTerritory2())
-                    setSelectedTerritory2(null)
-                }
-            } else if (board!!.equalsTurnMode(TurnMode.ACKNOWLEDGE_INVASION.name)
-                || board!!.equalsTurnMode(TurnMode.ACKNOWLEDGE_GAME_OVER.name)
-                || board!!.equalsTurnMode(TurnMode.ACKNOWLEDGE_EACH_PLAYER.name)
-            ) {
-                showCard(acknowledgePanel)
-                if (board!!.equalsTurnMode(TurnMode.ACKNOWLEDGE_INVASION.name)) {
-                    if (board!!.defendingTerritory.owner
-                        === board!!.currentPlayer
-                    ) {
-                        if (skipAcknowledgeInvasionSelfItem.isSelected) {
-                            autoMove(SpecialMove.ACKNOWLEDGE)
-                        }
-                    } else {
-                        if (skipAcknowledgeInvasionEnemyItem.isSelected) {
-                            autoMove(SpecialMove.ACKNOWLEDGE)
-                        }
-                    }
-                } else if (board!!.equalsTurnMode(TurnMode.ACKNOWLEDGE_GAME_OVER.name) && autoEndGameItem.isSelected) {
-                    var use: Card? = null
-                    for (card in board!!.currentPlayer.cards) {
-                        if (card.canPlay(board)) {
-                            use = card
-                        }
-                    }
-                    if (use != null) {
-                        autoMove(use)
-                    } else {
-                        autoMove(SpecialMove.ACKNOWLEDGE)
-                    }
-                }
-            } else if (board!!.equalsTurnMode(TurnMode.DECLARE_ATTACK_FORCE.name)) {
-                forcePanel.title = "Attack Force"
-                showCard(chooseForcePanel)
-                val player = board!!.currentPlayer
-                forcePanel.available = board!!.attackingTerritory.force
-                forcePanel.selected = board!!.attackingTerritory.force.getDefaultAttack(board!!.rules)
-                if (useDefaultAttackItem.isSelected) {
-                    autoMove(forcePanel.selected)
-                }
-            } else if (board!!.equalsTurnMode(TurnMode.DECLARE_DEFENSE_FORCE.name)) {
-                if (board!!.defendingTerritory.force.mobileIndependentSize == 0) {
-                    autoMove(board!!.defendingTerritory.force)
-                } else {
-                    forcePanel.title = "Defense Force"
-                    showCard(chooseForcePanel)
-                    val player = board!!.currentPlayer
-                    forcePanel.available = board!!.defendingTerritory.force
-                    forcePanel.selected = board!!.defendingTerritory.force.getDefaultDefense(board!!.rules)
-                    if (useDefaultDefenseItem.isSelected) {
-                        autoMove(forcePanel.selected)
-                    }
-                }
-            } else if (board!!.equalsTurnMode(TurnMode.BATTLE_RESULTS.name)) {
-                showCard(battleResultsPanel)
-                attackerDicePanel.dice = board!!.attackerDice
-                defenderDicePanel.dice = board!!.defenderDice
-                dismissButton.isEnabled = allowGUI()
-                if (skipDiceItem.isSelected) {
-                    autoMove(SpecialMove.ACKNOWLEDGE)
-                }
-            } else if (board!!.equalsTurnMode(TurnMode.CHOOSE_DESTROYED.name)) {
-                val removeFrom = board!!.damagedTerritory
-                if (removeFrom != null) {
-                    val available = removeFrom.force.mobileIndependentForce
-                    if (removeFrom.force.mobileIndependentSize <= removeFrom.numberToDestroy) {
-                        // All units must be killed; do it automatically
-                        autoMove(available.mobileIndependentForce)
-                    } else if (available.specialUnits.size == 0) {
-                        /* Only regular units; automatically kill them
-                     * to save the user the trouble of clicking "Accept" */
-                        val destroy = Force()
-                        destroy.regularUnits = removeFrom.numberToDestroy
-                        autoMove(destroy)
-                    } else {
-                        clearSelection()
-                        setSelectedTerritory(removeFrom)
-                        forcePanel.title = "Destroy " + removeFrom.numberToDestroy
-                        showCard(chooseForcePanel)
-                        forcePanel.available = available
-                        val defaultForce = removeFrom.force.getDefaultDestroyed(removeFrom.numberToDestroy)
-                        forcePanel.selected = defaultForce
-                        if (useDefaultBattleLossesItem.isSelected && defaultForce.specialUnits.isEmpty()) {
-                            autoMove(defaultForce)
-                        }
-                    }
-                } else {
-                    // Nothing to destroy!
-                    autoMove(Force())
-                }
-            } else if (board!!.equalsTurnMode(TurnMode.DECLARE_FREE_MOVES.name)) {
-                showCard(declareMovesPanel)
-                clearSelection()
-                endMoves.text = "End Turn"
-            } else if (board!!.equalsTurnMode(TurnMode.COMPLETE_FREE_MOVE.name)) {
-                forcePanel.title = "Free Move"
-                showCard(chooseForcePanel)
-                val player = board!!.currentPlayer
-                forcePanel.available = board!!.attackingTerritory.force.mobileForce
-                forcePanel.selected = board!!.attackingTerritory.force.defaultFreeMove
-            } else if (board!!.equalsTurnMode(TurnMode.CHOOSE_TERRITORY.name)
-                || board!!.equalsTurnMode(TurnMode.DESTROY_A_REGULAR_UNIT.name)
-                || board!!.equalsTurnMode(TurnMode.CLAIM_TERRITORIES.name)
-            ) {
-                showCard(blankPanel)
-
-                //Dan Goggins commented this out.....personally, i dont think a territory should be unhighlighted
-                //in this section of the game
-                //clearSelection();
-            } else if (board!!.equalsTurnMode(TurnMode.CHOOSE_COMMANDER.name)) {
-                setSelectedTerritory(board!!.defendingTerritory)
-                forcePanel.title = "Select a unit"
-                showCard(chooseForcePanel)
-                forcePanel.available = getSelectedTerritory()!!.force
-                forcePanel.selected = Force()
-            } else if (board!!.equalsTurnMode(TurnMode.CHOOSE_PLAYER.name)) {
-                showCard(choosePlayerPanel)
-                clearSelection()
-            } else if (board!!.equalsTurnMode(TurnMode.CHOOSE_YES_NO.name)) {
-                showCard(yesNoPanel)
-                clearSelection()
-            } else if (board!!.equalsTurnMode(TurnMode.GAME_OVER.name)) {
-                showCard(gameOverPanel)
-                clearSelection()
-            } else if (board!!.equalsTurnMode(TurnMode.FORCE_PLAY_CARD.name)) {
-                tabbedPane.remove(gamePanel)
-                tabbedPane.selectedComponent = cardsPanel
-            }
-        }
-        if (mapCanvas.isScrollToHighlighted && !mapCanvas.highlighted.isEmpty()) {
-            val rectangle = mapCanvas.highlighted[mapCanvas.highlighted.size - 1]
-                .shape.bounds
-            rectangle.x *= mapCanvas.zoomFactor.toInt()
-            rectangle.y *= mapCanvas.zoomFactor.toInt()
-            rectangle.width *= mapCanvas.zoomFactor.toInt()
-            rectangle.height *= mapCanvas.zoomFactor.toInt()
-            mapCanvas.scrollRectToVisible(rectangle)
-        }
-        repaint()
     }
 
     fun autoMove(move: Any?) {
@@ -2216,6 +2205,48 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
             } catch (e: Exception) {
             }
             EventQueue.invokeLater { InvadeEarth().isVisible = true }
+        }
+    }
+}
+
+class YesNoPanel : JPanel() {
+    init {
+        layout = GridBagLayout()
+        name = "yesNoPanel"
+    }
+}
+
+class YesButton(invadeEarth: InvadeEarth) : JButton() {
+    init {
+        text = "Yes"
+        addActionListener { evt -> invadeEarth.put(SpecialMove.YES) }
+    }
+}
+
+class YearLabel : JLabel() {
+    init {
+        text = "Year"
+    }
+}
+
+class WaitingPanel : JPanel() {
+    init {
+        name = "waitingPanel"
+    }
+}
+
+class WaitingLabel : JLabel() {
+    init {
+        text = "Waiting for move . . ."
+        alignmentX = 0.5f
+    }
+}
+
+class ViewResultsButton(invadeEarth: InvadeEarth): JButton() {
+    init {
+        text = "View Results"
+        addActionListener {
+            GameOverDialog(invadeEarth, invadeEarth.board).isVisible = true
         }
     }
 }
