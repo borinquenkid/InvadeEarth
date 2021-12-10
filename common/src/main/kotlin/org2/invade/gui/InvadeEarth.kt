@@ -500,8 +500,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         gridBagConstraints.anchor = GridBagConstraints.EAST
         gridBagConstraints.insets = Insets(4, 4, 4, 4)
         cardsPanel.add(playCardButton, gridBagConstraints)
-        viewActiveCardsButton.text = "Active"
-        viewActiveCardsButton.addActionListener { evt -> viewActiveCardsButtonActionPerformed(evt) }
+
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 0
@@ -516,8 +515,6 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         gridBagConstraints.anchor = GridBagConstraints.EAST
         gridBagConstraints.insets = Insets(4, 4, 4, 4)
         cardsPanel.add(decksButton, gridBagConstraints)
-        viewCardButton.text = "View"
-        viewCardButton.addActionListener { evt -> viewCardButtonActionPerformed(evt) }
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 3
@@ -613,9 +610,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         useDefaultAttackItem.accelerator = KeyStroke.getKeyStroke(KeyEvent.VK_F5, InputEvent.CTRL_MASK)
         useDefaultAttackItem.text = "Use Default Attack Force"
         automateMenu.add(useDefaultAttackItem)
-        useDefaultDefenseItem.accelerator = KeyStroke.getKeyStroke(KeyEvent.VK_F6, InputEvent.CTRL_MASK)
-        useDefaultDefenseItem.isSelected = true
-        useDefaultDefenseItem.text = "Use Default Defense Force"
+
         automateMenu.add(useDefaultDefenseItem)
         skipDiceItem.accelerator = KeyStroke.getKeyStroke(KeyEvent.VK_F7, InputEvent.CTRL_MASK)
         skipDiceItem.text = "Skip Dice"
@@ -630,9 +625,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         skipEndConfirmationItem.accelerator = KeyStroke.getKeyStroke(KeyEvent.VK_F10, InputEvent.CTRL_MASK)
         skipEndConfirmationItem.text = "Skip Confirmation"
         automateMenu.add(skipEndConfirmationItem)
-        useDefaultBattleLossesItem.accelerator = KeyStroke.getKeyStroke(KeyEvent.VK_F11, InputEvent.CTRL_MASK)
-        useDefaultBattleLossesItem.isSelected = true
-        useDefaultBattleLossesItem.text = "Use Default Battle Losses"
+
         automateMenu.add(useDefaultBattleLossesItem)
         autoEndGameItem.accelerator = KeyStroke.getKeyStroke(KeyEvent.VK_F12, InputEvent.CTRL_MASK)
         autoEndGameItem.isSelected = true
@@ -806,15 +799,6 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         mapCanvas.updateSize()
     } //GEN-LAST:event_mapCanvasPanelComponentResized
 
-    private fun viewCardButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_viewCardButtonActionPerformed
-        if (playerCardsComboBox.selectedItem as Player
-            === board!!.currentPlayer
-        ) {
-            val card = cardsList.selectedValue as Card
-            card.displayCard(this, mapCanvas)
-        }
-    } //GEN-LAST:event_viewCardButtonActionPerformed
-
     private fun disconnectItemActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_disconnectItemActionPerformed
         if (isConnected) {
             confirmDisconnect()
@@ -853,10 +837,6 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     private fun acceptPlayerButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_acceptPlayerButtonActionPerformed
         put(choosePlayerComboBox.selectedItem as Player)
     } //GEN-LAST:event_acceptPlayerButtonActionPerformed
-
-    private fun viewActiveCardsButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_viewActiveCardsButtonActionPerformed
-        ActiveCardDisplay(this, board, mapCanvas).isVisible = true
-    } //GEN-LAST:event_viewActiveCardsButtonActionPerformed
 
     private fun loadGameActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_loadGameActionPerformed
         if (mapCanvas.board == null
@@ -988,7 +968,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     private val buyUnitButton: JButton = JButton()
     private val buyUnitComboBox: JComboBox<SpecialUnit> = JComboBox<SpecialUnit>()
     private val buyUnitsPanel: JPanel = JPanel()
-    private val cardsList: JList<Any> = JList<Any>()
+    val cardsList: JList<Any> = JList<Any>()
     private val cardsPanel: JPanel = JPanel()
     private val cardsScrollPane: JScrollPane = JScrollPane()
     private val chooseForcePanel: JPanel = JPanel()
@@ -1035,7 +1015,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     private val loadGame: JMenuItem = JMenuItem()
     private val lobbyLabel: JLabel = JLabel()
     private val mainPanel: JPanel = JPanel()
-    private val mapCanvas: MapCanvas = MapCanvas()
+    val mapCanvas: MapCanvas = MapCanvas()
     private val mapCanvasPanel: JPanel = JPanel()
     private val messagePanel: JPanel = JPanel()
     private val messagePrefixField: JTextField = JTextField()
@@ -1050,7 +1030,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     private val pauseItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
     private val placeReinforcementsPanel: JPanel = JPanel()
     private val playCardButton: JButton = JButton()
-    private val playerCardsComboBox: JComboBox<Player> = JComboBox()
+    val playerCardsComboBox: JComboBox<Player> = JComboBox()
     private val playerInfoPanel: JPanel = JPanel()
     private val playerInfoScrollPane: JScrollPane = JScrollPane()
     private val playerInfoTextPane: JTextPane = JTextPane()
@@ -1072,16 +1052,16 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     private val soundsItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
     private val tabbedPane: JTabbedPane = JTabbedPane()
     private val useDefaultAttackItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
-    private val useDefaultBattleLossesItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
-    private val useDefaultDefenseItem: JCheckBoxMenuItem = JCheckBoxMenuItem()
-    private val viewActiveCardsButton: JButton = JButton()
-    private val viewCardButton: JButton = JButton()
-    private val viewResultsButton: JButton = ViewResultsButton(this)
-    private val waitingLabel: JLabel = WaitingLabel()
-    private val waitingPanel: JPanel = WaitingPanel()
-    private val yearLabel: JLabel = YearLabel()
-    private val yesButton: JButton = YesButton(this)
-    private val yesNoPanel: JPanel = YesNoPanel()
+    private val useDefaultBattleLossesItem: UseDefaultBattleLossesItem = UseDefaultBattleLossesItem(this)
+    private val useDefaultDefenseItem: UseDefaultDefenseItem = UseDefaultDefenseItem(this)
+    private val viewActiveCardsButton: ViewActiveCardsButton = ViewActiveCardsButton(this)
+    private val viewCardButton: ViewCardButton = ViewCardButton(this)
+    private val viewResultsButton: ViewResultsButton = ViewResultsButton(this)
+    private val waitingLabel: WaitingLabel = WaitingLabel()
+    private val waitingPanel: WaitingPanel = WaitingPanel()
+    private val yearLabel: YearLabel = YearLabel()
+    private val yesButton: YesButton = YesButton(this)
+    private val yesNoPanel: YesNoPanel = YesNoPanel()
 
     init {
         initComponents()
@@ -2242,11 +2222,50 @@ class WaitingLabel : JLabel() {
     }
 }
 
-class ViewResultsButton(invadeEarth: InvadeEarth): JButton() {
+class ViewResultsButton(invadeEarth: InvadeEarth) : JButton() {
     init {
         text = "View Results"
         addActionListener {
             GameOverDialog(invadeEarth, invadeEarth.board).isVisible = true
         }
+    }
+}
+
+class ViewCardButton(invadeEarth: InvadeEarth) : JButton() {
+    init {
+        text = "View"
+        addActionListener {
+            invadeEarth.board?.let { board ->
+                if (invadeEarth.playerCardsComboBox.selectedItem == board.currentPlayer) {
+                    invadeEarth.cardsList.selectedValue?.let {
+                        (it as Card).displayCard(invadeEarth, invadeEarth.mapCanvas)
+                    }
+                }
+            }
+        }
+    }
+}
+
+class ViewActiveCardsButton(invadeEarth: InvadeEarth) : JButton() {
+    init {
+        text = "Active"
+        addActionListener { evt ->
+            ActiveCardDisplay(invadeEarth, invadeEarth.board, invadeEarth.mapCanvas).isVisible = true
+        }
+    }
+}
+
+class UseDefaultDefenseItem(invadeEarth: InvadeEarth) : JCheckBoxMenuItem() {
+    init {
+        isSelected = true
+        accelerator = KeyStroke.getKeyStroke(KeyEvent.VK_F6, InputEvent.CTRL_MASK)
+        text = "Use Default Defense Force"
+    }
+}
+class UseDefaultBattleLossesItem(invadeEarth: InvadeEarth) : JCheckBoxMenuItem() {
+    init {
+        accelerator = KeyStroke.getKeyStroke(KeyEvent.VK_F11, InputEvent.CTRL_MASK)
+        isSelected = true
+        text = "Use Default Battle Losses"
     }
 }
