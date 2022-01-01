@@ -23,6 +23,7 @@ import org.invade.gameserver.Client
 import kotlin.jvm.Synchronized
 import org.invade.resources.ResourceAnchor
 import org.jdom.Document
+import org2.invade.gameserver.ClientHandler
 import java.awt.*
 import java.awt.event.*
 import kotlin.jvm.JvmStatic
@@ -37,7 +38,7 @@ import org2.invade.model.TurnMode
  *
  * @author  jcrosm
  */
-class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasClient, HasGameThread, GameLoader,
+class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2.invade.gameserver.HasClient, HasGameThread, GameLoader,
     PrivateChatDialogListener, ConnectionListener {
     private var gameThread: GameThread? = null
     private val networkMessageThread: BackgroundEventThread
@@ -46,7 +47,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
     private val fileChooser = JFileChooser()
     private val playersDialog = PlayersDialog(this)
     private var originalBoardState: Document? = null
-    private var client: Client? = null
+    private var client: ClientHandler = ClientHandler()
     private var pauseAgents = false
     private var agentTimer: Timer? = null
     private val connectedPlayerTimer: Timer
@@ -2001,7 +2002,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
                 } catch (ex: NotConnectedException) {
                     ex.printStackTrace()
                 } finally {
-                    client = null
+//                    client = null
                     updateConnectedPlayerListBox()
                 }
             } else {
@@ -2011,14 +2012,14 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, HasC
         return true
     }
 
-    override fun getClient(): Client? {
+    override fun getClient(): ClientHandler {
         return client
     }
 
-    override fun setClient(client: Client) {
-        this.client = client
+    override fun setClient(client: ClientHandler) {
+//        this.client = client
         messagePrefixField.text = client!!.name
-        client!!.setMessageListener(this)
+//        client!!.setMessageListener(this)
     }
 
     val isConnected: Boolean

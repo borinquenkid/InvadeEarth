@@ -7,6 +7,7 @@
 package org.invade;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import javax.swing.JOptionPane;
 import org.invade.gameserver.Client;
 
@@ -15,6 +16,10 @@ import org.invade.gameserver.Client;
  * @author  jcrosm
  */
 public class ConnectPanel extends javax.swing.JPanel {
+
+
+
+    private String hostname = "localhost";
     
     private HasClient clientHolder;
     private ConnectionListener connectionListener;
@@ -22,8 +27,8 @@ public class ConnectPanel extends javax.swing.JPanel {
     
     /** Creates new form ConnectPanel */
     public ConnectPanel() {
+
         initComponents();
-        portField.setText(Integer.toString(InvadeEarthServer.DEFAULT_PORT));
     }
     
     public ServerListDialog getServerListDialog() {
@@ -89,7 +94,7 @@ public class ConnectPanel extends javax.swing.JPanel {
 
         setLayout(new java.awt.BorderLayout());
 
-        hostField.setText("localhost");
+        hostField.setText(hostname);
         hostField.setMinimumSize(new java.awt.Dimension(128, 19));
         hostField.setPreferredSize(new java.awt.Dimension(128, 19));
         hostField.addActionListener(new java.awt.event.ActionListener() {

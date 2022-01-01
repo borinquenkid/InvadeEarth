@@ -33,7 +33,7 @@ class PlayersDialog(parent: Frame?) : JDialog(parent), ConnectionListener {
     private var model: DefaultListModel<Player>? = null
     private var board: Board? = null
     private var requiredNumber = 0
-    private var clientHolder: HasClient? = null
+    private var clientHolder: org2.invade.gameserver.HasClient? = null
     private val basicTitle: String
 
     /* These are not used by PlayersDialog, but they will be needed to
@@ -47,7 +47,7 @@ class PlayersDialog(parent: Frame?) : JDialog(parent), ConnectionListener {
     private var connectionListener: ConnectionListener? = null
     private var result: Color? = null
     fun showDialog(
-        board: Board?, clientHolder: HasClient?,
+        board: Board?, clientHolder: org2.invade.gameserver.HasClient?,
         gameLoader: GameLoader?, newGame: Boolean, replay: Boolean,
         customizeRules: Boolean, document: Document?, connectionListener: ConnectionListener?
     ) {
