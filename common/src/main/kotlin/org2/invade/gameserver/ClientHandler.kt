@@ -3,61 +3,42 @@
  *
  * Created on April 3, 2007, 12:53 PM
  */
+package org2.invade.gameserver
 
-package org2.invade.gameserver;
-
-import com.retrogui.dualrpc.client.AbstractClientRpcHandler;
-import com.retrogui.dualrpc.client.DualRpcClient;
-import com.retrogui.dualrpc.client.NotConnectedException;
-import com.retrogui.dualrpc.common.CallException;
-import org.apache.log4j.PropertyConfigurator;
-import org.invade.InvadeEarthServer;
-import org.invade.NetworkMessageListener;
-import org.invade.gameserver.Client;
-import org.invade.gameserver.Common;
-
-import java.io.IOException;
-import java.net.InetAddress;
-import java.net.UnknownHostException;
-import java.security.GeneralSecurityException;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Properties;
+import com.retrogui.dualrpc.client.AbstractClientRpcHandler
+import org.invade.NetworkMessageListener
+import com.retrogui.dualrpc.client.DualRpcClient
+import org.invade.gameserver.Common
+import com.retrogui.dualrpc.common.CallException
+import java.security.GeneralSecurityException
+import java.io.IOException
+import org.apache.log4j.PropertyConfigurator
+import com.retrogui.dualrpc.client.NotConnectedException
+import org.invade.InvadeEarthServer
+import java.net.InetAddress
+import java.lang.Exception
+import java.net.UnknownHostException
+import java.util.*
 
 /**
  * @author Jonathan Crosmer
  */
-public class ClientHandler extends AbstractClientRpcHandler {
-
-
-    private NetworkMessageListener listener;
-
+class ClientHandler : AbstractClientRpcHandler() {
+    var listener: NetworkMessageListener? = null
 
     // Keep track of our last processed timestamp in a synchronized variable.
-    private int lastTimestamp = 0;
-    private DualRpcClient rpcClient;
-
-
-    public NetworkMessageListener getListener() {
-        return listener;
+    @get:Synchronized
+    var lastTimestamp = 0
+        private set
+    private var rpcClient: DualRpcClient? = null
+    @Synchronized
+    private fun incrementLastTimestamp() {
+        lastTimestamp++
     }
 
-    public void setListener(NetworkMessageListener listener) {
-        this.listener = listener;
-    }
-
-
-    public synchronized int getLastTimestamp() {
-        return lastTimestamp;
-    }
-
-    private synchronized void incrementLastTimestamp() {
-        lastTimestamp++;
-    }
-
-    private synchronized void setLastTimeStamp(int lastTimestamp) {
-        this.lastTimestamp = lastTimestamp;
+    @Synchronized
+    private fun setLastTimeStamp(lastTimestamp: Int) {
+        this.lastTimestamp = lastTimestamp
     }
 
     /* Called from the server to indicate that a game message (move or
@@ -69,15 +50,15 @@ public class ClientHandler extends AbstractClientRpcHandler {
      * If the message list timestamp is <= our last timestamp, we can
      * ignore the message.
      */
-    public synchronized void receiveMessage(String string, Integer ts) {
-        int timestamp = ts;  //unbox
-        if (timestamp == 0) {
-            process(string);
-        } else if (timestamp == getLastTimestamp() + 1) {
-            incrementLastTimestamp();
-            process(string);
-        } else if (timestamp > getLastTimestamp() + 1) {
-            update();
+    @Synchronized
+    fun receiveMessage(string: String, ts: Int) {
+        if (ts == 0) {
+            process(string)
+        } else if (ts == lastTimestamp + 1) {
+            incrementLastTimestamp()
+            process(string)
+        } else if (ts > lastTimestamp + 1) {
+            update()
         } else {
             // else ignore, we've already processed it
         }
@@ -90,139 +71,148 @@ public class ClientHandler extends AbstractClientRpcHandler {
      * one, we should process all of the messages and update our timestamp---
      * this may include a new game message.
      */
-    public synchronized void receiveMessageList(List<String> strings, Integer ts) {
-        int timestamp = ts;  //unbox
-        if (timestamp > getLastTimestamp()) {
-            setLastTimeStamp(timestamp - 1);
+    @Synchronized
+    fun receiveMessageList(strings: List<String>, ts: Int) {
+        if (ts > lastTimestamp) {
+            setLastTimeStamp(ts - 1)
         }
-        for (int i = 0; i < strings.size(); ++i) {
-            String string = strings.get(i);
-            receiveMessage(string, timestamp + i);
+        for (i in strings.indices) {
+            val string = strings[i]
+            receiveMessage(string, ts + i)
         }
     }
 
-    public synchronized void update() {
+    @Synchronized
+    fun update() {
         try {
-            rpcClient.callAsync(Common.SERVER_HANDLER_CLASS_NAME, "getDataSince", getLastTimestamp());
-        } catch (CallException ex) {
-            ex.printStackTrace();
+            rpcClient!!.callAsync(Common.SERVER_HANDLER_CLASS_NAME, "getDataSince", lastTimestamp)
+        } catch (ex: CallException) {
+            ex.printStackTrace()
         }
     }
 
-    private void process(String string) {
+    private fun process(string: String) {
         if (listener != null) {
-            listener.receiveNetworkMessage(string);
+            listener!!.receiveNetworkMessage(string)
         }
     }
 
-    private String host;
-    private int port =  InvadeEarthServer.DEFAULT_PORT;
-
-    private String name = "Client";
-    private long connectionID = 0L;
+    private var host: String = ""
 
 
-    public void connect(String host, int port, String name)
-            throws UnknownHostException, GeneralSecurityException, IOException, CallException {
+    var port = InvadeEarthServer.DEFAULT_PORT
+        private set
+    private var name = "Client"
+    var connectionID = 0L
+        private set
 
-        configureLog4j();
+    @Throws(UnknownHostException::class, GeneralSecurityException::class, IOException::class, CallException::class)
+    fun connect(host: String, port: Int, name: String) {
+        configureLog4j()
 
         // Create a DualRpcClient client object
-        rpcClient = new DualRpcClient(host, port);
-        rpcClient.registerClientSideHandler(this);
-
-        rpcClient.connect();
-        setName(name);
-
-        connectionID = (Long) rpcClient.call(Common.SERVER_HANDLER_CLASS_NAME,
-                "getConnectionID");
-
-        update();
-        this.port = port;
-        this.host = host;
-        this.name = name;
-
+        rpcClient = DualRpcClient(host, port)
+        rpcClient!!.registerClientSideHandler(this)
+        rpcClient!!.connect()
+        setName(name)
+        connectionID = rpcClient!!.call(
+            Common.SERVER_HANDLER_CLASS_NAME,
+            "getConnectionID"
+        ) as Long
+        update()
+        this.port = port
+        this.host = host
+        this.name = name
     }
 
-    public void configureLog4j() {
+    fun configureLog4j() {
         // configure log4j. In production you should use a configuration file
-        Properties props = new Properties();
+        val props = Properties()
 
         // define which level and appenders to use
-        props.setProperty("log4j.rootLogger", "ERROR, stdout");
+        props.setProperty("log4j.rootLogger", "ERROR, stdout")
 
         // stdout appender, with ISO 8601 date format
-        props.setProperty("log4j.appender.stdout",
-                "org.apache.log4j.ConsoleAppender");
-        props.setProperty("log4j.appender.stdout.layout",
-                "org.apache.log4j.PatternLayout");
-        props.setProperty("log4j.appender.stdout.layout.ConversionPattern",
-                "%d [%t] %-5p %c - %m%n");
-
-        PropertyConfigurator.configure(props);
+        props.setProperty(
+            "log4j.appender.stdout",
+            "org.apache.log4j.ConsoleAppender"
+        )
+        props.setProperty(
+            "log4j.appender.stdout.layout",
+            "org.apache.log4j.PatternLayout"
+        )
+        props.setProperty(
+            "log4j.appender.stdout.layout.ConversionPattern",
+            "%d [%t] %-5p %c - %m%n"
+        )
+        PropertyConfigurator.configure(props)
     }
 
-    public void disconnect() throws NotConnectedException {
-        this.connectionID = 0;
-        rpcClient.disconnect();
-
+    @Throws(NotConnectedException::class)
+    fun disconnect() {
+        connectionID = 0
+        rpcClient!!.disconnect()
     }
 
-    public String getHost() {
-        if (host == null) {
-            try {
-                host = InetAddress.getLocalHost().getHostAddress();
-            } catch (Exception e) {
-                host = "localhost";
+    fun getHost(): String {
+        if (host.isBlank()) {
+            host = try {
+                InetAddress.getLocalHost().hostAddress
+            } catch (e: Exception) {
+                "localhost"
             }
         }
-        return host;
+        return host
     }
 
-    public int getPort() {
-        return port;
+    @Throws(CallException::class)
+    fun setName(name: String) {
+        this.name = name
+        rpcClient!!.callAsync(
+            Common.SERVER_HANDLER_CLASS_NAME,
+            "setName", name
+        )
     }
 
-    public void setName(String name) throws CallException {
-        this.name = name;
-        rpcClient.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
-                "setName", name);
+    fun getName(): String {
+        return name
     }
 
-    public String getName() {
-        return name;
+    @Throws(CallException::class)
+    fun sendAsynchronizedMessage(message: String?) {
+        rpcClient!!.callAsync(
+            Common.SERVER_HANDLER_CLASS_NAME,
+            "sendAsynchronizedMessage", message
+        )
     }
 
-    public void sendAsynchronizedMessage(String message) throws CallException {
-        rpcClient.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
-                "sendAsynchronizedMessage", message);
+    @Throws(CallException::class)
+    fun sendMove(message: String?) {
+        rpcClient!!.callAsync(
+            Common.SERVER_HANDLER_CLASS_NAME,
+            "sendMove", message, lastTimestamp
+        )
     }
 
-    public void sendMove(String message) throws CallException {
-        rpcClient.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
-                "sendMove", message, getLastTimestamp());
+    @Throws(CallException::class)
+    fun sendNewGame(message: String?) {
+        rpcClient!!.callAsync(
+            Common.SERVER_HANDLER_CLASS_NAME,
+            "sendNewGame", message, lastTimestamp
+        )
     }
 
-    public void sendNewGame(String message) throws CallException {
-        rpcClient.callAsync(Common.SERVER_HANDLER_CLASS_NAME,
-                "sendNewGame", message, getLastTimestamp());
+    @get:Throws(CallException::class)
+    val allConnected: Map<Long, String>
+        get() = rpcClient!!.call(
+            Common.SERVER_HANDLER_CLASS_NAME,
+            "getAllConnected"
+        ) as Map<Long, String>
+
+    fun setMessageListener(listener: NetworkMessageListener?) {
+        this.listener = listener
     }
 
-    public Map<Long, String> getAllConnected() throws CallException {
-        return (Map<Long, String>) rpcClient.call(Common.SERVER_HANDLER_CLASS_NAME,
-                "getAllConnected");
-    }
-
-    public long getConnectionID() {
-        return connectionID;
-    }
-
-    public void setMessageListener(NetworkMessageListener listener) {
-        this.setListener(listener);
-    }
-
-    public boolean isConnected() {
-        return connectionID > 0;
-    }
-
+    val isConnected: Boolean
+        get() = connectionID > 0
 }

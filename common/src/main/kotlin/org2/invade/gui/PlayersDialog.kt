@@ -28,12 +28,12 @@ import javax.swing.*
  *
  * @author  Jonathan Crosmer
  */
-class PlayersDialog(parent: Frame?) : JDialog(parent), ConnectionListener {
+class PlayersDialog(parent: Frame?,clientHolder : org2.invade.gameserver.HasClient) : JDialog(parent), ConnectionListener {
     private val fileChooser = JFileChooser()
     private var model: DefaultListModel<Player>? = null
     private var board: Board? = null
     private var requiredNumber = 0
-    private var clientHolder: org2.invade.gameserver.HasClient? = null
+    private var clientHolder: org2.invade.gameserver.HasClient
     private val basicTitle: String
 
     /* These are not used by PlayersDialog, but they will be needed to
@@ -47,7 +47,7 @@ class PlayersDialog(parent: Frame?) : JDialog(parent), ConnectionListener {
     private var connectionListener: ConnectionListener? = null
     private var result: Color? = null
     fun showDialog(
-        board: Board?, clientHolder: org2.invade.gameserver.HasClient?,
+        board: Board?, clientHolder: org2.invade.gameserver.HasClient,
         gameLoader: GameLoader?, newGame: Boolean, replay: Boolean,
         customizeRules: Boolean, document: Document?, connectionListener: ConnectionListener?
     ) {
@@ -59,7 +59,8 @@ class PlayersDialog(parent: Frame?) : JDialog(parent), ConnectionListener {
         this.board = board
         this.clientHolder = clientHolder
         this.connectionListener = connectionListener
-        connectPanel!!.clientHolder = clientHolder
+        connectPanel.setClientHolder(clientHolder)
+
         connectPanel!!.connectionListener = this
         requiredNumber = board?.players?.size ?: 0
         title = if (requiredNumber > 0) {
@@ -107,11 +108,11 @@ class PlayersDialog(parent: Frame?) : JDialog(parent), ConnectionListener {
 
     fun updateAgentBox() {
         agentBox!!.removeAllItems()
-        if (clientHolder!!.client != null
-            && clientHolder!!.client.isConnected
+        if (clientHolder.getClient() != null
+            && clientHolder.getClient().isConnected
         ) {
             try {
-                val map = clientHolder!!.client.allConnected
+                val map = clientHolder.getClient().allConnected
                 for ((key, value) in map) {
                     agentBox!!.addItem(NetworkPlayerItem(key, value))
                 }
@@ -168,13 +169,13 @@ class PlayersDialog(parent: Frame?) : JDialog(parent), ConnectionListener {
     }
 
     fun bindUnassignedPlayersToLocalAgents() {
-        if (clientHolder!!.client != null
-            && clientHolder!!.client.isConnected
+        if (clientHolder.getClient() != null
+            && clientHolder.getClient().isConnected
         ) {
             for (i in 0 until playersList!!.model.size) {
                 val player = playersList!!.model.getElementAt(i) as Player
                 if (player.sessionID == 0L) {
-                    player.sessionID = clientHolder!!.client.connectionID
+                    player.sessionID = clientHolder.getClient().connectionID
                 }
             }
         }
@@ -548,7 +549,7 @@ class PlayersDialog(parent: Frame?) : JDialog(parent), ConnectionListener {
     private val cancelButton: JButton = JButton()
     private val closePanel: JPanel = JPanel()
     private val colorButton: JButton = JButton()
-    private val connectPanel: ConnectPanel = ConnectPanel()
+    private val connectPanel: ConnectPanel = ConnectPanel(clientHolder)
     private val customizeAgentButton: JButton = JButton()
     private val jButton1: JButton = JButton()
     private val jPanel1: JPanel = JPanel()
@@ -570,6 +571,7 @@ class PlayersDialog(parent: Frame?) : JDialog(parent), ConnectionListener {
     /** Creates new form PlayersDialog  */
     init {
         initComponents()
+        this.clientHolder = clientHolder
         basicTitle = title
     }
 }

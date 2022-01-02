@@ -19,7 +19,6 @@ import java.lang.InterruptedException
 import java.lang.reflect.InvocationTargetException
 import com.retrogui.dualrpc.client.NotConnectedException
 import org.invade.*
-import org.invade.gameserver.Client
 import kotlin.jvm.Synchronized
 import org.invade.resources.ResourceAnchor
 import org.jdom.Document
@@ -40,14 +39,14 @@ import org2.invade.model.TurnMode
  */
 class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2.invade.gameserver.HasClient, HasGameThread, GameLoader,
     PrivateChatDialogListener, ConnectionListener {
+    private var clientHandler: ClientHandler = ClientHandler()
     private var gameThread: GameThread? = null
     private val networkMessageThread: BackgroundEventThread
     private var selectedTerritory: Territory? = null
     private var selectedTerritory2: Territory? = null
     private val fileChooser = JFileChooser()
-    private val playersDialog = PlayersDialog(this)
+    private val playersDialog = org2.invade.gui.PlayersDialog(this, this)
     private var originalBoardState: Document? = null
-    private var client: ClientHandler = ClientHandler()
     private var pauseAgents = false
     private var agentTimer: Timer? = null
     private val connectedPlayerTimer: Timer
@@ -694,8 +693,8 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2
                     + messageTextField.text)
             messageTextField.text = ""
             try {
-                client!!.name = messagePrefixField.text
-                client!!.sendAsynchronizedMessage(XMLHandler.toString(XMLHandler.createMessageDocument(message)))
+                clientHandler.setName(messagePrefixField.text)
+                clientHandler.sendAsynchronizedMessage(XMLHandler.toString(XMLHandler.createMessageDocument(message)))
             } catch (ex: CallException) {
                 ex.printStackTrace()
             }
@@ -1479,7 +1478,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2
                                     XMLHandler.createMoveListDocument(board, listOf(response))
                                 )
                                 try {
-                                    client!!.sendMove(move)
+                                    clientHandler.sendMove(move)
                                 } catch (ex: CallException) {
                                     ex.printStackTrace()
                                 }
@@ -1598,7 +1597,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2
                 override fun run() {
                     val playerList: MutableList<String> = ArrayList()
                     try {
-                        val connected = client!!.allConnected
+                        val connected = clientHandler.allConnected
                         for (name in connected.values) {
                             playerList.add(name)
                         }
@@ -1811,7 +1810,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2
             clearGame()
             networkMessageThread.invokeLater {
                 try {
-                    client!!.sendNewGame(message)
+                    clientHandler.sendNewGame(message)
                 } catch (ex: CallException) {
                     ex.printStackTrace()
                 }
@@ -1855,7 +1854,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2
                 tempdiag.isVisible = true
             }
         }
-        if (noexists && client!!.name == listvalue == false) {
+        if (noexists && clientHandler.getName() == listvalue == false) {
             //here, open up a dialog to handle the private chat
             val diag = PrivateChatDialog(this, false)
             diag.name = listvalue
@@ -1872,10 +1871,10 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2
             //part 1 is sender, part 2 is recipient, part 3 is message
             val parts = message.split("```".toRegex()).toTypedArray()
             var diagname = ""
-            if (client!!.name == parts[0]) {
+            if (clientHandler.getName() == parts[0]) {
                 //this means that we are the sender, so send it to diagname of parts[1]
                 diagname = parts[1]
-            } else if (client!!.name == parts[1]) {
+            } else if (clientHandler.getName() == parts[1]) {
                 //this means that we are the recipient, so send it to diagname of parts[0]
                 diagname = parts[0]
             }
@@ -1924,9 +1923,9 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2
         var message = message
         if (isConnected) {
             //prepend the sender here
-            message = client!!.name + message
+            message = clientHandler.getName() + message
             try {
-                client!!.sendAsynchronizedMessage(XMLHandler.toString(XMLHandler.createMessageDocument(message)))
+                clientHandler.sendAsynchronizedMessage(XMLHandler.toString(XMLHandler.createMessageDocument(message)))
             } catch (ex: CallException) {
                 ex.printStackTrace()
             }
@@ -1951,7 +1950,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2
                                     originalBoardState = document.clone() as Document
                                     XMLHandler.parseGameDocument(
                                         document, board, this@InvadeEarth,
-                                        client!!.connectionID
+                                        clientHandler.connectionID
                                     )
                                     isAgentMovePlaced = false
                                     isNetworkMovePlaced = false
@@ -1992,13 +1991,13 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2
         if (isConnected) {
             if (JOptionPane.showConfirmDialog(
                     this, "Disconnect from " +
-                            client!!.host + "?", "Connection",
+                            clientHandler.getHost() + "?", "Connection",
                     JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE
                 )
                 == JOptionPane.YES_OPTION
             ) {
                 try {
-                    client!!.disconnect()
+                    clientHandler.disconnect()
                 } catch (ex: NotConnectedException) {
                     ex.printStackTrace()
                 } finally {
@@ -2013,17 +2012,17 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2
     }
 
     override fun getClient(): ClientHandler {
-        return client
+        return clientHandler
     }
 
     override fun setClient(client: ClientHandler) {
 //        this.client = client
-        messagePrefixField.text = client!!.name
-//        client!!.setMessageListener(this)
+        messagePrefixField.text = client.getName()
+//        client.setMessageListener(this)
     }
 
     val isConnected: Boolean
-        get() = client != null && client!!.isConnected
+        get() = clientHandler != null && clientHandler.isConnected
 
     fun killGameThread() {
         if (gameThread != null && gameThread!!.isAlive) {
@@ -2100,7 +2099,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2
         ) {
             if (isConnected) {
                 try {
-                    client!!.disconnect()
+                    clientHandler.disconnect()
                 } catch (ex: NotConnectedException) {
                     ex.printStackTrace()
                 }
