@@ -37,9 +37,9 @@ import org2.invade.model.TurnMode
  *
  * @author  jcrosm
  */
-class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2.invade.gameserver.HasClient, HasGameThread, GameLoader,
+class InvadeEarth(private var clientHandler: ClientHandler) : JFrame(), BoardMessageListener, NetworkMessageListener, org2.invade.gameserver.HasClient, HasGameThread, GameLoader,
     PrivateChatDialogListener, ConnectionListener {
-    private var clientHandler: ClientHandler = ClientHandler()
+//    private var clientHandler: ClientHandler = ClientHandler()
     private var gameThread: GameThread? = null
     private val networkMessageThread: BackgroundEventThread
     private var selectedTerritory: Territory? = null
@@ -75,6 +75,8 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2
      */
     // <editor-fold defaultstate="collapsed" desc=" Generated Code ">//GEN-BEGIN:initComponents
     private fun initComponents() {
+        clientHandler.setMessageListener(this)
+
         var gridBagConstraints: GridBagConstraints
         contentPane.layout = BoxLayout(contentPane, BoxLayout.X_AXIS)
         defaultCloseOperation = DO_NOTHING_ON_CLOSE
@@ -129,6 +131,7 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2
         })
         messagePrefixField.minimumSize = Dimension(96, 23)
         messagePrefixField.preferredSize = Dimension(96, 23)
+        messagePrefixField.text = this.clientHandler.getName()
         messagePrefixField.addActionListener { evt -> messagePrefixFieldActionPerformed(evt) }
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
@@ -2011,14 +2014,12 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2
         return true
     }
 
-    override fun getClient(): ClientHandler {
+    override fun getClientHandler(): ClientHandler {
         return clientHandler
     }
 
-    override fun setClient(client: ClientHandler) {
-//        this.client = client
-        messagePrefixField.text = client.getName()
-//        client.setMessageListener(this)
+    override fun setName(name: String) {
+        messagePrefixField.text = name
     }
 
     val isConnected: Boolean
@@ -2184,7 +2185,9 @@ class InvadeEarth : JFrame(), BoardMessageListener, NetworkMessageListener, org2
                 // If we did not load system look and feel, ignore error and continue
             } catch (e: Exception) {
             }
-            EventQueue.invokeLater { InvadeEarth().isVisible = true }
+            EventQueue.invokeLater {
+                InvadeEarth(ClientHandler()).isVisible = true
+            }
         }
     }
 }

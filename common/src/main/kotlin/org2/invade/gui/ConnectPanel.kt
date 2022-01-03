@@ -48,21 +48,24 @@ class ConnectPanel(clientHolder: HasClient) : JPanel() {
         if (serverListDialog != null) {
             serverListDialog!!.isVisible = false
         }
-        hostField!!.text = host
-        portField!!.text = port
-        connectButton!!.doClick()
+        hostField.text = host
+        portField.text = port
+        connectButton.doClick()
     }
 
     fun getClientHolder(): HasClient? {
         return clientHolder
     }
 
-    fun setClientHolder(clientHolder: HasClient) {
-        this.clientHolder = clientHolder
-            hostField!!.text = clientHolder.getClient().getHost()
-            portField!!.text = Integer.toString(clientHolder.getClient().port)
-            nameField!!.text = clientHolder.getClient().getName()
-    }
+    /**
+     * Probably not needed!!
+     */
+//    fun setClientHolder(clientHolder: HasClient) {
+//        this.clientHolder = clientHolder
+//            hostField.text = clientHolder.getClientHandler().getHost()
+//            portField.text = Integer.toString(clientHolder.getClientHandler().port)
+//            nameField!!.text = clientHolder.getClientHandler().getName()
+//    }
 
     /**
      * This method is called from within the constructor to
@@ -82,18 +85,22 @@ class ConnectPanel(clientHolder: HasClient) : JPanel() {
         nameLabel = JLabel()
         serverListButton = JButton()
         layout = BorderLayout()
-        hostField!!.text = clientHolder.getClient().getHost()
-        hostField!!.minimumSize = Dimension(128, 19)
-        hostField!!.preferredSize = Dimension(128, 19)
-        hostField!!.addActionListener { evt -> hostFieldActionPerformed(evt) }
-        portField!!.minimumSize = Dimension(48, 19)
-        portField!!.preferredSize = Dimension(48, 19)
-        portField!!.addActionListener { evt -> portFieldActionPerformed(evt) }
-        connectButton!!.text = "Connect"
-        connectButton!!.addActionListener { evt -> connectButtonActionPerformed(evt) }
-        hostLabel!!.text = "Host name or IP address"
-        portLabel!!.text = "Port"
-        nameField!!.text = "Anonymous"
+        hostField.text = clientHolder.getClientHandler().getHost()
+
+        hostField.text = clientHolder.getClientHandler().getHost()
+        hostField.minimumSize = Dimension(128, 19)
+        hostField.preferredSize = Dimension(128, 19)
+        hostField.addActionListener { evt -> hostFieldActionPerformed(evt) }
+
+        portField.text = Integer.toString(clientHolder.getClientHandler().port)
+
+        portField.minimumSize = Dimension(48, 19)
+        portField.preferredSize = Dimension(48, 19)
+        portField.addActionListener { evt -> portFieldActionPerformed(evt) }
+        connectButton.text = "Connect"
+        connectButton.addActionListener { evt -> connectButtonActionPerformed(evt) }
+
+        nameField!!.text = clientHolder.getClientHandler().getName()
         nameField!!.minimumSize = Dimension(96, 19)
         nameField!!.preferredSize = Dimension(96, 19)
         nameField!!.addActionListener { evt -> nameFieldActionPerformed(evt) }
@@ -199,28 +206,32 @@ class ConnectPanel(clientHolder: HasClient) : JPanel() {
     } //GEN-LAST:event_serverListButtonActionPerformed
 
     private fun nameFieldActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_nameFieldActionPerformed
-        connectButton!!.doClick()
+        connectButton.doClick()
     } //GEN-LAST:event_nameFieldActionPerformed
 
     private fun portFieldActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_portFieldActionPerformed
-        connectButton!!.doClick()
+        connectButton.doClick()
     } //GEN-LAST:event_portFieldActionPerformed
 
     private fun hostFieldActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_hostFieldActionPerformed
-        connectButton!!.doClick()
+        connectButton.doClick()
     } //GEN-LAST:event_hostFieldActionPerformed
 
     private fun connectButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_connectButtonActionPerformed
-        if (!clientHolder!!.confirmDisconnect()) {
+        if (!clientHolder.confirmDisconnect()) {
             return
         }
         try {
-            val portNumber = portField!!.text.toInt()
+            val portNumber = portField.text.toInt()
             object : Thread("ConnectThread") {
                 override fun run() {
-                    connectButton!!.isEnabled = false
+                    connectButton.isEnabled = false
                     try {
-                        clientHolder!!.getClient().connect(hostField!!.text, portNumber, nameField!!.text)
+
+                        clientHolder.getClientHandler().connect(hostField.text, portNumber, nameField!!.text)
+                        clientHolder.getClientHandler().setName(nameField!!.text)
+                        //We don't delegate to clientHolder because the remote call can fail
+                        clientHolder.setName(nameField!!.text)
                         if (connectionListener != null) {
                             if (serverListDialog != null) {
                                 serverListDialog!!.isVisible = false
@@ -234,7 +245,7 @@ class ConnectPanel(clientHolder: HasClient) : JPanel() {
                             JOptionPane.ERROR_MESSAGE
                         )
                     }
-                    connectButton!!.isEnabled = true
+                    connectButton.isEnabled = true
                 }
             }.start()
         } catch (ex: NumberFormatException) {
@@ -245,16 +256,15 @@ class ConnectPanel(clientHolder: HasClient) : JPanel() {
         }
     } //GEN-LAST:event_connectButtonActionPerformed
 
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private var connectButton: JButton? = null
-    private var hostField: JTextField? = null
-    private var hostLabel: JLabel? = null
-    private var nameField: JTextField? = null
-    private var nameLabel: JLabel? = null
-    private var networkPanel: JPanel? = null
-    private var portField: JTextField? = null
-    private var portLabel: JLabel? = null
-    private var serverListButton: JButton? = null // End of variables declaration//GEN-END:variables
+    private var connectButton: JButton = JButton()
+    private var hostField: JTextField = JTextField()
+    private var hostLabel: JLabel = JLabel()
+    private var nameField: JTextField= JTextField()
+    private var nameLabel: JLabel= JLabel()
+    private var networkPanel: JPanel = JPanel()
+    private var portField: JTextField= JTextField()
+    private var portLabel: JLabel= JLabel()
+    private var serverListButton: JButton=JButton()
 
     /**
      * Creates new form ConnectPanel
@@ -262,6 +272,6 @@ class ConnectPanel(clientHolder: HasClient) : JPanel() {
     init {
         this.clientHolder = clientHolder
         initComponents()
-        portField!!.text = Integer.toString(InvadeEarthServer.DEFAULT_PORT)
+        portField.text = Integer.toString(InvadeEarthServer.DEFAULT_PORT)
     }
 }

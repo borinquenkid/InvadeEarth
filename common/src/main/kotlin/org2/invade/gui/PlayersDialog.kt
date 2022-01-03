@@ -59,7 +59,7 @@ class PlayersDialog(parent: Frame?,clientHolder : org2.invade.gameserver.HasClie
         this.board = board
         this.clientHolder = clientHolder
         this.connectionListener = connectionListener
-        connectPanel.setClientHolder(clientHolder)
+//        connectPanel.setClientHolder(clientHolder)
 
         connectPanel!!.connectionListener = this
         requiredNumber = board?.players?.size ?: 0
@@ -108,11 +108,11 @@ class PlayersDialog(parent: Frame?,clientHolder : org2.invade.gameserver.HasClie
 
     fun updateAgentBox() {
         agentBox!!.removeAllItems()
-        if (clientHolder.getClient() != null
-            && clientHolder.getClient().isConnected
+        if (clientHolder.getClientHandler() != null
+            && clientHolder.getClientHandler().isConnected
         ) {
             try {
-                val map = clientHolder.getClient().allConnected
+                val map = clientHolder.getClientHandler().allConnected
                 for ((key, value) in map) {
                     agentBox!!.addItem(NetworkPlayerItem(key, value))
                 }
@@ -169,13 +169,13 @@ class PlayersDialog(parent: Frame?,clientHolder : org2.invade.gameserver.HasClie
     }
 
     fun bindUnassignedPlayersToLocalAgents() {
-        if (clientHolder.getClient() != null
-            && clientHolder.getClient().isConnected
+        if (clientHolder.getClientHandler() != null
+            && clientHolder.getClientHandler().isConnected
         ) {
             for (i in 0 until playersList!!.model.size) {
                 val player = playersList!!.model.getElementAt(i) as Player
                 if (player.sessionID == 0L) {
-                    player.sessionID = clientHolder.getClient().connectionID
+                    player.sessionID = clientHolder.getClientHandler().connectionID
                 }
             }
         }

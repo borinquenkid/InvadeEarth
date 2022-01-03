@@ -33,7 +33,6 @@ class ConnectDialog(parent: Frame, clientHolder: HasClient, connectionListener: 
     /** Creates new form ConnectDialog  */
     init {
         connectPanel = ConnectPanel(clientHolder)
-        connectPanel!!.setClientHolder(clientHolder)
         defaultCloseOperation = DO_NOTHING_ON_CLOSE
         title = "Connect"
         addWindowListener(object : WindowAdapter() {

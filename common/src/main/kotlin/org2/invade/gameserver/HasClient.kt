@@ -8,6 +8,6 @@ package org2.invade.gameserver
 
 interface HasClient {
     fun confirmDisconnect(): Boolean
-    fun getClient(): ClientHandler
-    fun setClient(client: ClientHandler)
+    fun getClientHandler(): ClientHandler
+    fun setName(name:String)
 }
