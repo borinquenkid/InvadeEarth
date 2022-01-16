@@ -228,10 +228,12 @@ class ConnectPanel(clientHolder: HasClient) : JPanel() {
                     connectButton.isEnabled = false
                     try {
 
-                        clientHolder.getClientHandler().connect(hostField.text, portNumber, nameField!!.text)
-                        clientHolder.getClientHandler().setName(nameField!!.text)
+                        val clientHandler = clientHolder.getClientHandler()
+                        clientHandler.connect(hostField.text, portNumber, nameField!!.text)
+                        clientHandler.setName(nameField!!.text)
                         //We don't delegate to clientHolder because the remote call can fail
                         clientHolder.setName(nameField!!.text)
+
                         if (connectionListener != null) {
                             if (serverListDialog != null) {
                                 serverListDialog!!.isVisible = false

@@ -23,8 +23,7 @@ import java.util.*
 /**
  * @author Jonathan Crosmer
  */
-class ClientHandler : AbstractClientRpcHandler() {
-    var listener: NetworkMessageListener? = null
+class ClientHandler(private var listener: NetworkMessageListener) : AbstractClientRpcHandler() {
 
     // Keep track of our last processed timestamp in a synchronized variable.
     @get:Synchronized
@@ -209,9 +208,7 @@ class ClientHandler : AbstractClientRpcHandler() {
             "getAllConnected"
         ) as Map<Long, String>
 
-    fun setMessageListener(listener: NetworkMessageListener?) {
-        this.listener = listener
-    }
+
 
     val isConnected: Boolean
         get() = connectionID > 0

@@ -37,15 +37,15 @@ import org2.invade.model.TurnMode
  *
  * @author  jcrosm
  */
-class InvadeEarth(private var clientHandler: ClientHandler) : JFrame(), BoardMessageListener, NetworkMessageListener, org2.invade.gameserver.HasClient, HasGameThread, GameLoader,
+class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, org2.invade.gameserver.HasClient, HasGameThread, GameLoader,
     PrivateChatDialogListener, ConnectionListener {
-//    private var clientHandler: ClientHandler = ClientHandler()
+    private var clientHandler: ClientHandler = ClientHandler(this)
     private var gameThread: GameThread? = null
     private val networkMessageThread: BackgroundEventThread
     private var selectedTerritory: Territory? = null
     private var selectedTerritory2: Territory? = null
     private val fileChooser = JFileChooser()
-    private val playersDialog = org2.invade.gui.PlayersDialog(this, this)
+    private var playersDialog = PlayersDialog(this, this)
     private var originalBoardState: Document? = null
     private var pauseAgents = false
     private var agentTimer: Timer? = null
@@ -75,7 +75,7 @@ class InvadeEarth(private var clientHandler: ClientHandler) : JFrame(), BoardMes
      */
     // <editor-fold defaultstate="collapsed" desc=" Generated Code ">//GEN-BEGIN:initComponents
     private fun initComponents() {
-        clientHandler.setMessageListener(this)
+//        clientHandler.setMessageListener(this)
 
         var gridBagConstraints: GridBagConstraints
         contentPane.layout = BoxLayout(contentPane, BoxLayout.X_AXIS)
@@ -2186,7 +2186,7 @@ class InvadeEarth(private var clientHandler: ClientHandler) : JFrame(), BoardMes
             } catch (e: Exception) {
             }
             EventQueue.invokeLater {
-                InvadeEarth(ClientHandler()).isVisible = true
+                InvadeEarth().isVisible = true
             }
         }
     }
