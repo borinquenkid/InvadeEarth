@@ -28,12 +28,12 @@ import javax.swing.*
  *
  * @author  Jonathan Crosmer
  */
-class PlayersDialog(parent: Frame?,clientHolder : org2.invade.gameserver.HasClient) : JDialog(parent), ConnectionListener {
+class PlayersDialog(parent: Frame?,clientHolder : HasClient) : JDialog(parent), ConnectionListener {
     private val fileChooser = JFileChooser()
     private var model: DefaultListModel<Player>? = null
     private var board: Board? = null
     private var requiredNumber = 0
-    private var clientHolder: org2.invade.gameserver.HasClient
+    private var clientHolder: HasClient
     private val basicTitle: String
 
     /* These are not used by PlayersDialog, but they will be needed to
@@ -47,7 +47,7 @@ class PlayersDialog(parent: Frame?,clientHolder : org2.invade.gameserver.HasClie
     private var connectionListener: ConnectionListener? = null
     private var result: Color? = null
     fun showDialog(
-        board: Board?, clientHolder: org2.invade.gameserver.HasClient,
+        board: Board?, clientHolder: HasClient,
         gameLoader: GameLoader?, newGame: Boolean, replay: Boolean,
         customizeRules: Boolean, document: Document?, connectionListener: ConnectionListener?
     ) {
@@ -94,37 +94,37 @@ class PlayersDialog(parent: Frame?,clientHolder : org2.invade.gameserver.HasClie
             playerLabel!!.foreground = (playersList!!.selectedValue as Player).color
             moveUpButton!!.isEnabled = model!!.indexOf(playersList!!.selectedValue as Player) > 0
             moveDownButton!!.isEnabled = model!!.indexOf(playersList!!.selectedValue as Player) < model!!.size() - 1
-            agentBox!!.isEnabled = true
+            agentBox.isEnabled = true
             customizeAgentButton!!.isEnabled = (playersList!!.selectedValue as Player).agent.isAI
             selectAgentFor(playersList!!.selectedValue as Player)
         } else {
             moveUpButton!!.isEnabled = false
             moveDownButton!!.isEnabled = false
             removeButton!!.isEnabled = false
-            agentBox!!.setEnabled(false)
+            agentBox.setEnabled(false)
         }
         startButton!!.isEnabled = requiredNumber <= 0 || model!!.size() == requiredNumber
     }
 
     fun updateAgentBox() {
-        agentBox!!.removeAllItems()
+        agentBox.removeAllItems()
         if (clientHolder.getClientHandler() != null
             && clientHolder.getClientHandler().isConnected
         ) {
             try {
-                val map = clientHolder.getClientHandler().allConnected
+                val map = clientHolder.getClientHandler().getAllConnected()
                 for ((key, value) in map) {
-                    agentBox!!.addItem(NetworkPlayerItem(key, value))
+                    agentBox.addItem(NetworkPlayerItem(key, value))
                 }
             } catch (ex: CallException) {
                 ex.printStackTrace()
             }
         } else {
-            agentBox!!.addItem(LocalHumanAgent())
+            agentBox.addItem(LocalHumanAgent())
         }
         for (availableClass in IncludedResources.AGENTS) {
             try {
-                agentBox!!.addItem(availableClass.newInstance())
+                agentBox.addItem(availableClass.newInstance())
             } catch (e: InstantiationException) {
                 e.printStackTrace()
             } catch (e: IllegalAccessException) {
@@ -144,18 +144,18 @@ class PlayersDialog(parent: Frame?,clientHolder : org2.invade.gameserver.HasClie
         val id = player.sessionID
         var found = false
         var i = 0
-        while (i < agentBox!!.itemCount && !found) {
+        while (i < agentBox.itemCount && !found) {
             if ((agent is LocalHumanAgent
-                        && getSessionID(agentBox!!.getItemAt(i)) == id)
-                || agentBox!!.getItemAt(i).javaClass == agent.javaClass
+                        && getSessionID(agentBox.getItemAt(i)) == id)
+                || agentBox.getItemAt(i).javaClass == agent.javaClass
             ) {
-                agentBox!!.selectedIndex = i
+                agentBox.selectedIndex = i
                 found = true
             }
             ++i
         }
         if (!found) {
-            agentBox!!.selectedIndex = 0
+            agentBox.selectedIndex = 0
             player.sessionID = 0
             player.agent = LocalHumanAgent()
         }
@@ -273,10 +273,10 @@ class PlayersDialog(parent: Frame?,clientHolder : org2.invade.gameserver.HasClie
         gridBagConstraints.gridwidth = 2
         gridBagConstraints.insets = Insets(6, 8, 6, 6)
         playersPanel!!.add(playerLabel, gridBagConstraints)
-        agentBox!!.setMaximumSize(Dimension(27, 22))
-        agentBox!!.setMinimumSize(Dimension(27, 22))
-        agentBox!!.addItemListener(ItemListener { evt -> agentBoxItemStateChanged(evt) })
-        agentBox!!.addActionListener(ActionListener { evt -> agentBoxActionPerformed(evt) })
+        agentBox.setMaximumSize(Dimension(27, 22))
+        agentBox.setMinimumSize(Dimension(27, 22))
+        agentBox.addItemListener(ItemListener { evt -> agentBoxItemStateChanged(evt) })
+        agentBox.addActionListener(ActionListener { evt -> agentBoxActionPerformed(evt) })
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 4
@@ -419,7 +419,7 @@ class PlayersDialog(parent: Frame?,clientHolder : org2.invade.gameserver.HasClie
     private fun agentBoxItemStateChanged(evt: ItemEvent) { //GEN-FIRST:event_agentBoxItemStateChanged
         val index = playersList!!.selectedIndex
         if (playersList!!.selectedValue != null) {
-            val selected = agentBox!!.selectedItem
+            val selected = agentBox.selectedItem
             if (selected != null) {
                 if (selected is Agent) {
                     try {

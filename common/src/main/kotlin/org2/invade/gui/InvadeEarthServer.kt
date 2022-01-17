@@ -5,13 +5,13 @@
  */
 package org2.invade.gui
 
-import org.invade.AdvertiseHostDialog
+
 import org.invade.SoundDriver
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
 import java.awt.event.ActionListener
 import java.awt.event.ActionEvent
-import org.invade.gameserver.ServerHandler
+import org2.invade.gameserver.ServerHandler
 import java.lang.Thread
 import java.lang.Exception
 import java.lang.Runnable
@@ -26,7 +26,7 @@ import java.io.InputStreamReader
 import java.util.Locale
 import org.invade.ServerListHandler
 import com.retrogui.dualrpc.server.ServerNotRunningException
-import org.invade.gameserver.Server
+import org2.invade.gameserver.Server
 import org.jdesktop.layout.GroupLayout
 import org.jdesktop.layout.LayoutStyle
 import java.awt.*
@@ -192,7 +192,7 @@ class InvadeEarthServer : JFrame() {
     } // </editor-fold>//GEN-END:initComponents
 
     private fun blockNewGameCheckboxActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_blockNewGameCheckboxActionPerformed
-        ServerHandler.setBlockNewGameRequests(blockNewGameCheckbox!!.isSelected)
+        ServerHandler.isBlockNewGameRequests= blockNewGameCheckbox!!.isSelected
     } //GEN-LAST:event_blockNewGameCheckboxActionPerformed
 
     private fun formWindowClosing(evt: WindowEvent) { //GEN-FIRST:event_formWindowClosing

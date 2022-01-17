@@ -12,7 +12,6 @@ import java.awt.event.WindowEvent
 import java.awt.Dimension
 import org.invade.WindowCenteringUtility
 import org.jdesktop.layout.GroupLayout
-import org2.invade.gameserver.HasClient
 import java.awt.Frame
 
 /**

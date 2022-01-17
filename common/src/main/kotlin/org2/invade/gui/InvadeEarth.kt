@@ -37,7 +37,7 @@ import org2.invade.model.TurnMode
  *
  * @author  jcrosm
  */
-class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, org2.invade.gameserver.HasClient, HasGameThread, GameLoader,
+class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, HasClient, HasGameThread, GameLoader,
     PrivateChatDialogListener, ConnectionListener {
     private var clientHandler: ClientHandler = ClientHandler(this)
     private var gameThread: GameThread? = null
@@ -1600,7 +1600,7 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, or
                 override fun run() {
                     val playerList: MutableList<String> = ArrayList()
                     try {
-                        val connected = clientHandler.allConnected
+                        val connected: Map<Long, String> = clientHandler.getAllConnected()
                         for (name in connected.values) {
                             playerList.add(name)
                         }

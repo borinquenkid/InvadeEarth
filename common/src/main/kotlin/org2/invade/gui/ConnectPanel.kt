@@ -10,7 +10,6 @@ import org.invade.ConnectionListener
 import org.invade.InvadeEarthServer
 import org.jdesktop.layout.GroupLayout
 import org.jdesktop.layout.LayoutStyle
-import org2.invade.gameserver.HasClient
 import javax.swing.JTextField
 import javax.swing.JButton
 import javax.swing.JLabel
