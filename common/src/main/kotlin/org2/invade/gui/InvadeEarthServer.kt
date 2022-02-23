@@ -38,15 +38,15 @@ import javax.swing.*
  * @author  jcrosm
  */
 class InvadeEarthServer : JFrame() {
-    private var server: Server? = null
+    private var server: Server = Server()
     private val advertiseHostDialog = AdvertiseHostDialog(this, false)
     private val timer: Timer
     private var previousConnectionCount: Int
 
     // Add list, boot options here
     fun updateConnections() {
-        if (server != null && server!!.isRunning) {
-            val currentConnection = server!!.currentConnectionCount
+        if (server.isRunning) {
+            val currentConnection = server.currentConnectionCount
             connectionsLabel!!.text = "Connection(s):  $currentConnection"
             if (currentConnection < previousConnectionCount) {
                 SoundDriver.play("Doorclose.wav")

@@ -21,11 +21,8 @@ import java.util.*
  *
  * @author Jonathan Crosmer
  */
-class Server {
-    var host: String = "localhost"
-        private set
-    var port = 0
-        private set
+class Server(var host:String = "127.0.0.1", var port:Int = 2210 ) {
+
     private var dualRpcServer: DualRpcServer = DualRpcServer(host,port, Any())
 
     @Throws(ClassNotFoundException::class, IOException::class)
@@ -68,9 +65,9 @@ class Server {
     }
 
     val isRunning: Boolean
-        get() = dualRpcServer.getMessageServer() != null
+        get() = dualRpcServer.messageServer?.isSendAndReceiveMessages == true
     val currentConnectionCount: Int
-        get() = if (isRunning) dualRpcServer.currentConnectionCount() else 0
+        get() = dualRpcServer.messageServer?.currentConnectionCount() ?: 0
 
     companion object {
         const val SHUTDOWN_TIME = 0
