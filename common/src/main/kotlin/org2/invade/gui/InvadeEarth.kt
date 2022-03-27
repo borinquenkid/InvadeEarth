@@ -22,6 +22,7 @@ import org.invade.*
 import kotlin.jvm.Synchronized
 import org.invade.resources.ResourceAnchor
 import org.jdom.Document
+import org2.invade.actions.MouseClickListener
 import org2.invade.gameserver.ClientHandler
 import java.awt.*
 import java.awt.event.*
@@ -1055,7 +1056,7 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         initializeAgentTimer()
         fMenuBar.add(ViewMenu(this, mapCanvas))
         fMenuBar.add(HelpMenu(this))
-        mapCanvas.addMouseListener(ClickListener())
+        mapCanvas.addMouseListener(MouseClickListener(this))
         updateDisplay()
 
         //set a timer to fire to update the updateConnectedPlayerTextPane()
@@ -1356,96 +1357,6 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
 
     fun showCard(card: Component?) {
         (gamePanel.layout as CardLayout).show(gamePanel, card!!.name)
-    }
-
-    internal inner class ClickListener : MouseAdapter() {
-        override fun mousePressed(e: MouseEvent) {
-            //uncomment this if you want to be able to click when the the cards panel is displayed
-            if (e.button == MouseEvent.BUTTON1 //if( (tabbedPane.getSelectedComponent() == gamePanel)
-                //  && (e.getButton() == MouseEvent.BUTTON1)
-                && mapCanvas.contains(e.point)
-                && allowGUI()
-            ) {
-                if (tabbedPane.selectedComponent !== gamePanel) {
-                    tabbedPane.selectedComponent = gamePanel
-                }
-                if (board!!.equalsTurnMode(TurnMode.BATTLE_RESULTS.name)) {
-                    put(SpecialMove.ACKNOWLEDGE)
-                    return
-                } else if (board!!.equalsTurnMode(TurnMode.CHOOSE_DESTROYED.name)
-                    || board!!.equalsTurnMode(TurnMode.DECLARE_ATTACK_FORCE.name)
-                    || board!!.equalsTurnMode(TurnMode.DECLARE_DEFENSE_FORCE.name)
-                ) {
-                    put(forcePanel.selected)
-                    return
-                }
-                var point = e.point
-                point = mapCanvas.resolveZoom(point)
-                val clicked = mapCanvas.getTerritoryAt(point)
-                if (clicked == null) {
-                    clearSelection()
-                    mapCanvas.repaint()
-                    return
-                }
-                if (board!!.equalsTurnMode(TurnMode.REINFORCEMENTS.name)
-                    || board!!.equalsTurnMode(TurnMode.EVEN_REINFORCEMENTS.name)
-                ) {
-                    setSelectedTerritory(clicked)
-                    mapCanvas.repaint()
-                    put(ForcePlacement(clicked, reinforcementsPanel.selected))
-                } else if (board!!.equalsTurnMode(TurnMode.COMPLETE_FREE_MOVE.name)) {
-                    if (clicked === board!!.attackingTerritory) {
-                        put(Force())
-                    } else if (clicked === board!!.defendingTerritory) {
-                        put(forcePanel.selected)
-                    }
-                } else if (board!!.equalsTurnMode(TurnMode.DECLARE_INVASIONS.name)) {
-                    if (clicked.owner === board!!.currentPlayer) {
-                        setSelectedTerritory(clicked)
-                        mapCanvas.repaint()
-                    } else {
-                        setSelectedTerritory2(clicked)
-                        mapCanvas.repaint()
-                    }
-                    if (getSelectedTerritory() != null && getSelectedTerritory2() != null) {
-                        put(TerritoryDuple(getSelectedTerritory(), getSelectedTerritory2()))
-                    }
-                } else if (board!!.equalsTurnMode(TurnMode.DECLARE_FREE_MOVES.name)) {
-                    if (clicked.owner === board!!.currentPlayer) {
-                        if (getSelectedTerritory() == null) {
-                            setSelectedTerritory(clicked)
-                            mapCanvas.repaint()
-                        } else {
-                            setSelectedTerritory2(clicked)
-                            mapCanvas.repaint()
-                        }
-                        if (getSelectedTerritory() != null && getSelectedTerritory2() != null && getSelectedTerritory() !== getSelectedTerritory2()) {
-                            put(TerritoryDuple(getSelectedTerritory(), getSelectedTerritory2()))
-                        }
-                    }
-                } else if (board!!.equalsTurnMode(TurnMode.CHOOSE_TERRITORY.name)
-                    || board!!.equalsTurnMode(TurnMode.CLAIM_TERRITORIES.name)
-                    || board!!.equalsTurnMode(TurnMode.DESTROY_A_REGULAR_UNIT.name)
-                ) {
-                    if (clicked != null) {
-                        setSelectedTerritory(clicked)
-                        mapCanvas.repaint()
-                        put(clicked)
-                        if (clicked.owner === board!!.currentPlayer
-                            && board!!.equalsTurnMode(TurnMode.CLAIM_TERRITORIES.name)
-                        ) {
-                            SoundDriver.play("tsshh.wav")
-                        } else if (board!!.equalsTurnMode(TurnMode.CLAIM_TERRITORIES.name)) {
-                            SoundDriver.play("tss.wav")
-                        }
-                    }
-                } else if (board!!.equalsTurnMode(TurnMode.CHOOSE_PLAYER.name)) {
-                    if (clicked.owner != null && clicked.owner !== Player.NEUTRAL) {
-                        put(clicked.owner)
-                    }
-                }
-            }
-        }
     }
 
     fun put(response: Any?) {
