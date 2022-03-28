@@ -23,6 +23,7 @@ import kotlin.jvm.Synchronized
 import org.invade.resources.ResourceAnchor
 import org.jdom.Document
 import org2.invade.actions.MouseClickListener
+import org2.invade.actions.Put
 import org2.invade.gameserver.ClientHandler
 import java.awt.*
 import java.awt.event.*
@@ -41,8 +42,9 @@ import org2.invade.model.TurnMode
 class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, HasClient, HasGameThread, GameLoader,
     PrivateChatDialogListener, ConnectionListener {
     private var clientHandler: ClientHandler = ClientHandler(this)
+    private val putter:Put = Put(this)
     private var gameThread: GameThread? = null
-    private val networkMessageThread: BackgroundEventThread
+    val networkMessageThread: BackgroundEventThread
     private var selectedTerritory: Territory? = null
     private var selectedTerritory2: Territory? = null
     private val fileChooser = JFileChooser()
@@ -1360,59 +1362,7 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
     }
 
     fun put(response: Any?) {
-        if (gameThread != null && gameThread!!.isAlive) {
-            try {
-                board!!.moveVerifier.verify(board, response)
-                if (isConnected) {
-                    synchronized(this) {
-                        if (!isNetworkMovePlaced) {
-                            isNetworkMovePlaced = true
-                            networkMessageThread.invokeLater {
-                                val move = XMLHandler.toString(
-                                    XMLHandler.createMoveListDocument(board, listOf(response))
-                                )
-                                try {
-                                    clientHandler.sendMove(move)
-                                } catch (ex: CallException) {
-                                    ex.printStackTrace()
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    gameThread!!.put(response)
-                    isAgentMovePlaced = false
-                    updateDisplay()
-                }
-            } catch (e: IllegalMoveException) {
-                if (allowGUI()) {
-                    JOptionPane.showMessageDialog(
-                        this, e.message, "Illegal Move",
-                        JOptionPane.ERROR_MESSAGE
-                    )
-                    mapCanvas.repaint()
-                } else {
-                    board!!.sendMessage(
-                        """
-    An agent attempted to make an illegal move:  ${e.message}
-    Please save the game and report this bug
-    """.trimIndent()
-                    )
-                    // Do not use instanceof, since some agents extend RandomAgent
-                    if (board!!.currentPlayer.agent.javaClass.name == RandomAgent::class.java.name) {
-                        board!!.sendMessage("Returning player to human control")
-                        board!!.currentPlayer.agent = LocalHumanAgent()
-                    } else {
-                        board!!.sendMessage("Using a random agent for this move")
-                        val agent = board!!.currentPlayer.agent
-                        val random: Agent = RandomAgent()
-                        board!!.currentPlayer.agent = random
-                        put(random.getMove(board))
-                        board!!.currentPlayer.agent = agent
-                    }
-                }
-            }
-        }
+        putter.put(response)
     }
 
     fun allowGUI(): Boolean {
