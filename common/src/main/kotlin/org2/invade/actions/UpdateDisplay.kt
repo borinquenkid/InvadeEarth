@@ -45,25 +45,20 @@ class UpdateDisplay(private val invadeEarth: InvadeEarth) {
         val skipAcknowledgeInvasionEnemyItem1 = invadeEarth.skipAcknowledgeInvasionEnemyItem
         val battleResultsPanel1 = invadeEarth.battleResultsPanel
         val dismissButton1 = invadeEarth.dismissButton
-        val skipAcknowledgeInvasionSelfItem1 = invadeEarth.skipAcknowledgeInvasionSelfItem
-        val gamePanel = invadeEarth.gamePanel
-        val chooseForcePanel = invadeEarth.chooseForcePanel
-
         if (debugDialog1.isVisible) {
             debugDialog1.refresh()
         }
 
-
+        val skipAcknowledgeInvasionSelfItem1 = invadeEarth.skipAcknowledgeInvasionSelfItem
 
         board1?.let { safeBoard ->
             safeBoard.currentPlayer?.let { currentPlayer ->
                 globalPanel1.isVisible = true
                 playerPanel1.isVisible = true
                 tabbedPane2.isVisible = true
-
                 if (tabbedPane2.tabCount < 2) {
                     tabbedPane2.removeAll()
-                    tabbedPane2.insertTab("Game", null, gamePanel, null, 0)
+                    tabbedPane2.insertTab("Game", null, invadeEarth.gamePanel, null, 0)
                     tabbedPane2.insertTab("Cards", null, cardsPanel1, null, 1)
                 }
                 playerInfoPanel1.isVisible = true
@@ -100,7 +95,7 @@ class UpdateDisplay(private val invadeEarth: InvadeEarth) {
                 }
                 if (!invadeEarth.allowGUI()) {
                     tabbedPane2.remove(cardsPanel1)
-                    tabbedPane2.selectedComponent = gamePanel
+                    tabbedPane2.selectedComponent = invadeEarth.gamePanel
                 }
                 if (!invadeEarth.allowGUI() && !(safeBoard.equalsTurnMode(TurnMode.GAME_OVER.name)
                             || safeBoard.equalsTurnMode(TurnMode.BATTLE_RESULTS.name)
@@ -224,10 +219,9 @@ class UpdateDisplay(private val invadeEarth: InvadeEarth) {
                                         }
                                     }
                                 } else {
-
                                     if (safeBoard.equalsTurnMode(TurnMode.DECLARE_ATTACK_FORCE.name)) {
                                         forcePanel1.title = "Attack Force"
-                                        invadeEarth.showCard(chooseForcePanel)
+                                        invadeEarth.showCard(invadeEarth.chooseForcePanel)
                                         forcePanel1.available = safeBoard.attackingTerritory.force
                                         forcePanel1.selected =
                                             safeBoard.attackingTerritory.force.getDefaultAttack(safeBoard.rules)
@@ -240,7 +234,7 @@ class UpdateDisplay(private val invadeEarth: InvadeEarth) {
                                             invadeEarth.autoMove(safeBoard.defendingTerritory.force)
                                         } else {
                                             forcePanel1.title = "Defense Force"
-                                            invadeEarth.showCard(chooseForcePanel)
+                                            invadeEarth.showCard(invadeEarth.chooseForcePanel)
                                             forcePanel1.available = safeBoard.defendingTerritory.force
                                             forcePanel1.selected =
                                                 safeBoard.defendingTerritory.force.getDefaultDefense(safeBoard.rules)
@@ -278,7 +272,7 @@ class UpdateDisplay(private val invadeEarth: InvadeEarth) {
                                                 invadeEarth.clearSelection()
                                                 invadeEarth.setSelectedTerritory(removeFrom)
                                                 forcePanel1.title = "Destroy " + removeFrom.numberToDestroy
-                                                invadeEarth.showCard(chooseForcePanel)
+                                                invadeEarth.showCard(invadeEarth.chooseForcePanel)
                                                 forcePanel1.available = available
                                                 val defaultForce =
                                                     removeFrom.force.getDefaultDestroyed(removeFrom.numberToDestroy)
@@ -298,7 +292,7 @@ class UpdateDisplay(private val invadeEarth: InvadeEarth) {
                                         endMoves1.text = "End Turn"
                                     } else if (safeBoard.equalsTurnMode(TurnMode.COMPLETE_FREE_MOVE.name)) {
                                         forcePanel1.title = "Free Move"
-                                        invadeEarth.showCard(chooseForcePanel)
+                                        invadeEarth.showCard(invadeEarth.chooseForcePanel)
                                         forcePanel1.available = safeBoard.attackingTerritory.force.mobileForce
                                         forcePanel1.selected = safeBoard.attackingTerritory.force.defaultFreeMove
                                     } else if (safeBoard.equalsTurnMode(TurnMode.CHOOSE_TERRITORY.name)
@@ -313,7 +307,7 @@ class UpdateDisplay(private val invadeEarth: InvadeEarth) {
                                     } else if (safeBoard.equalsTurnMode(TurnMode.CHOOSE_COMMANDER.name)) {
                                         invadeEarth. setSelectedTerritory(safeBoard.defendingTerritory)
                                         forcePanel1.title = "Select a unit"
-                                        invadeEarth.showCard(chooseForcePanel)
+                                        invadeEarth.showCard(invadeEarth.chooseForcePanel)
                                         forcePanel1.available = invadeEarth.getSelectedTerritory()!!.force
                                         forcePanel1.selected = Force()
                                     } else if (safeBoard.equalsTurnMode(TurnMode.CHOOSE_PLAYER.name)) {
@@ -326,7 +320,7 @@ class UpdateDisplay(private val invadeEarth: InvadeEarth) {
                                         invadeEarth.showCard(invadeEarth.gameOverPanel)
                                         invadeEarth.clearSelection()
                                     } else if (safeBoard.equalsTurnMode(TurnMode.FORCE_PLAY_CARD.name)) {
-                                        tabbedPane2.remove(gamePanel)
+                                        tabbedPane2.remove(invadeEarth.gamePanel)
                                         tabbedPane2.selectedComponent = cardsPanel1
                                     }
                                 }
