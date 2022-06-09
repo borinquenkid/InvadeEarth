@@ -6,25 +6,17 @@
 package org2.invade.gui
 
 import javax.swing.event.ListSelectionListener
-import javax.swing.event.ListSelectionEvent
 import com.retrogui.dualrpc.common.CallException
 import org.invade.agents.LocalHumanAgent
-import java.lang.NumberFormatException
-import java.lang.Runnable
-import org.invade.agents.RandomAgent
 import java.lang.Thread
 import javax.swing.text.StyleConstants
 import org.invade.agents.ReplayAgent
-import java.lang.InterruptedException
-import java.lang.reflect.InvocationTargetException
 import com.retrogui.dualrpc.client.NotConnectedException
 import org.invade.*
 import kotlin.jvm.Synchronized
 import org.invade.resources.ResourceAnchor
 import org.jdom.Document
-import org2.invade.actions.MouseClickListener
-import org2.invade.actions.Put
-import org2.invade.actions.UpdateDisplay
+import org2.invade.actions.*
 import org2.invade.gameserver.ClientHandler
 import java.awt.*
 import java.awt.event.*
@@ -43,20 +35,24 @@ import org2.invade.model.TurnMode
 class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, HasClient, HasGameThread, GameLoader,
     PrivateChatDialogListener, ConnectionListener {
     private var clientHandler: ClientHandler = ClientHandler(this)
+    private val networkMessageReceiver: NetworkMessageReceiver = NetworkMessageReceiver(this)
+    private val fileLoader:FileLoad =  FileLoad(this)
     private val putter:Put = Put(this)
     private val displayUpdater:UpdateDisplay = UpdateDisplay(this)
+    private val drawCardListPopulator: PopulateDrawCardList = PopulateDrawCardList(this)
     private var gameThread: GameThread? = null
     val networkMessageThread: BackgroundEventThread
     private var selectedTerritory: Territory? = null
     private var selectedTerritory2: Territory? = null
     private val fileChooser = JFileChooser()
     private var playersDialog = PlayersDialog(this, this)
-    private var originalBoardState: Document? = null
+    var originalBoardState: Document? = null
     private var pauseAgents = false
     private var agentTimer: Timer? = null
     private val connectedPlayerTimer: Timer
     private var delay = 0
     private var battleResultsDelay = 500
+
 
     @get:Synchronized
     @set:Synchronized
@@ -71,7 +67,7 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
 
     // If we load a default map, we shouldn't have to send it over the
     // network because everyone already has it
-    private var loadedDefaultMapPath: String? = null
+    var loadedDefaultMapPath: String? = null
 
     /** This method is called from within the constructor to
      * initialize the form.
@@ -89,7 +85,8 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         cursor = Cursor(Cursor.DEFAULT_CURSOR)
         addWindowListener(object : WindowAdapter() {
             override fun windowClosing(evt: WindowEvent) {
-                formWindowClosing(evt)
+                //GEN-FIRST:event_formWindowClosing
+                confirmExit()
             }
         })
 
@@ -104,7 +101,8 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         mapCanvasPanel.layout = GridBagLayout()
         mapCanvasPanel.addComponentListener(object : ComponentAdapter() {
             override fun componentResized(evt: ComponentEvent) {
-                mapCanvasPanelComponentResized(evt)
+                //GEN-FIRST:event_mapCanvasPanelComponentResized
+                mapCanvas.updateSize()
             }
         })
         mapCanvas.layout = BoxLayout(mapCanvas, BoxLayout.X_AXIS)
@@ -151,7 +149,20 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         gridBagConstraints.weightx = 1.0
         messagePanel.add(messageTextField, gridBagConstraints)
         sendMessageButton.text = "Send"
-        sendMessageButton.addActionListener { evt -> sendMessageButtonActionPerformed(evt) }
+        sendMessageButton.addActionListener { evt ->
+            //GEN-FIRST:event_sendMessageButtonActionPerformed
+            if (isConnected) {
+                val message = (messagePrefixField.text + "> "
+                        + messageTextField.text)
+                messageTextField.text = ""
+                try {
+                    clientHandler.setName(messagePrefixField.text)
+                    clientHandler.sendAsynchronizedMessage(XMLHandler.toString(XMLHandler.createMessageDocument(message)))
+                } catch (ex: CallException) {
+                    ex.printStackTrace()
+                }
+            }
+        }
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 2
         gridBagConstraints.gridy = 2
@@ -235,7 +246,17 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         bidTurnOrderPanel.add(bidField, gridBagConstraints)
         acceptBidButton.text = "Accept"
         acceptBidButton.alignmentX = 0.5f
-        acceptBidButton.addActionListener { evt -> acceptBidButtonActionPerformed(evt) }
+        acceptBidButton.addActionListener { evt ->
+            //GEN-FIRST:event_acceptBidButtonActionPerformed
+            String(bidField.password).toIntOrNull()?.let { bid ->
+                bidField.text = ""
+                put(bid)
+            } ?: run {
+                JOptionPane.showMessageDialog(this, "Invalid bid", "Error", JOptionPane.ERROR_MESSAGE)
+                bidField.isEnabled = true
+                acceptBidButton.isEnabled = true
+            }
+        }
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 4
@@ -262,7 +283,11 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         chooseTurnOrderPanel.add(chooseTurnScrollPane, gridBagConstraints)
         acceptTurnChoiceButton.text = "Accept"
         acceptTurnChoiceButton.alignmentX = 0.5f
-        acceptTurnChoiceButton.addActionListener { evt -> acceptTurnChoiceButtonActionPerformed(evt) }
+        acceptTurnChoiceButton.addActionListener { evt ->
+            //GEN-FIRST:event_acceptTurnChoiceButtonActionPerformed
+            val choice = chooseTurnComboBox.selectedItem as Int
+            put(choice)
+        }
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 4
@@ -282,7 +307,18 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         declareMovesPanel.layout = GridBagLayout()
         declareMovesPanel.name = "declareMovesPanel"
         endMoves.text = "End Move"
-        endMoves.addActionListener { evt -> endMovesActionPerformed(evt) }
+        endMoves.addActionListener { evt ->
+            //GEN-FIRST:event_endMovesActionPerformed
+            if (skipEndConfirmationItem.isSelected ||
+                (JOptionPane.showConfirmDialog(
+                    this, "Are you sure?",
+                    endMoves.text, JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE
+                )
+                        == JOptionPane.YES_OPTION)
+            ) {
+                put(SpecialMove.END_MOVE)
+            }
+        }
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 0
@@ -291,7 +327,10 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         acknowledgePanel.layout = GridBagLayout()
         acknowledgePanel.name = "acknowledgePanel"
         acknowledgeButton.text = "Acknowledge"
-        acknowledgeButton.addActionListener { evt -> acknowledgeButtonActionPerformed(evt) }
+        acknowledgeButton.addActionListener { evt ->
+            //GEN-FIRST:event_acknowledgeButtonActionPerformed
+            put(SpecialMove.ACKNOWLEDGE)
+        }
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 0
@@ -302,7 +341,10 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         chooseForcePanel.add(forcePanel, GridBagConstraints())
         acceptForceButton.text = "Accept"
         acceptForceButton.alignmentX = 0.5f
-        acceptForceButton.addActionListener { evt -> acceptForceButtonActionPerformed(evt) }
+        acceptForceButton.addActionListener { evt ->
+            //GEN-FIRST:event_acceptForceButtonActionPerformed
+            put(forcePanel.selected)
+        }
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 1
@@ -329,7 +371,10 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         gridBagConstraints.gridy = 1
         battleResultsPanel.add(defenderPanel, gridBagConstraints)
         dismissButton.text = "Dismiss"
-        dismissButton.addActionListener { evt -> dismissButtonActionPerformed(evt) }
+        dismissButton.addActionListener { evt ->
+            //GEN-FIRST:event_dismissButtonActionPerformed
+            put(SpecialMove.ACKNOWLEDGE)
+        }
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 2
@@ -347,7 +392,14 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         gridBagConstraints.insets = Insets(4, 4, 4, 4)
         buyUnitsPanel.add(buyUnitComboBox, gridBagConstraints)
         buyUnitButton.text = "Buy"
-        buyUnitButton.addActionListener { evt -> buyUnitButtonActionPerformed(evt) }
+        buyUnitButton.addActionListener { evt ->
+            //GEN-FIRST:event_buyUnitButtonActionPerformed
+            val special = buyUnitComboBox.selectedItem as SpecialUnit
+            if (board!!.moveVerifier.isLegal(board, special)) {
+                SoundDriver.play("buyitem.wav")
+            }
+            put(special)
+        }
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 1
@@ -355,7 +407,10 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         gridBagConstraints.insets = Insets(4, 4, 4, 4)
         buyUnitsPanel.add(buyUnitButton, gridBagConstraints)
         doneBuyingUnitsButton.text = "Done"
-        doneBuyingUnitsButton.addActionListener { evt -> doneBuyingUnitsButtonActionPerformed(evt) }
+        doneBuyingUnitsButton.addActionListener { evt ->
+            //GEN-FIRST:event_doneBuyingUnitsButtonActionPerformed
+            put(SpecialMove.END_MOVE)
+        }
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 1
         gridBagConstraints.gridy = 1
@@ -376,7 +431,13 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         drawCardPanel.name = "drawCardPanel"
         drawCardPanel.preferredSize = Dimension(190, 241)
         drawCardButton.text = "Draw"
-        drawCardButton.addActionListener { evt -> drawCardButtonActionPerformed(evt) }
+        drawCardButton.addActionListener { evt ->
+            //GEN-FIRST:event_drawCardButtonActionPerformed
+            if (decksList.selectedValue != null) {
+                put(decksList.selectedValue as PlayableDeck)
+                decksList.requestFocusInWindow()
+            }
+        }
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 2
@@ -384,7 +445,10 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         gridBagConstraints.insets = Insets(4, 4, 4, 4)
         drawCardPanel.add(drawCardButton, gridBagConstraints)
         doneDrawingCardsButton.text = "Done"
-        doneDrawingCardsButton.addActionListener { evt -> doneDrawingCardsButtonActionPerformed(evt) }
+        doneDrawingCardsButton.addActionListener { evt ->
+            //GEN-FIRST:event_doneDrawingCardsButtonActionPerformed
+            put(SpecialMove.END_MOVE)
+        }
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 1
         gridBagConstraints.gridy = 2
@@ -404,13 +468,43 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         decksList.setVisibleRowCount(6)
         decksList.addKeyListener(object : KeyAdapter() {
             override fun keyPressed(evt: KeyEvent) {
-                decksListKeyPressed(evt)
+                //GEN-FIRST:event_decksListKeyPressed
+                if (evt.keyCode == KeyEvent.VK_ENTER) {
+                    if (decksList.selectedValue != null) {
+                        put(decksList.selectedValue as PlayableDeck)
+                    }
+                    evt.consume()
+                } else if (evt.keyCode == KeyEvent.VK_UP) {
+                    // TODO, select next buyable/drawable deck in the list
+                } else if (evt.keyCode == KeyEvent.VK_DOWN) {
+                    // TODO, select previous buyable/drawable deck in the list
+                }
             }
         })
-        decksList.addListSelectionListener(ListSelectionListener { evt -> decksListValueChanged(evt) })
+        decksList.addListSelectionListener(ListSelectionListener { evt ->
+            //GEN-FIRST:event_decksListValueChanged
+            val deck = decksList.selectedValue as PlayableDeck
+            if (deck != null && deck.isDeckDisabled) {
+                if (decksList.selectedIndex != evt.firstIndex) {
+                    decksList.setSelectedIndex(evt.firstIndex)
+                } else if (decksList.selectedIndex != evt.lastIndex) {
+                    decksList.selectedIndex = evt.lastIndex
+                }
+            }
+        })
         decksList.addMouseListener(object : MouseAdapter() {
             override fun mouseClicked(evt: MouseEvent) {
-                decksListMouseClicked(evt)
+                //GEN-FIRST:event_decksListMouseClicked
+                if (evt.button == MouseEvent.BUTTON1) {
+                    if (evt.clickCount == 2) {
+                        val clickedOn =
+                            decksList.model.getElementAt(decksList.locationToIndex(evt.point)) as PlayableDeck
+                        if (!clickedOn.isDeckDisabled) {
+                            put(clickedOn)
+                            evt.consume()
+                        }
+                    }
+                }
             }
         })
         jScrollPane1.setViewportView(decksList)
@@ -438,7 +532,10 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         choosePlayerPanel.add(choosePlayerComboBox, gridBagConstraints)
         acceptPlayerButton.text = "Accept"
         acceptPlayerButton.alignmentX = 0.5f
-        acceptPlayerButton.addActionListener { evt -> acceptPlayerButtonActionPerformed(evt) }
+        acceptPlayerButton.addActionListener { evt ->
+            //GEN-FIRST:event_acceptPlayerButtonActionPerformed
+            put(choosePlayerComboBox.selectedItem as Player)
+        }
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 1
@@ -481,7 +578,10 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         cardsPanel.name = "cardsPanel"
         playerCardsComboBox.setMinimumSize(Dimension(160, 22))
         playerCardsComboBox.setPreferredSize(Dimension(160, 22))
-        playerCardsComboBox.addItemListener(ItemListener { evt -> playerCardsComboBoxItemStateChanged(evt) })
+        playerCardsComboBox.addItemListener(ItemListener { evt ->
+            //GEN-FIRST:event_playerCardsComboBoxItemStateChanged
+            updateCardsDisplay()
+        })
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
         gridBagConstraints.gridy = 1
@@ -491,7 +591,10 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         cardsScrollPane.minimumSize = Dimension(160, 160)
         cardsScrollPane.preferredSize = Dimension(160, 160)
         cardsList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION)
-        cardsList.addListSelectionListener(ListSelectionListener { evt -> cardsListValueChanged(evt) })
+        cardsList.addListSelectionListener(ListSelectionListener { evt ->
+            //GEN-FIRST:event_cardsListValueChanged
+            updateCardButtonState()
+        })
         cardsScrollPane.setViewportView(cardsList)
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 0
@@ -501,7 +604,19 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         gridBagConstraints.insets = Insets(4, 4, 4, 4)
         cardsPanel.add(cardsScrollPane, gridBagConstraints)
         playCardButton.text = "Play"
-        playCardButton.addActionListener { evt -> playCardButtonActionPerformed(evt) }
+        playCardButton.addActionListener { evt ->
+            //GEN-FIRST:event_playCardButtonActionPerformed
+            if (playerCardsComboBox.selectedItem as Player
+                === board!!.currentPlayer
+            ) {
+                val card = cardsList.selectedValue as Card
+                put(card)
+                if (tabbedPane.indexOfComponent(gamePanel) != -1) {
+                    tabbedPane.selectedComponent = gamePanel
+                }
+                updateDisplay()
+            }
+        }
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 1
         gridBagConstraints.gridy = 3
@@ -516,7 +631,23 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         gridBagConstraints.insets = Insets(4, 4, 4, 4)
         cardsPanel.add(viewActiveCardsButton, gridBagConstraints)
         decksButton.text = "Decks"
-        decksButton.addActionListener { evt -> decksButtonActionPerformed(evt) }
+        decksButton.addActionListener { evt ->
+            //GEN-FIRST:event_decksButtonActionPerformed
+            var deckList = ""
+            for (deck in board!!.decks) {
+                deckList += """
+                    ${deck.name}:  ${deck.cards.size}
+                    
+                    """.trimIndent()
+            }
+            if (board!!.decks.isEmpty()) {
+                deckList = "No decks are used under the current rules"
+            }
+            JOptionPane.showMessageDialog(
+                this, deckList,
+                "Decks", JOptionPane.INFORMATION_MESSAGE
+            )
+        }
         gridBagConstraints = GridBagConstraints()
         gridBagConstraints.gridx = 1
         gridBagConstraints.gridy = 0
@@ -553,32 +684,77 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         gameMenu.add(newCustomMenu)
         loadGame.accelerator = KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_MASK)
         loadGame.text = "Load..."
-        loadGame.addActionListener { evt -> loadGameActionPerformed(evt) }
+        loadGame.addActionListener { evt ->
+            //GEN-FIRST:event_loadGameActionPerformed
+            if (mapCanvas.board == null
+                || JOptionPane.showConfirmDialog(
+                    this@InvadeEarth, "Clear game?",
+                    "Confirm", JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+                ) == JOptionPane.YES_OPTION
+            ) {
+                openFile(false, false, false, null)
+            }
+        }
         gameMenu.add(loadGame)
         replayGame.accelerator = KeyStroke.getKeyStroke(KeyEvent.VK_R, InputEvent.CTRL_MASK)
         replayGame.text = "Replay..."
-        replayGame.addActionListener { evt -> replayGameActionPerformed(evt) }
+        replayGame.addActionListener { evt ->
+            //GEN-FIRST:event_replayGameActionPerformed
+            if (isConnected) {
+                JOptionPane.showMessageDialog(
+                    this@InvadeEarth, "Replay over "
+                            + "network not supported; please disconnect", "Sorry!",
+                    JOptionPane.ERROR_MESSAGE
+                )
+            } else if (mapCanvas.board == null
+                || JOptionPane.showConfirmDialog(
+                    this@InvadeEarth, "Clear game?",
+                    "Confirm", JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+                ) == JOptionPane.YES_OPTION
+            ) {
+                openFile(false, false, true, null)
+            }
+        }
         gameMenu.add(replayGame)
         saveGame.accelerator = KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_MASK)
         saveGame.text = "Save"
-        saveGame.addActionListener { evt -> saveGameActionPerformed(evt) }
+        saveGame.addActionListener { evt ->
+            //GEN-FIRST:event_saveGameActionPerformed
+            save()
+        }
         gameMenu.add(saveGame)
         saveAsGame.text = "Save As..."
-        saveAsGame.addActionListener { evt -> saveAsGameActionPerformed(evt) }
+        saveAsGame.addActionListener { evt ->
+            //GEN-FIRST:event_saveAsGameActionPerformed
+            saveAs()
+        }
         gameMenu.add(saveAsGame)
         gameMenu.add(jSeparator1)
         connectItem.accelerator = KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.SHIFT_MASK or InputEvent.CTRL_MASK)
         connectItem.text = "Connect..."
-        connectItem.addActionListener { evt -> connectItemActionPerformed(evt) }
+        connectItem.addActionListener { evt ->
+            //GEN-FIRST:event_connectItemActionPerformed
+            ConnectDialog(this, this, this).isVisible = true
+        }
         gameMenu.add(connectItem)
         disconnectItem.accelerator =
             KeyStroke.getKeyStroke(KeyEvent.VK_D, InputEvent.SHIFT_MASK or InputEvent.CTRL_MASK)
         disconnectItem.text = "Disconnect"
-        disconnectItem.addActionListener { evt -> disconnectItemActionPerformed(evt) }
+        disconnectItem.addActionListener { evt ->
+            //GEN-FIRST:event_disconnectItemActionPerformed
+            if (isConnected) {
+                confirmDisconnect()
+            }
+        }
         gameMenu.add(disconnectItem)
         gameMenu.add(jSeparator2)
         exit.text = "Exit"
-        exit.addActionListener { evt -> exitActionPerformed(evt) }
+        exit.addActionListener { evt ->
+            //GEN-FIRST:event_exitActionPerformed
+            confirmExit()
+        }
         gameMenu.add(exit)
         fMenuBar.add(gameMenu)
         agentMenu.text = "Agents"
@@ -587,17 +763,40 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         pauseItem.addActionListener { evt -> pauseItemActionPerformed(evt) }
         agentMenu.add(pauseItem)
         setDelay.text = "Set Delay..."
-        setDelay.addActionListener { evt -> setDelayActionPerformed(evt) }
+        setDelay.addActionListener { evt ->
+            //GEN-FIRST:event_setDelayActionPerformed
+            delay = AgentDelayDialog.showDialog(this, delay)
+        }
         agentMenu.add(setDelay)
         setBattleResultsDelay.text = "Set Delay After Battle..."
-        setBattleResultsDelay.addActionListener { evt -> setBattleResultsDelayActionPerformed(evt) }
+        setBattleResultsDelay.addActionListener { evt ->
+            //GEN-FIRST:event_setBattleResultsDelayActionPerformed
+            battleResultsDelay = AgentDelayDialog.showDialog(this, battleResultsDelay)
+        }
         agentMenu.add(setBattleResultsDelay)
         agentMenu.add(jSeparator3)
         assumeAI.text = "Assume All AI"
-        assumeAI.addActionListener { evt -> assumeAIActionPerformed(evt) }
+        assumeAI.addActionListener { evt ->
+            //GEN-FIRST:event_assumeAIActionPerformed
+            if (board != null) {
+                for (player in board!!.players) {
+                    if (player.agent.isAI) {
+                        player.agent = LocalHumanAgent()
+                    }
+                }
+                updateDisplay()
+            }
+        }
         agentMenu.add(assumeAI)
         assumeCurrent.text = "Assume Current Player"
-        assumeCurrent.addActionListener { evt -> assumeCurrentActionPerformed(evt) }
+        assumeCurrent.addActionListener { evt ->
+            //GEN-FIRST:event_assumeCurrentActionPerformed
+            if (board != null && board!!.currentPlayer != null && board!!.currentPlayer.agent.isAI
+            ) {
+                board!!.currentPlayer.agent = LocalHumanAgent()
+                updateDisplay()
+            }
+        }
         agentMenu.add(assumeCurrent)
         fMenuBar.add(agentMenu)
         optionsMenu.text = "Options"
@@ -679,258 +878,14 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         sendMessageButton.doClick()
     } //GEN-LAST:event_messageTextFieldActionPerformed
 
-    private fun sendMessageButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_sendMessageButtonActionPerformed
-        if (isConnected) {
-            val message = (messagePrefixField.text + "> "
-                    + messageTextField.text)
-            messageTextField.text = ""
-            try {
-                clientHandler.setName(messagePrefixField.text)
-                clientHandler.sendAsynchronizedMessage(XMLHandler.toString(XMLHandler.createMessageDocument(message)))
-            } catch (ex: CallException) {
-                ex.printStackTrace()
-            }
-        }
-    } //GEN-LAST:event_sendMessageButtonActionPerformed
-
     private fun clearTextAreaButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_clearTextAreaButtonActionPerformed
         messageTextArea.text = ""
     } //GEN-LAST:event_clearTextAreaButtonActionPerformed
-
-    private fun decksListValueChanged(evt: ListSelectionEvent) { //GEN-FIRST:event_decksListValueChanged
-        val deck = decksList.selectedValue as PlayableDeck
-        if (deck != null && deck.isDeckDisabled) {
-            if (decksList.selectedIndex != evt.firstIndex) {
-                decksList.setSelectedIndex(evt.firstIndex)
-            } else if (decksList.selectedIndex != evt.lastIndex) {
-                decksList.selectedIndex = evt.lastIndex
-            }
-        }
-    } //GEN-LAST:event_decksListValueChanged
-
-    private fun decksListMouseClicked(evt: MouseEvent) { //GEN-FIRST:event_decksListMouseClicked
-        if (evt.button == MouseEvent.BUTTON1) {
-            if (evt.clickCount == 2) {
-                val clickedOn = decksList.model.getElementAt(decksList.locationToIndex(evt.point)) as PlayableDeck
-                if (!clickedOn.isDeckDisabled) {
-                    put(clickedOn)
-                    evt.consume()
-                }
-            }
-        }
-    } //GEN-LAST:event_decksListMouseClicked
-
-    private fun decksListKeyPressed(evt: KeyEvent) { //GEN-FIRST:event_decksListKeyPressed
-        if (evt.keyCode == KeyEvent.VK_ENTER) {
-            if (decksList.selectedValue != null) {
-                put(decksList.selectedValue as PlayableDeck)
-            }
-            evt.consume()
-        } else if (evt.keyCode == KeyEvent.VK_UP) {
-            // TODO, select next buyable/drawable deck in the list
-        } else if (evt.keyCode == KeyEvent.VK_DOWN) {
-            // TODO, select previous buyable/drawable deck in the list
-        }
-    } //GEN-LAST:event_decksListKeyPressed
-
-    private fun assumeCurrentActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_assumeCurrentActionPerformed
-        if (board != null && board!!.currentPlayer != null && board!!.currentPlayer.agent.isAI
-        ) {
-            board!!.currentPlayer.agent = LocalHumanAgent()
-            updateDisplay()
-        }
-    } //GEN-LAST:event_assumeCurrentActionPerformed
-
-    private fun assumeAIActionPerformed(evt: ActionEvent?) { //GEN-FIRST:event_assumeAIActionPerformed
-        if (board != null) {
-            for (player in board!!.players) {
-                if (player.agent.isAI) {
-                    player.agent = LocalHumanAgent()
-                }
-            }
-            updateDisplay()
-        }
-    } //GEN-LAST:event_assumeAIActionPerformed
-
-    private fun replayGameActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_replayGameActionPerformed
-        if (isConnected) {
-            JOptionPane.showMessageDialog(
-                this@InvadeEarth, "Replay over "
-                        + "network not supported; please disconnect", "Sorry!",
-                JOptionPane.ERROR_MESSAGE
-            )
-        } else if (mapCanvas.board == null
-            || JOptionPane.showConfirmDialog(
-                this@InvadeEarth, "Clear game?",
-                "Confirm", JOptionPane.YES_NO_OPTION,
-                JOptionPane.QUESTION_MESSAGE
-            ) == JOptionPane.YES_OPTION
-        ) {
-            openFile(false, false, true, null)
-        }
-    } //GEN-LAST:event_replayGameActionPerformed
-
-    private fun setBattleResultsDelayActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_setBattleResultsDelayActionPerformed
-        battleResultsDelay = AgentDelayDialog.showDialog(this, battleResultsDelay)
-    } //GEN-LAST:event_setBattleResultsDelayActionPerformed
-
-    private fun setDelayActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_setDelayActionPerformed
-        delay = AgentDelayDialog.showDialog(this, delay)
-    } //GEN-LAST:event_setDelayActionPerformed
 
     private fun pauseItemActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_pauseItemActionPerformed
         pauseAgents = pauseItem.isSelected
         updateDisplay()
     } //GEN-LAST:event_pauseItemActionPerformed
-
-    private fun mapCanvasPanelComponentResized(evt: ComponentEvent) { //GEN-FIRST:event_mapCanvasPanelComponentResized
-        mapCanvas.updateSize()
-    } //GEN-LAST:event_mapCanvasPanelComponentResized
-
-    private fun disconnectItemActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_disconnectItemActionPerformed
-        if (isConnected) {
-            confirmDisconnect()
-        }
-    } //GEN-LAST:event_disconnectItemActionPerformed
-
-    private fun formWindowClosing(evt: WindowEvent) { //GEN-FIRST:event_formWindowClosing
-        confirmExit()
-    } //GEN-LAST:event_formWindowClosing
-
-    private fun connectItemActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_connectItemActionPerformed
-        ConnectDialog(this, this, this).isVisible = true
-    } //GEN-LAST:event_connectItemActionPerformed
-
-    private fun cardsListValueChanged(evt: ListSelectionEvent) { //GEN-FIRST:event_cardsListValueChanged
-        updateCardButtonState()
-    } //GEN-LAST:event_cardsListValueChanged
-
-    private fun decksButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_decksButtonActionPerformed
-        var deckList = ""
-        for (deck in board!!.decks) {
-            deckList += """
-                ${deck.name}:  ${deck.cards.size}
-                
-                """.trimIndent()
-        }
-        if (board!!.decks.isEmpty()) {
-            deckList = "No decks are used under the current rules"
-        }
-        JOptionPane.showMessageDialog(
-            this, deckList,
-            "Decks", JOptionPane.INFORMATION_MESSAGE
-        )
-    } //GEN-LAST:event_decksButtonActionPerformed
-
-    private fun acceptPlayerButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_acceptPlayerButtonActionPerformed
-        put(choosePlayerComboBox.selectedItem as Player)
-    } //GEN-LAST:event_acceptPlayerButtonActionPerformed
-
-    private fun loadGameActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_loadGameActionPerformed
-        if (mapCanvas.board == null
-            || JOptionPane.showConfirmDialog(
-                this@InvadeEarth, "Clear game?",
-                "Confirm", JOptionPane.YES_NO_OPTION,
-                JOptionPane.QUESTION_MESSAGE
-            ) == JOptionPane.YES_OPTION
-        ) {
-            openFile(false, false, false, null)
-        }
-    } //GEN-LAST:event_loadGameActionPerformed
-
-    private fun saveGameActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_saveGameActionPerformed
-        save()
-    } //GEN-LAST:event_saveGameActionPerformed
-
-    private fun saveAsGameActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_saveAsGameActionPerformed
-        saveAs()
-    } //GEN-LAST:event_saveAsGameActionPerformed
-
-    private fun exitActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_exitActionPerformed
-        confirmExit()
-    } //GEN-LAST:event_exitActionPerformed
-
-    private fun doneDrawingCardsButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_doneDrawingCardsButtonActionPerformed
-        put(SpecialMove.END_MOVE)
-    } //GEN-LAST:event_doneDrawingCardsButtonActionPerformed
-
-    private fun drawCardButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_drawCardButtonActionPerformed
-        if (decksList.selectedValue != null) {
-            put(decksList.selectedValue as PlayableDeck)
-            decksList.requestFocusInWindow()
-        }
-    } //GEN-LAST:event_drawCardButtonActionPerformed
-
-    private fun playerCardsComboBoxItemStateChanged(evt: ItemEvent) { //GEN-FIRST:event_playerCardsComboBoxItemStateChanged
-        updateCardsDisplay()
-    } //GEN-LAST:event_playerCardsComboBoxItemStateChanged
-
-    private fun playCardButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_playCardButtonActionPerformed
-        if (playerCardsComboBox.selectedItem as Player
-            === board!!.currentPlayer
-        ) {
-            val card = cardsList.selectedValue as Card
-            put(card)
-            if (tabbedPane.indexOfComponent(gamePanel) != -1) {
-                tabbedPane.selectedComponent = gamePanel
-            }
-            updateDisplay()
-        }
-    } //GEN-LAST:event_playCardButtonActionPerformed
-
-    private fun doneBuyingUnitsButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_doneBuyingUnitsButtonActionPerformed
-        put(SpecialMove.END_MOVE)
-    } //GEN-LAST:event_doneBuyingUnitsButtonActionPerformed
-
-    private fun buyUnitButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_buyUnitButtonActionPerformed
-        val special = buyUnitComboBox.selectedItem as SpecialUnit
-        if (board!!.moveVerifier.isLegal(board, special)) {
-            SoundDriver.play("buyitem.wav")
-        }
-        put(special)
-    } //GEN-LAST:event_buyUnitButtonActionPerformed
-
-    private fun dismissButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_dismissButtonActionPerformed
-        put(SpecialMove.ACKNOWLEDGE)
-    } //GEN-LAST:event_dismissButtonActionPerformed
-
-    private fun acceptForceButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_acceptForceButtonActionPerformed
-        put(forcePanel.selected)
-    } //GEN-LAST:event_acceptForceButtonActionPerformed
-
-    private fun acknowledgeButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_acknowledgeButtonActionPerformed
-        put(SpecialMove.ACKNOWLEDGE)
-    } //GEN-LAST:event_acknowledgeButtonActionPerformed
-
-    private fun endMovesActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_endMovesActionPerformed
-        if (skipEndConfirmationItem.isSelected ||
-            (JOptionPane.showConfirmDialog(
-                this, "Are you sure?",
-                endMoves.text, JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE
-            )
-                    == JOptionPane.YES_OPTION)
-        ) {
-            put(SpecialMove.END_MOVE)
-        }
-    } //GEN-LAST:event_endMovesActionPerformed
-
-    private fun acceptTurnChoiceButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_acceptTurnChoiceButtonActionPerformed
-        val choice = chooseTurnComboBox.selectedItem as Int
-        put(choice)
-    } //GEN-LAST:event_acceptTurnChoiceButtonActionPerformed
-
-    private fun acceptBidButtonActionPerformed(evt: ActionEvent) { //GEN-FIRST:event_acceptBidButtonActionPerformed
-        try {
-            val bid = String(bidField.password).toInt()
-            bidField.text = ""
-            put(bid)
-            return
-        } catch (e: NumberFormatException) {
-        }
-        JOptionPane.showMessageDialog(this, "Invalid bid", "Error", JOptionPane.ERROR_MESSAGE)
-        bidField.isEnabled = true
-        acceptBidButton.isEnabled = true
-    } //GEN-LAST:event_acceptBidButtonActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private val acceptBidButton: JButton = JButton()
@@ -1254,28 +1209,7 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
     }
 
     fun populateDrawCardList() {
-        decksList.removeAll()
-        val decks: MutableList<PlayableDeck> = ArrayList()
-        for (deck in board!!.decks) {
-            if (board!!.equalsTurnMode(TurnMode.BUY_CARDS.name) && deck.canBuy(board)
-                || board!!.equalsTurnMode(TurnMode.DRAW_CARD.name) && deck.canDraw(board)
-            ) {
-                deck.setDisabled(false)
-            } else {
-                deck.setDisabled(true)
-            }
-            decks.add(deck)
-        }
-        if (decks.size > 0) {
-            decksList.setListData(decks.toTypedArray())
-            if (!board!!.currentPlayer.cards.isEmpty()) {
-                //select last type of card player bought, I think
-                decksList.setSelectedValue(
-                    board!!.currentPlayer.cards[board!!.currentPlayer.cards.size - 1].deck,
-                    true
-                )
-            }
-        }
+        drawCardListPopulator.populateDrawCardList()
     }
 
     fun openFile(
@@ -1343,55 +1277,12 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
     }
 
     override fun loadFile(
-        newGame: Boolean, replay: Boolean,
-        customizeRules: Boolean, document: Document
+        newGame: Boolean,
+        replay: Boolean,
+        customizeRules: Boolean,
+        document: Document
     ) {
-        if (newGame) {
-            if (customizeRules) {
-                board!!.rules = CustomizerDialog.showDialog(this, board!!.rules, IncludedResources.RULES) as Rules
-            }
-        }
-        originalBoardState!!.rootElement.removeChild(XMLHandler.PLAYER_LIST)
-        originalBoardState!!.rootElement.addContent(XMLHandler.createElement(board!!.players, false))
-        val connected = isConnected
-        if (newGame) {
-            // If we are connected, this will start a game and then
-            // send the "load" command to all clients (including this one)
-            // Disable board messages temporarily so the user doesn't
-            // see "Game start" twice
-            if (connected) {
-                board!!.removeBoardMessageListener(this)
-            }
-            setGameThread(GameThread().start(board))
-            val random = Random().nextLong()
-            gameThread!!.put(random)
-        } else if (!replay && !XMLHandler.load(document, board, this)) {
-            JOptionPane.showMessageDialog(
-                this, "Could not load game" +
-                        " state",
-                "Error", JOptionPane.ERROR_MESSAGE, null
-            )
-            clearGame()
-            return
-        }
-        if (connected) {
-            val message = XMLHandler.toString(
-                XMLHandler.createGameDocument(
-                    originalBoardState, board,
-                    gameThread!!.log, true, loadedDefaultMapPath
-                )
-            )
-            clearGame()
-            networkMessageThread.invokeLater {
-                try {
-                    clientHandler.sendNewGame(message)
-                } catch (ex: CallException) {
-                    ex.printStackTrace()
-                }
-            }
-        } else {
-            beginGame()
-        }
+        fileLoader.loadFile(newGame, replay,customizeRules,document)
     }
 
     fun save() {
@@ -1507,58 +1398,7 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
     }
 
     override fun receiveNetworkMessage(message: String) {
-        val document = XMLHandler.parseDocument(message)
-        if (XMLHandler.isMessage(document)) {
-            receiveBoardMessage(XMLHandler.parseMessage(document))
-        } else {
-
-            // Wait for network event thread to finish
-            networkMessageThread.invokeLater { // Then give control to Event Dispatching Thread
-                // to update the board state and display
-                try {
-                    EventQueue.invokeAndWait(object : Runnable {
-                        override fun run() {
-                            try {
-                                if (XMLHandler.isGame(document)) {
-                                    resetGame()
-                                    originalBoardState = document.clone() as Document
-                                    XMLHandler.parseGameDocument(
-                                        document, board, this@InvadeEarth,
-                                        clientHandler.connectionID
-                                    )
-                                    isAgentMovePlaced = false
-                                    isNetworkMovePlaced = false
-                                    mapCanvas.updateImage()
-                                    beginGame()
-                                } else if (XMLHandler.isMoveList(document)) {
-                                    if (gameThread != null) {
-                                        XMLHandler.parseMoveList(document.rootElement, board, gameThread)
-                                        isAgentMovePlaced = false
-                                        isNetworkMovePlaced = false
-                                        updateDisplay()
-                                    }
-                                } else if (XMLHandler.isNetworkDirective(document)) {
-                                    println("Obsolete: Network directives no longer needed/n$document")
-                                }
-                            } catch (e: InvalidXMLException) {
-                                e.printStackTrace()
-                                println("Bad Message:  $message")
-                                JOptionPane.showMessageDialog(
-                                    this@InvadeEarth, "Received invalid game " +
-                                            "data over network", "Error", JOptionPane.ERROR_MESSAGE,
-                                    null
-                                )
-                                clearGame()
-                                return
-                            }
-                        }
-                    })
-                } catch (e: InterruptedException) {
-                } catch (e: InvocationTargetException) {
-                    e.printStackTrace()
-                }
-            }
-        }
+        networkMessageReceiver.receiveNetworkMessage(message)
     }
 
     override fun confirmDisconnect(): Boolean {
@@ -1641,7 +1481,15 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
                         isAgentMovePlaced = true
                         put(move)
                     } else if (board!!.currentPlayer.agent is ReplayAgent) {
-                        assumeAIActionPerformed(null)
+                        //GEN-FIRST:event_assumeAIActionPerformed
+                        if (board != null) {
+                            for (player in board!!.players) {
+                                if (player.agent.isAI) {
+                                    player.agent = LocalHumanAgent()
+                                }
+                            }
+                            updateDisplay()
+                        }
                     }
                     updateDisplay()
                 }
@@ -1762,13 +1610,3 @@ class InvadeEarth() : JFrame(), BoardMessageListener, NetworkMessageListener, Ha
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
